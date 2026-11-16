@@ -83,7 +83,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
   private facturaFrecuente: { ruc: string; razonSocial: string; direccion: string | null } | null = null;
 
   get cerrado(): boolean {
-    return this.horario.estado()?.abierto === false;
+    return this.horario.estado()?.aceptaPedidos === false;
   }
 
   // Factura: RUC real del cliente (se valida antes de pagar).

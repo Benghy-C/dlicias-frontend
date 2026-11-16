@@ -16,11 +16,6 @@
       </video>
 
       <div class="catalog-hero-content">
-        @if (horario.estado(); as estado) {
-          <p class="store-status" [class.closed]="!estado.abierto">
-            <span class="dot" aria-hidden="true"></span>{{ estado.mensaje }}
-          </p>
-        }
         <h1 #tituloInicio id="catalog-title" tabindex="-1">Pollo broaster<br><span>y hamburguesas</span></h1>
         <p>Elige tu broaster, hamburguesa o acompañamiento.</p>
         <button type="button" class="catalog-hero-cta" (click)="irAlMenu()">
@@ -36,7 +31,7 @@
       </header>
 
       @if (horario.estado(); as estado) {
-        @if (!estado.abierto) {
+        @if (!estado.aceptaPedidos) {
           <div class="closed-notice" role="status">
             <i class="bi bi-moon-stars" aria-hidden="true"></i>
             <div>

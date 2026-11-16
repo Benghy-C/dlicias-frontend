@@ -396,24 +396,6 @@
 
 .catalog-state { color: var(--muted); margin: 16px 0 0; grid-column: 1 / -1; }
 
-/* Estado del local (abierto / cerrado) */
-.store-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin: 0 0 16px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgb(22 163 74 / 88%);
-  color: white;
-  font-size: .82rem;
-  font-weight: 700;
-  text-shadow: none;
-}
-.store-status.closed { background: rgb(35 27 23 / 82%); }
-.store-status .dot { width: 8px; height: 8px; border-radius: 50%; background: #bbf7d0; box-shadow: 0 0 0 3px rgb(255 255 255 / 25%); }
-.store-status.closed .dot { background: #fca5a5; }
-
 .closed-notice {
   display: flex;
   align-items: center;

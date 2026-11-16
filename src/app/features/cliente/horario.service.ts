@@ -4,6 +4,8 @@ import { environment } from 'src/environments/environment';
 
 export interface EstadoHorario {
   abierto: boolean;
+  /** La web deja pedir ahora (en pruebas puede ser true aunque el local esté cerrado). */
+  aceptaPedidos: boolean;
   validado: boolean;
   apertura: string;
   cierre: string;
