@@ -9,6 +9,8 @@
 .login-page {
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
   align-items: center;
   padding: clamp(24px, 5vh, 60px) 20px;
 }
@@ -132,6 +134,7 @@
     display: grid;
     min-height: calc(100dvh - 32px);
     grid-template-rows: minmax(56px, 1fr) auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
   }
   .login-layout > .client-back { align-self: end; justify-self: start; }
   .login-brand { margin-bottom: 12px; }
