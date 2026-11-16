@@ -66,7 +66,9 @@
 
       <header class="category-heading" aria-live="polite" aria-atomic="true">
         <h3>{{ activeCategory?.name || 'Toda la carta' }}</h3>
-        <span>{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }}</span>
+        @if (catalogStatus === 'ready') {
+          <span>{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }}</span>
+        }
       </header>
 
       @if (catalogStatus === 'loading' && products.length === 0) {

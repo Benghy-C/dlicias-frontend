@@ -67,6 +67,8 @@
 :is(.adm-layout, .adm-panel, .adm-modal) :is(input, select):focus { border-color: var(--cliente-naranja); outline: 2px solid var(--cliente-naranja); outline-offset: -2px; }
 :is(.adm-layout, .adm-panel, .adm-modal) .is-invalid { border-color: var(--cliente-rojo); }
 .adm-layout select.adm-filtro { width: auto; min-width: 170px; }
+/* La flecha del desplegable no debe tapar el texto. */
+.adm-layout select.client-select { padding-inline-end: 34px; text-overflow: ellipsis; }
 
 .adm-campo label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 600; }
 .adm-campo-icono { position: relative; }
