@@ -400,8 +400,9 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  margin: 0 0 22px;
-  padding: 14px 18px;
+  /* Separado del subtítulo; abajo lo separa el margen de la barra de categorías. */
+  margin: 26px 0 0;
+  padding: 16px 20px;
   border: 1px solid #f3d9c6;
   border-radius: 14px;
   background: #fff7f1;
