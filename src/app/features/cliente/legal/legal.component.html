@@ -1,0 +1,41 @@
+<div class="client-page">
+  <app-cliente-nav />
+
+  @if (documento) {
+    <header class="page-hero">
+      <h1>{{ documento.titulo }}</h1>
+      <p>{{ documento.resumen }}</p>
+    </header>
+    <main class="legal">
+      <p class="updated">Última actualización: {{ actualizado }}</p>
+      @for (seccion of documento.secciones; track seccion.titulo) {
+        <section>
+          <h2>{{ seccion.titulo }}</h2>
+          @for (parrafo of seccion.parrafos; track $index) { <p>{{ parrafo }}</p> }
+        </section>
+      }
+    </main>
+  } @else {
+    <header class="page-hero">
+      <h1>Libro de Reclamaciones</h1>
+      <p>Registra un reclamo o una queja sobre nuestros productos o servicios.</p>
+    </header>
+    <main class="legal">
+      <section class="libro-card">
+        <span class="libro-icon"><i class="bi bi-journal-text" aria-hidden="true"></i></span>
+        <div>
+          <h2>Libro de Reclamaciones virtual</h2>
+          <p>Conforme al Código de Protección y Defensa del Consumidor, puedes dejar tu reclamo (disconformidad con un producto o servicio) o queja (malestar con la atención). Te responderemos dentro del plazo de ley.</p>
+          @if (libroExterno) {
+            <a class="primary-btn" [href]="libroExterno" target="_blank" rel="noopener">Registrar reclamo <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i></a>
+          } @else {
+            <p>Mientras habilitamos el formulario en línea, escríbenos a {{ contacto }} indicando tu nombre, documento, número de pedido y el detalle de tu reclamo. Te enviaremos la constancia con su código.</p>
+          }
+        </div>
+      </section>
+      <p class="back"><a routerLink="/">Volver a la carta</a></p>
+    </main>
+  }
+
+  <app-cliente-footer />
+</div>

@@ -1,6 +1,8 @@
 import { ModalDirective } from '../../../shared/directives/modal.directive';
 import { mostrarAvisoCliente } from '../cliente-aviso';
 import { ClienteNavComponent } from '../components/cliente-nav/cliente-nav.component';
+import { ClienteFooterComponent } from '../components/cliente-footer/cliente-footer.component';
+import { HorarioService } from '../horario.service';
 import { CarritoStorage, ProductoEnCarrito } from '../carrito/carrito.storage';
 import { afterNextRender, Component, computed, ElementRef, viewChild, OnInit, ChangeDetectorRef, DestroyRef, inject, signal } from '@angular/core';
 import { RouterModule } from '@angular/router';
@@ -28,13 +30,13 @@ function catalogKey(name: string): string {
 @Component({
   selector: 'app-menu',
   standalone: true,
-  imports: [ModalDirective, ClienteNavComponent, CommonModule, RouterModule],
+  imports: [ModalDirective, ClienteNavComponent, ClienteFooterComponent, CommonModule, RouterModule],
   templateUrl: './menu.component.html',
   styleUrls: ['./menu.component.css'],
   host: { '(window:scroll)': 'actualizarBotonSubir()' },
 })
 export class MenuComponent implements OnInit {
-  readonly copyrightYear = new Date().getFullYear();
+  protected readonly horario = inject(HorarioService);
   heroVideoReady = false;
   heroVideoFailed = false;
   private readonly heroVideo = viewChild<ElementRef<HTMLVideoElement>>('heroVideo');
@@ -95,6 +97,7 @@ export class MenuComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.horario.actualizar();
     this.fetchProductsData();
   }
 

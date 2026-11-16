@@ -39,3 +39,16 @@
   .profile-form, .account-panel { padding: 14px; }
   .form-grid { grid-template-columns: 1fr; }
 }
+
+/* Direcciones usadas y facturación */
+.hint { margin: 4px 0 0; color: var(--muted); font-size: .8rem; font-weight: 400; }
+.recent-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.recent-list li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; font-size: .86rem; }
+.recent-list i { color: var(--orange); margin-top: 2px; }
+.recent-list small { display: block; color: var(--muted); }
+.billing { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 12px; }
+.billing small { display: block; color: var(--muted); font-variant-numeric: tabular-nums; }
+.billing strong { overflow-wrap: anywhere; }
+.panel-title.security { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
+.client-page { padding-bottom: 0; }
+.profile-layout { margin-bottom: 56px; }

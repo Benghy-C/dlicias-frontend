@@ -1,6 +1,7 @@
 import { ModalDirective } from '../../../shared/directives/modal.directive';
 import { mostrarAvisoCliente } from '../cliente-aviso';
 import { ClienteNavComponent } from '../components/cliente-nav/cliente-nav.component';
+import { ClienteFooterComponent } from '../components/cliente-footer/cliente-footer.component';
 import { Component, ElementRef, ViewChild, OnInit, ChangeDetectorRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -16,7 +17,7 @@ import { environment } from 'src/environments/environment';
   standalone: true,
   templateUrl: './mi-cuenta.component.html',
   styleUrls: ['../styles/cliente-portal.css', './mi-cuenta.component.css'],
-  imports: [ClienteNavComponent, ModalDirective, CommonModule, RouterModule, FormsModule]
+  imports: [ClienteNavComponent, ClienteFooterComponent, ModalDirective, CommonModule, RouterModule, FormsModule]
 })
 export class MiCuentaComponent implements OnInit {
 
@@ -26,6 +27,9 @@ export class MiCuentaComponent implements OnInit {
   passConfirmar: string = '';
 
   cliente: any = {};
+  /** Direcciones y RUC usados en pedidos anteriores (se reutilizan en el carrito). */
+  direccionesRecientes: { direccion: string; referencia: string | null }[] = [];
+  facturacion: { ruc: string; razonSocial: string; direccion: string | null } | null = null;
   modoEdicion = false;
   guardando = false;
   
@@ -49,10 +53,25 @@ export class MiCuentaComponent implements OnInit {
     const clienteGuardado = localStorage.getItem('cliente');
     if (clienteGuardado) {
       this.cliente = JSON.parse(clienteGuardado);
+      this.cargarDatosFrecuentes();
     } else {
       this.notify('Sesión requerida', 'Inicia sesión para ver tu información.', 'warn', 2600);
       void this.router.navigate(['/']); 
     }
+  }
+
+  private cargarDatosFrecuentes() {
+    if (!this.cliente?.id) return;
+    this.http.get<{ direcciones: { direccion: string; referencia: string | null }[];
+      factura: { ruc: string; razonSocial: string; direccion: string | null } | null }>(
+      `${environment.apiUrl}/pedidos/datos-frecuentes/${this.cliente.id}`).subscribe({
+      next: datos => {
+        this.direccionesRecientes = datos.direcciones ?? [];
+        this.facturacion = datos.factura;
+        this.cdr.markForCheck();
+      },
+      error: () => { /* Sección opcional. */ },
+    });
   }
 
   activarEdicion() {

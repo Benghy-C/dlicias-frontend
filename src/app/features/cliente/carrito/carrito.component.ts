@@ -14,6 +14,7 @@ import { firstValueFrom, from, Subscription, timeout, TimeoutError } from 'rxjs'
 import { cargarPayform, liberarPayform, montarCamposNiubiz } from './integrations/niubiz-payform';
 import { DireccionEntrega, DireccionEntregaComponent } from './direccion-entrega/direccion-entrega.component';
 import { FacturaRucService, rucValido } from '../../../shared/services/factura-ruc.service';
+import { HorarioService } from '../horario.service';
 
 const AGREGAR_DIRECCION = 'Añadir nueva dirección...';
 
@@ -77,6 +78,13 @@ export class CarritoComponent implements OnInit, OnDestroy {
 
   private readonly carritoStorage = inject(CarritoStorage);
   private readonly facturaRuc = inject(FacturaRucService);
+  protected readonly horario = inject(HorarioService);
+  /** Último RUC usado por el cliente, para no escribirlo de nuevo. */
+  private facturaFrecuente: { ruc: string; razonSocial: string; direccion: string | null } | null = null;
+
+  get cerrado(): boolean {
+    return this.horario.estado()?.abierto === false;
+  }
 
   // Factura: RUC real del cliente (se valida antes de pagar).
   ruc = '';
@@ -135,8 +143,10 @@ export class CarritoComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit() {
+    this.horario.actualizar(true);
     this.cargarCarrito();
     this.cargarDireccionesCliente();
+    this.cargarDatosFrecuentes();
     if (environment.onlinePaymentsEnabled && this.sesionActiva) {
       this.clienteService.disponibilidadNiubiz().subscribe({
         next: ({ disponible }) => {
@@ -175,6 +185,39 @@ export class CarritoComponent implements OnInit, OnDestroy {
       ? guardado.seleccionada : (this.puntosEntrega.keys().next().value ?? '');
     this.referenciaEntrega = this.puntosEntrega.get(this.direccionSeleccionada)?.referencia ?? '';
     this.verificarCobertura();
+  }
+
+  /** Direcciones y RUC de pedidos anteriores (sirven en cualquier dispositivo, no solo en este navegador). */
+  private cargarDatosFrecuentes() {
+    if (!this.sesionActiva) return;
+    const { id } = JSON.parse(localStorage.getItem('cliente') || '{}');
+    if (!Number.isSafeInteger(id) || id < 1) return;
+    this.http.get<{
+      direcciones: { direccion: string; referencia: string | null; latitud: number; longitud: number }[];
+      factura: { ruc: string; razonSocial: string; direccion: string | null } | null;
+    }>(`${environment.apiUrl}/pedidos/datos-frecuentes/${id}`).subscribe({
+      next: datos => {
+        this.facturaFrecuente = datos.factura;
+        let agregadas = false;
+        for (const d of datos.direcciones ?? []) {
+          const direccion = d.direccion?.trim();
+          if (!direccion || esDireccionObsoleta(direccion)) continue;
+          const actual = this.puntosEntrega.get(direccion);
+          if (actual?.punto) continue;
+          this.puntosEntrega.set(direccion, {
+            direccion, referencia: actual?.referencia || d.referencia || '', punto: { lat: d.latitud, lng: d.longitud }
+          });
+          agregadas = true;
+        }
+        if (!agregadas) return;
+        this.direccionesGuardadas = [...this.puntosEntrega.keys(), AGREGAR_DIRECCION];
+        if (!this.direccionSeleccionada) this.direccionSeleccionada = this.puntosEntrega.keys().next().value ?? '';
+        this.referenciaEntrega = this.puntosEntrega.get(this.direccionSeleccionada)?.referencia ?? '';
+        this.verificarCobertura();
+        this.cdr.markForCheck();
+      },
+      error: () => { /* Opcional: el carrito funciona igual con las direcciones de este navegador. */ },
+    });
   }
 
   private claveEntregaLocal(): string | null {
@@ -369,6 +412,11 @@ export class CarritoComponent implements OnInit, OnDestroy {
       return;
     }
 
+    if (this.cerrado) {
+      const estado = this.horario.estado();
+      this.notify('Ahora estamos cerrados', `Atendemos de ${estado?.apertura} a ${estado?.cierre}`, 'warn');
+      return;
+    }
     if (this.cobertura() === 'sin-punto') {
       this.editarDireccionEntrega();
       return;
@@ -461,8 +509,12 @@ export class CarritoComponent implements OnInit, OnDestroy {
     } catch (error) {
       const etapa = this.etapaPago();
       if (etapa === 'crear') {
-        const respuesta = error as { status?: number; error?: { cobertura?: string } } | null;
-        if (respuesta?.status === 422 || respuesta?.error?.cobertura) {
+        const respuesta = error as { status?: number; error?: { cobertura?: string; horario?: string } } | null;
+        if (respuesta?.status === 409 && respuesta.error?.horario) {
+          this.mostrarModalPago = false;
+          this.horario.actualizar(true);
+          this.notify('Ahora estamos cerrados', respuesta.error.horario, 'warn');
+        } else if (respuesta?.status === 422 || respuesta?.error?.cobertura) {
           this.cobertura.set(respuesta.status === 422 ? 'fuera' : this.puntoEntrega ? 'error' : 'sin-punto');
           this.mostrarModalPago = false;
         } else if (enLinea && respuesta?.status === 503) {
@@ -524,6 +576,14 @@ export class CarritoComponent implements OnInit, OnDestroy {
   cambiarMetodoPago() {
     this.reiniciarFormulario();
     this.errorPago.set('');
+    if (this.esFactura && !this.ruc && this.facturaFrecuente) {
+      // Reutiliza el RUC de la última factura (el backend lo vuelve a validar al crear el pedido).
+      this.ruc = this.facturaFrecuente.ruc;
+      this.razonSocial = this.facturaFrecuente.razonSocial ?? '';
+      this.direccionFiscal = this.facturaFrecuente.direccion ?? '';
+      this.rucVerificado = true;
+      this.razonSocialEditable = false;
+    }
   }
 
   private reiniciarFormulario() {

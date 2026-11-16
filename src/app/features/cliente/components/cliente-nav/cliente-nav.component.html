@@ -1,25 +1,75 @@
-<nav class="custom-navbar" aria-label="Navegación del cliente">
-  <a class="nav-brand" routerLink="/">
+<nav class="custom-navbar" aria-label="Navegación principal">
+  <a class="nav-brand" routerLink="/" aria-label="D'licias Fast Food, ir a la carta">
     <img src="logo.png" width="72" height="72" alt="">
     <span>D'licias <strong>Fast Food</strong></span>
   </a>
+
   <div class="nav-links">
-    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav-item">
-      <i class="bi bi-house-door-fill" aria-hidden="true"></i><span>Inicio</span>
+    <a href="/" class="nav-item" [class.active]="activa('/')" [attr.aria-current]="activa('/') ? 'page' : null"
+      (click)="abrir($event, '/')">
+      <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i><span>Carta</span>
     </a>
-    <a href="/carrito" [class.active]="activa('/carrito')" [attr.aria-current]="activa('/carrito') ? 'page' : null"
-      class="nav-item nav-cart" (click)="abrir($event, '/carrito')">
-      <i class="bi bi-bag-fill" aria-hidden="true"></i>
-      <span>Carrito</span>
-      @if (cartCount() > 0) {
-        <small class="cart-count" aria-hidden="true">{{ cartCount() > 99 ? '99+' : cartCount() }}</small>
-      }
-    </a>
-    <a href="/mis-pedidos" class="nav-item" [class.active]="activa('/mis-pedidos')" [attr.aria-current]="activa('/mis-pedidos') ? 'page' : null" (click)="abrir($event, '/mis-pedidos')">
-      <i class="bi bi-receipt" aria-hidden="true"></i><span>Historial</span>
-    </a>
-    <a href="/mi-cuenta" class="nav-item profile-btn" [class.active]="activa('/mi-cuenta')" [attr.aria-current]="activa('/mi-cuenta') ? 'page' : null" (click)="abrir($event, '/mi-cuenta')" aria-label="Perfil">
-      <i class="bi bi-person-fill" aria-hidden="true"></i>
+    <a href="/mis-pedidos" class="nav-item" [class.active]="activa('/mis-pedidos')"
+      [attr.aria-current]="activa('/mis-pedidos') ? 'page' : null" (click)="abrir($event, '/mis-pedidos')">
+      <i class="bi bi-receipt" aria-hidden="true"></i><span>Mis pedidos</span>
     </a>
   </div>
+
+  <div class="nav-actions">
+    <a href="/carrito" class="cart-btn" [class.active]="activa('/carrito')" [attr.aria-current]="activa('/carrito') ? 'page' : null"
+      (click)="abrir($event, '/carrito')"
+      [attr.aria-label]="'Carrito: ' + cartCount() + (cartCount() === 1 ? ' producto' : ' productos')">
+      <span class="cart-icon">
+        <i class="bi bi-bag-fill" aria-hidden="true"></i>
+        @if (cartCount() > 0) {
+          <small class="cart-count" aria-hidden="true">{{ cartCount() > 99 ? '99+' : cartCount() }}</small>
+        }
+      </span>
+      <span class="cart-text" aria-hidden="true">
+        @if (cartCount() > 0) { S/ {{ cartTotal() | number:'1.2-2' }} } @else { Carrito }
+      </span>
+    </a>
+
+    @if (sesionActiva) {
+      <div class="account">
+        <button type="button" class="avatar-btn" [class.active]="activa('/mi-cuenta')" (click)="alternarMenuCuenta($event)"
+          [attr.aria-expanded]="menuCuenta()" aria-haspopup="menu" aria-controls="menu-cuenta" aria-label="Mi cuenta">
+          @if (iniciales) { <span>{{ iniciales }}</span> } @else { <i class="bi bi-person-fill" aria-hidden="true"></i> }
+        </button>
+        @if (menuCuenta()) {
+          <div id="menu-cuenta" class="account-menu" role="menu">
+            <p class="account-hello">Hola, <strong>{{ nombre || 'cliente' }}</strong></p>
+            <a role="menuitem" href="/mi-cuenta" (click)="abrir($event, '/mi-cuenta')"><i class="bi bi-person" aria-hidden="true"></i> Mi cuenta</a>
+            <a role="menuitem" href="/mis-pedidos" (click)="abrir($event, '/mis-pedidos')"><i class="bi bi-receipt" aria-hidden="true"></i> Mis pedidos</a>
+            <button role="menuitem" type="button" class="logout" (click)="cerrarSesion()"><i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión</button>
+          </div>
+        }
+      </div>
+    } @else {
+      <a routerLink="/iniciar-sesion" class="login-btn"><i class="bi bi-person-circle" aria-hidden="true"></i><span>Ingresar</span></a>
+    }
+  </div>
 </nav>
+
+@if (mostrarBarraInferior()) {
+  <nav class="cliente-tabbar" aria-label="Navegación inferior">
+    <a href="/" [class.active]="activa('/')" [attr.aria-current]="activa('/') ? 'page' : null" (click)="abrir($event, '/')">
+      <i class="bi bi-grid-3x3-gap-fill" aria-hidden="true"></i><span>Carta</span>
+    </a>
+    <a href="/mis-pedidos" [class.active]="activa('/mis-pedidos')" [attr.aria-current]="activa('/mis-pedidos') ? 'page' : null"
+      (click)="abrir($event, '/mis-pedidos')">
+      <i class="bi bi-receipt" aria-hidden="true"></i><span>Pedidos</span>
+    </a>
+    <a href="/carrito" (click)="abrir($event, '/carrito')">
+      <span class="tab-icon">
+        <i class="bi bi-bag-fill" aria-hidden="true"></i>
+        @if (cartCount() > 0) { <small class="cart-count" aria-hidden="true">{{ cartCount() > 99 ? '99+' : cartCount() }}</small> }
+      </span>
+      <span>Carrito</span>
+    </a>
+    <a [href]="sesionActiva ? '/mi-cuenta' : '/iniciar-sesion'" [class.active]="activa('/mi-cuenta')"
+      [attr.aria-current]="activa('/mi-cuenta') ? 'page' : null" (click)="abrir($event, sesionActiva ? '/mi-cuenta' : '/iniciar-sesion')">
+      <i class="bi bi-person-fill" aria-hidden="true"></i><span>{{ sesionActiva ? 'Cuenta' : 'Ingresar' }}</span>
+    </a>
+  </nav>
+}

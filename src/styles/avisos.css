@@ -1,0 +1,111 @@
+/* ===== Avisos (toasts) de toda la app: clientes y personal ===== */
+.app-toasts {
+  position: fixed;
+  top: max(16px, env(safe-area-inset-top, 0px));
+  right: 16px;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 10px;
+  pointer-events: none;
+}
+
+.app-toast {
+  --aviso-color: #16a34a;
+  --aviso-fondo: #e9f8ef;
+  position: relative;
+  width: min(360px, calc(100vw - 32px));
+  display: grid;
+  grid-template-columns: 38px minmax(0, 1fr) 28px;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 12px 16px 14px;
+  overflow: hidden;
+  border: 1px solid #ece7e3;
+  border-radius: 14px;
+  background: #ffffff;
+  color: #231b17;
+  font-family: 'Poppins', 'Segoe UI', sans-serif;
+  box-shadow: 0 14px 34px rgb(35 27 23 / 12%), 0 2px 6px rgb(35 27 23 / 6%);
+  pointer-events: auto;
+  opacity: 0;
+  transform: translateY(-10px) scale(.98);
+}
+.app-toast.error { --aviso-color: #dc2626; --aviso-fondo: #fdecec; }
+.app-toast.warn { --aviso-color: #d97706; --aviso-fondo: #fef3e2; }
+.app-toast.info { --aviso-color: #2563eb; --aviso-fondo: #eaf1fe; }
+
+.app-toast.show { opacity: 1; transform: none; }
+.app-toast.hide { opacity: 0; transform: translateY(-10px) scale(.98); }
+
+.app-toast .icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--aviso-fondo);
+  color: var(--aviso-color);
+  font-size: 1.15rem;
+}
+
+.app-toast .title {
+  margin: 0;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.app-toast .msg {
+  margin: 2px 0 0;
+  color: #6b625c;
+  font-size: .8rem;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.app-toast .close {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #9a8e86;
+  font-size: .95rem;
+  cursor: pointer;
+}
+.app-toast .close:hover { background: #f4f0ed; color: #231b17; }
+.app-toast .close:focus-visible { outline: 2px solid var(--aviso-color); outline-offset: 1px; }
+
+/* Barra que muestra el tiempo que queda; se pausa al pasar el mouse. */
+.app-toast .progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--aviso-color);
+  opacity: .85;
+  transform-origin: left;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .app-toast { transition: opacity .2s ease, transform .2s ease; }
+  .app-toast .progress { animation: aviso-tiempo var(--aviso-duracion, 3000ms) linear forwards; }
+  .app-toast:hover .progress { animation-play-state: paused; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-toast .progress { display: none; }
+}
+
+@keyframes aviso-tiempo {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+/* Celular: centrados arriba y de ancho completo. */
+@media (max-width: 540px) {
+  .app-toasts { right: 12px; left: 12px; align-items: stretch; }
+  .app-toast { width: 100%; }
+}

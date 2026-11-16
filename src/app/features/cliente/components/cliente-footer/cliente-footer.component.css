@@ -1,0 +1,63 @@
+:host { display: block; font-family: 'Poppins', sans-serif; --orange: var(--cliente-naranja); }
+
+.site-footer { color: var(--cliente-fondo); background: #171717; }
+.site-footer::before { content: ''; display: block; height: 5px; background: var(--cliente-degradado-panel); }
+
+.footer-inner, .footer-legal { width: min(1180px, calc(100% - 56px)); margin-inline: auto; }
+
+.footer-inner {
+  padding: 36px 0 30px;
+  display: grid;
+  grid-template-columns: 1.3fr 1fr 1fr 1.2fr;
+  align-items: start;
+  gap: 28px;
+}
+
+.footer-brand { display: flex; align-items: center; gap: 12px; font-size: 1.15rem; font-weight: 800; line-height: 1.15; }
+.footer-brand img { flex: 0 0 64px; object-fit: contain; }
+.footer-brand strong { display: block; color: var(--orange); }
+
+.footer-contact { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-style: normal; min-width: 0; }
+.footer-contact > i { color: var(--orange); font-size: 1.05rem; }
+.footer-contact h2 { margin: 0 0 5px; font-size: .9rem; font-weight: 700; }
+.footer-contact p, .footer-contact a { margin: 0; color: #e2d7ce; font-size: .85rem; line-height: 1.6; overflow-wrap: anywhere; }
+.footer-contact a { text-underline-offset: .25em; }
+.footer-contact a:hover { color: var(--cliente-fondo); }
+
+.footer-legal {
+  padding: 16px 0 22px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px 24px;
+  border-top: 1px solid #fffaf62b;
+  color: #d6cbc1;
+}
+/* Espacio para el botón flotante de PolloBot (abajo a la derecha). */
+.footer-legal { padding-right: 76px; }
+.footer-legal small { font-size: .75rem; }
+.footer-legal nav { display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.footer-legal nav a { color: #d6cbc1; font-size: .78rem; text-decoration: none; }
+.footer-legal nav a:hover { color: white; text-decoration: underline; text-underline-offset: .25em; }
+.footer-legal .libro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border: 1px solid #ffffff40;
+  border-radius: 8px;
+  color: white;
+  font-weight: 600;
+}
+.site-footer a:focus-visible { outline: 2px solid var(--orange); outline-offset: 4px; }
+
+@media (max-width: 900px) {
+  .footer-inner { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
+}
+@media (max-width: 540px) {
+  .footer-inner, .footer-legal { width: calc(100% - 32px); }
+  .footer-inner { grid-template-columns: 1fr; gap: 20px; padding-top: 28px; }
+  .footer-legal { flex-direction: column; align-items: flex-start; padding-right: 0; }
+}

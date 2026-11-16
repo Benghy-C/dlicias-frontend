@@ -11,6 +11,9 @@
 }
 
 .client-page { min-height: 100dvh; padding-bottom: 104px; background: var(--cliente-fondo); }
+/* El pie de página queda abajo aunque el contenido sea corto. */
+.client-page:has(> app-cliente-footer) { display: flex; flex-direction: column; }
+.client-page > app-cliente-footer { margin-top: auto; }
 .page-hero, .profile-hero, .page-content, .profile-layout, .orders-content {
   width: min(1120px, calc(100% - 48px));
   margin-inline: auto;

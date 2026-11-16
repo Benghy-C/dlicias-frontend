@@ -1,5 +1,6 @@
 @import './styles/cliente-paleta.css';
 @import './styles/cliente-fondos.css';
+@import './styles/avisos.css';
 
 dialog[appModal]:not([open]) { display: none; }
 .nav.flex-column > .nav-item > button.nav-link { width: 100%; text-align: start; }
@@ -59,69 +60,7 @@ html {
 }
 
 
-/* ===== Toasts globales ===== */
-.app-toasts{
-  position: fixed;
-  top: 16px;
-  right: 16px;
-  z-index: 10000;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  pointer-events: none; 
-}
-
-.app-toast{
-  pointer-events: auto; 
-  min-width: 280px;
-  max-width: 360px;
-  background: #fff;
-  color: #1f2937;
-  border-radius: 14px;
-  padding: .75rem .9rem;
-  display: grid;
-  grid-template-columns: 28px 1fr auto;
-  gap: .6rem .8rem;
-  align-items: center;
-  box-shadow: 0 10px 24px rgba(0,0,0,.12);
-  border-left: 6px solid var(--brand2);
-  opacity: 0;
-  transform: translateY(-8px);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .app-toast {
-    transition: opacity .18s ease, transform .18s ease;
-  }
-}
-
-.app-toast.show{ opacity: 1; transform: translateY(0); }
-
-.app-toast .icon{
-  width: 28px; height: 28px; border-radius: 50%;
-  display: grid; place-items: center;
-  background: linear-gradient(90deg, var(--brand1), var(--brand2));
-  color: #fff; font-weight: 900;
-}
-
-.app-toast .title{ font-weight: 800; margin: 0; }
-.app-toast .msg{ margin: 0; color: #4b5563; font-size: .92rem; }
-
-.app-toast .close{
-  border: 0; background: transparent; color: #9ca3af;
-  font-size: 1.1rem; line-height: 1; cursor: pointer;
-}
-.app-toast .close:hover{ color: #6b7280; }
-
-/* variantes */
-.app-toast.success{ border-left-color: var(--brand2); }
-.app-toast.error{ border-left-color: #e11d48; }
-.app-toast.warn{ border-left-color: #f59e0b; }
-
-/* animación de salida */
-.app-toast.hide{
-  opacity: 0; transform: translateY(-8px);
-}
+/* ===== Avisos (toasts): estilos en styles/avisos.css ===== */
 /* Tarjeta perfil */
 .profile-card { border-radius: 16px; }
 .profile-card .card-body { background: #f8fafc; }
@@ -358,6 +297,18 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
   }
 }
 
+
+/* Barra inferior del cliente (celular): el contenido y los botones flotantes quedan por encima. */
+@media (max-width: 767.98px) {
+  body:has(.cliente-tabbar) {
+    --tabbar-alto: calc(62px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: var(--tabbar-alto);
+  }
+  body:has(.cliente-tabbar) app-chatbot {
+    --chat-launcher-bottom: calc(var(--tabbar-alto) + 14px);
+    --chat-panel-bottom: calc(var(--tabbar-alto) + 12px);
+  }
+}
 
 /* PolloBot abierto en celular: la página de fondo no se desplaza. */
 @media (max-width: 540px) {

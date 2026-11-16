@@ -3,67 +3,137 @@
 
   <header class="page-hero">
     <h1>Mis pedidos</h1>
-    <p>Consulta el detalle y el estado de tus pedidos.</p>
+    <p>Sigue tus pedidos en tiempo real y revisa los anteriores.</p>
   </header>
 
   <main class="orders-content">
     @if (cargando) {
-<section class="loading-state"><output>Cargando tus pedidos…</output></section>
-}
-    @if (!cargando && errorHistorial) {
-<section class="empty-state">
-      <h2>No pudimos cargar tus pedidos</h2>
-      <button type="button" class="secondary-btn" (click)="cargarHistorial(true)">Reintentar</button>
-    </section>
-}
-    @if (!cargando && !errorHistorial && pedidos.length === 0) {
-<section class="empty-state">
-      <div class="empty-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></div><h2>Aún no tienes pedidos</h2><p>Cuando hagas un pedido, podrás seguir su estado aquí.</p>
-      <button type="button" class="primary-btn" (click)="inicio($event)">Explorar el menú <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
-    </section>
-}
+      <section class="loading-state"><output>Cargando tus pedidos…</output></section>
+    } @else if (errorHistorial) {
+      <section class="empty-state">
+        <h2>No pudimos cargar tus pedidos</h2>
+        <button type="button" class="secondary-btn" (click)="cargarHistorial(true)">Reintentar</button>
+      </section>
+    } @else if (pedidos().length === 0) {
+      <section class="empty-state">
+        <div class="empty-icon"><i class="bi bi-bag-heart" aria-hidden="true"></i></div>
+        <h2>Aún no tienes pedidos</h2>
+        <p>Cuando hagas un pedido podrás seguirlo aquí paso a paso.</p>
+        <button type="button" class="primary-btn" (click)="irALaCarta()">Ver la carta <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      </section>
+    } @else {
+      <div class="tabs" role="tablist" aria-label="Pedidos">
+        <button type="button" role="tab" [attr.aria-selected]="pestana() === 'curso'" (click)="elegirPestana('curso')">
+          En curso @if (enCurso().length) { <span class="tab-count">{{ enCurso().length }}</span> }
+        </button>
+        <button type="button" role="tab" [attr.aria-selected]="pestana() === 'anteriores'" (click)="elegirPestana('anteriores')">
+          Anteriores @if (anteriores().length) { <span class="tab-count muted">{{ anteriores().length }}</span> }
+        </button>
+      </div>
 
-    @if (!cargando && !errorHistorial && pedidos.length > 0) {
-<section class="orders-list">
-      <div class="list-heading"><h2>{{ pedidos.length }} {{ pedidos.length === 1 ? 'pedido' : 'pedidos' }}</h2></div>
-      @for (pedido of pedidos; track pedido) {
-<article class="order-card">
-        <header>
-          <div class="order-number"><span>Pedido</span><strong>#{{ pedido.numeroPedidoCliente }}</strong></div>
-          <div class="order-date"><i class="bi bi-calendar3" aria-hidden="true"></i><span>{{ pedido.fechaPedido | date:'dd/MM/yyyy' }}<small>{{ pedido.fechaPedido | date:'h:mm a' }}</small></span></div>
-          <div class="status-badge" [ngClass]="getClassEstado(pedido.estado?.nombre)"><i class="bi" [ngClass]="getIconEstado(pedido.estado?.nombre)"></i>{{ pedido.estado?.nombre }}</div>
-        </header>
-        <div class="order-items">
-          @for (d of pedido.detalles; track d) {
-<div class="item-row">
-            <div><span class="quantity">{{ d.cantidad }}x</span><span><strong>{{ d.producto.nombre }}</strong>@if (d.detalleExtra) {
-<small>{{ d.detalleExtra }}</small>
-}</span></div>
-            <strong>S/ {{ d.subtotal | number:'1.2-2' }}</strong>
-          </div>
-}
-        </div>
-        <footer>
-          <div><span>Total del pedido</span><strong>S/ {{ pedido.totalPedido | number:'1.2-2' }}</strong></div>
-          @if (pedido.estado?.nombre === 'Pendiente') {
-<button type="button" class="secondary-btn" (click)="confirmarCancelacion(pedido.id)"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar pedido</button>
-}
-        </footer>
-      </article>
-}
-    </section>
-}
+      <section class="orders-list" role="tabpanel">
+        @for (pedido of visibles(); track pedido.id) {
+          @let e = estado(pedido);
+          <article class="order-card" [class.active-order]="pestana() === 'curso'">
+            <header>
+              <div class="order-title">
+                <h2>Pedido #{{ pedido.numeroPedidoCliente }}</h2>
+                <time [attr.datetime]="pedido.fechaPedido">{{ pedido.fechaPedido | date:'dd/MM/yyyy' }} · {{ pedido.fechaPedido | date:'h:mm a' }}</time>
+              </div>
+              <span class="status" [class]="'status ' + e.clase"><i class="bi" [class]="'bi ' + e.icono" aria-hidden="true"></i>{{ e.etiqueta }}</span>
+            </header>
+
+            @if (pestana() === 'curso') {
+              <div class="tracker">
+                <ol class="steps" [attr.aria-label]="'Estado: ' + e.etiqueta">
+                  @for (paso of pasos; track paso; let i = $index) {
+                    <li [class.done]="i < e.paso" [class.current]="i === e.paso" [attr.aria-current]="i === e.paso ? 'step' : null">
+                      <span class="step-dot">@if (i < e.paso) { <i class="bi bi-check-lg" aria-hidden="true"></i> }</span>
+                      <span class="step-label">{{ i === e.paso ? e.etiqueta : paso }}</span>
+                    </li>
+                  }
+                </ol>
+                <p class="tracker-msg" aria-live="polite">{{ e.mensaje }}</p>
+              </div>
+            }
+
+            <details class="items" [open]="pestana() === 'curso'">
+              <summary>
+                <span><strong>{{ resumenProductos(pedido) }}</strong>
+                  @if (pestana() === 'anteriores') { <small>{{ listaCorta(pedido) }}</small> }
+                </span>
+                <i class="bi bi-chevron-down" aria-hidden="true"></i>
+              </summary>
+              @for (d of pedido.detalles; track $index) {
+                <div class="item-row">
+                  <div><span class="quantity">{{ d.cantidad }}×</span>
+                    <span><strong>{{ d.producto.nombre }}</strong>@if (d.detalleExtra) { <small>{{ d.detalleExtra }}</small> }</span>
+                  </div>
+                  <strong>S/ {{ d.subtotal | number:'1.2-2' }}</strong>
+                </div>
+              }
+            </details>
+
+            <dl class="facts">
+              @if (pedido.direccionEntrega) {
+                <div class="wide"><dt><i class="bi bi-geo-alt" aria-hidden="true"></i> Entrega</dt>
+                  <dd>{{ pedido.direccionEntrega }}@if (pedido.referenciaEntrega) { <small>Ref.: {{ pedido.referenciaEntrega }}</small> }</dd></div>
+              }
+              <div><dt><i class="bi bi-wallet2" aria-hidden="true"></i> Pago</dt><dd>{{ metodoPago(pedido) }}</dd></div>
+              <div><dt><i class="bi bi-file-earmark-text" aria-hidden="true"></i> Comprobante</dt>
+                <dd>{{ pedido.tipoComprobante || 'Boleta' }}@if (pedido.comprobanteNumero) { <small>{{ pedido.comprobanteNumero }}</small> }</dd></div>
+            </dl>
+
+            <footer>
+              <div class="total"><span>Total</span><strong>S/ {{ pedido.totalPedido | number:'1.2-2' }}</strong></div>
+              <div class="actions">
+                @if (pedido.comprobanteUrl) {
+                  <a class="secondary-btn" [href]="pedido.comprobanteUrl" target="_blank" rel="noopener">
+                    <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ver {{ (pedido.tipoComprobante || 'boleta').toLowerCase() }}
+                  </a>
+                }
+                @if (pestana() === 'curso') {
+                  @if (pedido.estado.id === 1) {
+                    <button type="button" class="secondary-btn danger-text" (click)="confirmarCancelacion(pedido)">
+                      <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar
+                    </button>
+                  }
+                  <a class="secondary-btn" [href]="'tel:' + telefono"><i class="bi bi-telephone" aria-hidden="true"></i> Ayuda</a>
+                } @else {
+                  <button type="button" class="primary-btn small" (click)="volverAPedir(pedido)" [disabled]="repitiendo !== null">
+                    <i class="bi bi-arrow-repeat" aria-hidden="true"></i> {{ repitiendo === pedido.id ? 'Agregando…' : 'Volver a pedir' }}
+                  </button>
+                }
+              </div>
+            </footer>
+          </article>
+        } @empty {
+          <section class="empty-state">
+            @if (pestana() === 'curso') {
+              <div class="empty-icon"><i class="bi bi-check2-circle" aria-hidden="true"></i></div>
+              <h2>No tienes pedidos en curso</h2>
+              <p>Tus pedidos entregados están en "Anteriores".</p>
+              <button type="button" class="primary-btn" (click)="irALaCarta()">Hacer un pedido <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+            } @else {
+              <h2>Todavía no hay pedidos anteriores</h2>
+            }
+          </section>
+        }
+      </section>
+    }
   </main>
 
-  @if (mostrarModalCancelar) {
-<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalCancelar-title" (dismissed)="cerrarModalCancelacion()">
-    <div class="modal-icon warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
-    <h2 id="mostrarModalCancelar-title">¿Cancelar pedido?</h2>
-    <p>Esta acción no se puede deshacer.</p>
-    <div class="modal-actions">
-      <button type="button" class="secondary" (click)="cerrarModalCancelacion()" autofocus>Volver</button>
-      <button type="button" class="danger-btn" (click)="ejecutarCancelacionPedido()">Sí, cancelar</button>
-    </div>
-  </dialog>
-}
+  <app-cliente-footer />
+
+  @if (pedidoACancelar) {
+    <dialog appModal class="app-modal centered" aria-labelledby="cancelar-title" (dismissed)="cerrarModalCancelacion()">
+      <div class="modal-icon warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+      <h2 id="cancelar-title">¿Cancelar el pedido #{{ pedidoACancelar.numeroPedidoCliente }}?</h2>
+      <p>Solo se puede cancelar mientras la cocina no lo haya empezado. Esta acción no se puede deshacer.</p>
+      <div class="modal-actions">
+        <button type="button" class="secondary" (click)="cerrarModalCancelacion()" autofocus>Volver</button>
+        <button type="button" class="danger-btn" (click)="ejecutarCancelacionPedido()">Sí, cancelar</button>
+      </div>
+    </dialog>
+  }
 </div>

@@ -38,6 +38,8 @@ const onlinePaymentsEnabled = !isVercel && /^http:\/\/(localhost|127\.0\.0\.1)(:
 // Claves de navegador para el mapa de entrega (restríngelas por dominio en Geoapify y Google Cloud).
 const geoapifyApiKey = process.env.GEOAPIFY_API_KEY?.trim() || '';
 const googleMapsKey = process.env.GOOGLE_MAPS_API_KEY?.trim() || '';
+// Enlace al Libro de Reclamaciones virtual (por ejemplo, el de "Tu Libro de Reclamaciones" de Indecopi).
+const libroReclamacionesUrl = process.env.LIBRO_RECLAMACIONES_URL?.trim() || '';
 
 if (isVercel && !geoapifyApiKey && !googleMapsKey) {
   console.warn('[set-env.js] Sin GEOAPIFY_API_KEY ni GOOGLE_MAPS_API_KEY: el mapa de entrega no estará disponible.');
@@ -49,7 +51,8 @@ const envConfigFile = `export const environment = {
   apiUrl: ${JSON.stringify(apiUrl)},
   wsUrl: ${JSON.stringify(wsUrl)},
   geoapifyApiKey: ${JSON.stringify(geoapifyApiKey)},
-  googleMapsKey: ${JSON.stringify(googleMapsKey)}
+  googleMapsKey: ${JSON.stringify(googleMapsKey)},
+  libroReclamacionesUrl: ${JSON.stringify(libroReclamacionesUrl)}
 };
 `;
 

@@ -107,14 +107,21 @@
           <p class="guest-note">Inicia sesión para elegir la dirección y pagar.</p>
         }
 
+        @if (cerrado) {
+          <div class="closed-box" role="status">
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <span><strong>Ahora estamos cerrados.</strong> Atendemos de {{ horario.estado()?.apertura }} a {{ horario.estado()?.cierre }} Tu carrito se guarda hasta entonces.</span>
+          </div>
+        }
+
         <div class="total-box">
           <span>Total a pagar</span>
           <strong>S/ {{ total | number:'1.2-2' }}</strong>
         </div>
 
         <button type="button" class="primary-btn" (click)="realizarPedido()"
-          [disabled]="guardando() || (sesionActiva && cobertura() !== 'disponible' && cobertura() !== 'sin-punto')">
-          {{ mensajeProcesando() || (!sesionActiva ? 'Iniciar sesión para pagar'
+          [disabled]="guardando() || (sesionActiva && (cerrado || (cobertura() !== 'disponible' && cobertura() !== 'sin-punto')))">
+          {{ mensajeProcesando() || (!sesionActiva ? 'Iniciar sesión para pagar' : cerrado ? 'Cerrado por ahora'
             : cobertura() === 'sin-punto' ? 'Confirmar entrega' : 'Ir a pagar') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
         </button>
         <button type="button" class="secondary-btn" (click)="inicio($event)"><i class="bi bi-arrow-left" aria-hidden="true"></i> Seguir comprando</button>

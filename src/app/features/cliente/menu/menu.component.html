@@ -16,6 +16,11 @@
       </video>
 
       <div class="catalog-hero-content">
+        @if (horario.estado(); as estado) {
+          <p class="store-status" [class.closed]="!estado.abierto">
+            <span class="dot" aria-hidden="true"></span>{{ estado.mensaje }}
+          </p>
+        }
         <h1 #tituloInicio id="catalog-title" tabindex="-1">Pollo broaster<br><span>y hamburguesas</span></h1>
         <p>Elige tu broaster, hamburguesa o acompañamiento.</p>
         <button type="button" class="catalog-hero-cta" (click)="irAlMenu()">
@@ -29,6 +34,18 @@
         <h2 id="menu-title">Nuestro <span>menú</span></h2>
         <p>Explora la carta y arma tu pedido.</p>
       </header>
+
+      @if (horario.estado(); as estado) {
+        @if (!estado.abierto) {
+          <div class="closed-notice" role="status">
+            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <div>
+              <strong>Ahora estamos cerrados</strong>
+              <span>Atendemos de {{ estado.apertura }} a {{ estado.cierre }} Puedes armar tu carrito y pedir cuando abramos.</span>
+            </div>
+          </div>
+        }
+      }
 
       <fieldset class="category-bar">
         <legend class="visually-hidden">Filtrar productos por categoría</legend>
@@ -107,34 +124,7 @@
     </section>
   </main>
 
-  <footer class="site-footer">
-    <div class="footer-inner">
-      <div class="footer-brand">
-        <img src="logo.png" width="64" height="64" loading="lazy" alt="">
-        <span>D’licias <strong>Fast Food</strong></span>
-      </div>
-
-      <address class="footer-contact">
-        <i class="bi bi-geo-alt" aria-hidden="true"></i>
-        <div>
-          <h2>Visítanos</h2>
-          <p>Calle Paula Quiroz 299<br>Santa Luzmila, Comas</p>
-        </div>
-      </address>
-
-      <div class="footer-contact">
-        <i class="bi bi-telephone" aria-hidden="true"></i>
-        <div>
-          <h2>Contacto</h2>
-          <a href="tel:+51987654321">+51 987 654 321</a>
-        </div>
-      </div>
-    </div>
-
-    <div class="footer-legal">
-      <small>© {{ copyrightYear }} D’licias Fast Food. Todos los derechos reservados.</small>
-    </div>
-  </footer>
+  <app-cliente-footer />
 
   @if (mostrarBotonSubir() && !mostrarModalLogin) {
     <button type="button" class="back-to-top" aria-label="Volver arriba" title="Volver arriba"

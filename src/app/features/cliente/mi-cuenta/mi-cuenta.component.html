@@ -41,13 +41,33 @@
         <label class="wide"><span>Dirección secundaria</span><div class="field"><i class="bi bi-building" aria-hidden="true"></i><input #direccion2Input type="text" placeholder="No registrada" [value]="cliente.direccion2 || ''" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
       </div>
 
+      @if (direccionesRecientes.length) {
+        <div class="section-heading address"><h2>Usadas en tus pedidos</h2><p class="hint">Aparecen en el carrito con su punto en el mapa, en cualquier dispositivo.</p></div>
+        <ul class="recent-list">
+          @for (d of direccionesRecientes; track d.direccion) {
+            <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span><strong>{{ d.direccion }}</strong>@if (d.referencia) { <small>Ref.: {{ d.referencia }}</small> }</span></li>
+          }
+        </ul>
+      }
+
       @if (modoEdicion) {
 <div class="save-bar"><button type="button" class="primary" (click)="guardarCambios()" [disabled]="guardando"><i class="bi bi-check-lg" aria-hidden="true"></i>{{ guardando ? 'Guardando...' : 'Guardar cambios' }}</button></div>
 }
     </section>
 
     <aside class="account-panel">
-      <div class="panel-title"><h2>Seguridad y sesión</h2></div>
+      <div class="panel-title"><h2>Facturación</h2></div>
+      @if (facturacion) {
+        <div class="billing">
+          <span class="action-icon"><i class="bi bi-building" aria-hidden="true"></i></span>
+          <span><strong>{{ facturacion.razonSocial }}</strong><small>RUC {{ facturacion.ruc }}</small></span>
+        </div>
+        <p class="hint">Se completa solo cuando eliges factura en el carrito.</p>
+      } @else {
+        <p class="hint">Cuando pidas una factura, guardaremos tu RUC para la próxima vez.</p>
+      }
+
+      <div class="panel-title security"><h2>Seguridad y sesión</h2></div>
       <button type="button" class="account-action" (click)="abrirModalPassword()"><span class="action-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><span><strong>Cambiar contraseña</strong><small>Actualiza tu clave de acceso</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       <button type="button" class="account-action" (click)="abrirModalLogout()"><span class="action-icon dark"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span><span><strong>Cerrar sesión</strong><small>Salir de este dispositivo</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
       <div class="danger-zone"><p>Al eliminar tu cuenta perderás el acceso a tu historial.</p><button type="button" class="secondary" (click)="confirmarEliminacion()" [disabled]="guardando"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar mi cuenta</button></div>
@@ -72,4 +92,5 @@
     <button type="button" class="primary full" (click)="ejecutarCambioPassword()">Actualizar contraseña</button>
   </dialog>
 }
+  <app-cliente-footer />
 </div>

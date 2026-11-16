@@ -61,33 +61,3 @@ select.client-select {
   }
 }
 
-.app-toast.cliente-toast {
-  width: min(320px, calc(100vw - 32px));
-  min-width: 0;
-  grid-template-columns: 34px minmax(0, 1fr);
-  gap: 12px;
-  padding: 12px;
-  border: 1px solid var(--cliente-borde);
-  border-radius: 12px;
-  background: white;
-  color: var(--cliente-naranja);
-  font-family: 'Poppins', sans-serif;
-  box-shadow: none;
-}
-
-.app-toast.cliente-toast .icon {
-  width: 34px;
-  height: 34px;
-  border-radius: 8px;
-  border: 1px solid white;
-  background: var(--cliente-naranja);
-  color: white;
-}
-
-.app-toast.cliente-toast :is(.title, .msg) { overflow-wrap: anywhere; }
-.app-toast.cliente-toast .title { font-size: .9rem; font-weight: 700; }
-.app-toast.cliente-toast .msg { color: inherit; font-size: .8rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  .app-toast.cliente-toast { transition: none; transform: none; }
-}

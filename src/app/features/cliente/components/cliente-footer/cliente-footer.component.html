@@ -1,0 +1,50 @@
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <img src="logo.png" width="64" height="64" loading="lazy" alt="">
+      <span>D’licias <strong>Fast Food</strong></span>
+    </div>
+
+    <address class="footer-contact">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+      <div>
+        <h2>Visítanos</h2>
+        <p>Calle Paula Quiroz 299<br>Santa Luzmila, Comas</p>
+      </div>
+    </address>
+
+    <div class="footer-contact">
+      <i class="bi bi-clock" aria-hidden="true"></i>
+      <div>
+        <h2>Horario</h2>
+        <p>Lunes a domingo<br>6:00 p. m. a 12:00 a. m.</p>
+      </div>
+    </div>
+
+    <div class="footer-contact">
+      <i class="bi bi-telephone" aria-hidden="true"></i>
+      <div>
+        <h2>Contacto</h2>
+        <a href="tel:+51987654321">+51 987 654 321</a><br>
+        <a href="mailto:pedidos@dlicias.codeghy.com">pedidos&#64;dlicias.codeghy.com</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-legal">
+    <small>© {{ anio }} D’licias Fast Food. Todos los derechos reservados.</small>
+    <nav aria-label="Información legal">
+      <a routerLink="/terminos">Términos y condiciones</a>
+      <a routerLink="/privacidad">Política de privacidad</a>
+      @if (libroExterno) {
+        <a class="libro" [href]="libroExterno" target="_blank" rel="noopener">
+          <i class="bi bi-journal-text" aria-hidden="true"></i> Libro de Reclamaciones
+        </a>
+      } @else {
+        <a class="libro" routerLink="/libro-de-reclamaciones">
+          <i class="bi bi-journal-text" aria-hidden="true"></i> Libro de Reclamaciones
+        </a>
+      }
+    </nav>
+  </div>
+</footer>
