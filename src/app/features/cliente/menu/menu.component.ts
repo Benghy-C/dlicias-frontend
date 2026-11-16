@@ -10,7 +10,7 @@ import { CommonModule } from '@angular/common';
 import { AdministracionService } from '../../personal/administracion/administracion.service';
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { CATALOG_CATEGORIES, CATALOG_PHOTOS, CatalogPhoto } from './catalogo';
+import { CATALOG_CATEGORIES } from './catalogo';
 
 interface MenuProduct {
   id: number | null;
@@ -21,10 +21,8 @@ interface MenuProduct {
   category: number;
   description: string;
   image: string;
-}
-
-function catalogKey(name: string): string {
-  return name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  /** false = agotado hoy (lo marca el administrador). */
+  available: boolean;
 }
 
 @Component({
@@ -55,9 +53,9 @@ export class MenuComponent implements OnInit {
   categories = CATALOG_CATEGORIES;
   selectedCategory = 0;
   catalogStatus: 'loading' | 'ready' | 'error' = 'loading';
-  // La vista previa usa el mismo orden que el catálogo real, así la lista no salta al cargar.
-  products: MenuProduct[] = CATALOG_PHOTOS.map(photo => this.previewProduct(photo))
-    .sort((first, second) => this.productOrder(first) - this.productOrder(second));
+  products: MenuProduct[] = [];
+  /** Tarjetas de carga mientras llega la carta. */
+  readonly placeholders = Array.from({ length: 8 }, (_, i) => i);
 
   get filteredProducts() {
     return this.selectedCategory === 0
@@ -103,30 +101,26 @@ export class MenuComponent implements OnInit {
 
   fetchProductsData() {
     this.catalogStatus = 'loading';
-    this.gerenteService.obtenerProductos().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+    // La carta viene de la base de datos: fotos, descripciones, orden y destacados los define el administrador.
+    this.gerenteService.obtenerCarta().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: productos => {
-        const photoIndex = new Map(CATALOG_PHOTOS.map(photo => [catalogKey(photo.name), photo]));
-        const inventory = productos.flatMap((product): MenuProduct[] => {
-          if (typeof product.nombre !== 'string') return [];
-          const id = Number(product.id ?? product.idPro);
+        this.products = (productos ?? []).flatMap((product): MenuProduct[] => {
+          const id = Number(product.id);
           const price = Number(product.precio);
           const stock = Number(product.stock);
-          if (!Number.isInteger(id) || id < 1 || !Number.isFinite(price) || price < 0) return [];
-
-          const photo = photoIndex.get(catalogKey(product.nombre));
+          if (typeof product.nombre !== 'string' || !Number.isInteger(id) || id < 1 || !Number.isFinite(price) || price < 0) return [];
           return [{
             id,
             name: product.nombre,
-            title: photo?.title ?? product.nombre,
+            title: product.nombre,
             price,
             stock: Number.isFinite(stock) ? stock : 0,
-            category: photo?.category ?? Number(product.categoria?.id),
-            description: photo?.description ?? '',
-            image: photo ? `catalogo/${photo.key}.webp` : '',
+            category: Number(product.categoria?.id),
+            description: product.descripcion ?? '',
+            image: product.imagenUrl ?? '',
+            available: product.disponible !== false,
           }];
         });
-        inventory.sort((first, second) => this.productOrder(first) - this.productOrder(second));
-        this.products = inventory;
         this.catalogStatus = 'ready';
         this.cdr.markForCheck();
       },
@@ -137,21 +131,9 @@ export class MenuComponent implements OnInit {
     });
   }
 
-  private previewProduct(photo: CatalogPhoto): MenuProduct {
-    return {
-      id: null, name: photo.name, title: photo.title, price: photo.price,
-      stock: 0, category: photo.category, description: photo.description,
-      image: `catalogo/${photo.key}.webp`,
-    };
-  }
-
-  private productOrder(product: MenuProduct): number {
-    const featured = ['combobroaster', 'hamburguesamonster', 'salchipapaespecial', 'limonadaclasica'];
-    const key = catalogKey(product.name);
-    const featuredIndex = featured.indexOf(key);
-    if (featuredIndex >= 0) return featuredIndex;
-    const photoIndex = CATALOG_PHOTOS.findIndex(photo => catalogKey(photo.name) === key);
-    return photoIndex < 0 ? Number.MAX_SAFE_INTEGER : featured.length + photoIndex;
+  /** Sin stock o marcado "Agotado hoy" por el administrador. */
+  agotado(product: MenuProduct): boolean {
+    return !product.available || product.stock <= 0;
   }
 
   ocultarImagenNoDisponible(product: MenuProduct) {
@@ -159,7 +141,7 @@ export class MenuComponent implements OnInit {
   }
 
   agregarAlCarrito(product: MenuProduct) {
-    if (this.catalogStatus !== 'ready' || product.id === null || product.stock <= 0) return;
+    if (this.catalogStatus !== 'ready' || product.id === null || this.agotado(product)) return;
     const carrito = this.carritoStorage.leer<ProductoEnCarrito>();
     const cantidad = carrito.reduce((total, item) => item.idProducto === product.id ? total + item.cantidad : total, 0);
     if (cantidad >= product.stock) return;

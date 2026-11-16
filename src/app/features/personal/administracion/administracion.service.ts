@@ -17,6 +17,37 @@ export interface Producto {
   precio: number;
   stock: number;
   categoria: CategoriaProducto;
+  descripcion?: string | null;
+  imagenUrl?: string | null;
+  visible?: boolean;
+  disponible?: boolean;
+  destacado?: boolean;
+  orden?: number;
+}
+
+/** Datos editables de un producto de la carta. */
+export interface DatosProducto {
+  nombre: string;
+  precio: number;
+  categoria: { id: number };
+  descripcion: string | null;
+  visible: boolean;
+  disponible: boolean;
+  destacado: boolean;
+  orden: number;
+  stock?: number;
+}
+
+export type MotivoStock = 'INGRESO' | 'MERMA' | 'CONTEO';
+
+export interface MovimientoStock {
+  id: number;
+  cantidad: number;
+  motivo: MotivoStock;
+  nota: string | null;
+  stockResultante: number;
+  usuario: string | null;
+  fecha: string;
 }
 
 @Injectable({
@@ -31,6 +62,11 @@ export class AdministracionService {
   // LISTAR PRODUCTOS POR CATEGORÍA
   obtenerProductos(): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/productos/categoriaPro`);
+  }
+
+  // CARTA PÚBLICA (solo visibles, en el orden del administrador)
+  obtenerCarta(): Observable<Producto[]> {
+    return this.http.get<Producto[]>(`${this.baseUrl}/productos/carta`);
   }
 
   // LISTAR CATEGORÍAS
@@ -49,6 +85,41 @@ export class AdministracionService {
     producto: { precio: number; stock: number }
   ): Observable<Producto> {
     return this.http.put<Producto>(`${this.baseUrl}/productos/Actualizar/${id}`, producto);
+  }
+
+  // ===== Carta: datos completos, estado, foto y stock con historial =====
+  crearProductoCompleto(datos: DatosProducto): Observable<Producto> {
+    return this.http.post<Producto>(`${this.baseUrl}/productos/crear`, datos);
+  }
+
+  guardarDatosProducto(id: number, datos: DatosProducto): Observable<Producto> {
+    return this.http.put<Producto>(`${this.baseUrl}/productos/${id}/datos`, datos);
+  }
+
+  cambiarEstadoProducto(id: number, estado: { visible?: boolean; disponible?: boolean; destacado?: boolean }): Observable<Producto> {
+    return this.http.put<Producto>(`${this.baseUrl}/productos/${id}/estado`, estado);
+  }
+
+  subirFotoProducto(id: number, archivo: Blob, nombre: string): Observable<Producto> {
+    const datos = new FormData();
+    datos.append('archivo', archivo, nombre);
+    return this.http.post<Producto>(`${this.baseUrl}/productos/${id}/imagen`, datos);
+  }
+
+  fotosDisponibles(): Observable<{ disponible: boolean }> {
+    return this.http.get<{ disponible: boolean }>(`${this.baseUrl}/productos/fotos/disponible`);
+  }
+
+  ajustarStock(id: number, ajuste: { motivo: MotivoStock; cantidad: number; nota: string }): Observable<Producto> {
+    return this.http.post<Producto>(`${this.baseUrl}/productos/${id}/stock`, ajuste);
+  }
+
+  movimientosStock(id: number): Observable<MovimientoStock[]> {
+    return this.http.get<MovimientoStock[]>(`${this.baseUrl}/productos/${id}/movimientos`);
+  }
+
+  eliminarProducto(id: number): Observable<{ eliminado: boolean; ocultado: boolean }> {
+    return this.http.delete<{ eliminado: boolean; ocultado: boolean }>(`${this.baseUrl}/productos/borrar/${id}`);
   }
 
   // REGISTRAR NUEVO PRODUCTO

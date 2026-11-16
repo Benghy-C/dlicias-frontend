@@ -62,14 +62,23 @@
           <output>No pudimos consultar el precio y stock actual.</output>
           <button type="button" (click)="fetchProductsData()">Reintentar</button>
         </div>
-      } @else if (catalogStatus === 'loading') {
-        <output class="catalog-state">Consultando el catálogo…</output>
       }
 
       <header class="category-heading" aria-live="polite" aria-atomic="true">
         <h3>{{ activeCategory?.name || 'Toda la carta' }}</h3>
         <span>{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }}</span>
       </header>
+
+      @if (catalogStatus === 'loading' && products.length === 0) {
+        <div class="catalog-grid" aria-busy="true" aria-label="Cargando la carta">
+          @for (n of placeholders; track n) {
+            <div class="catalog-card skeleton" aria-hidden="true">
+              <div class="card-photo"></div>
+              <div class="card-content"><span class="sk-line w70"></span><span class="sk-line w90"></span><span class="sk-line w40"></span></div>
+            </div>
+          }
+        </div>
+      }
 
       <div class="catalog-grid" id="catalog-products">
         @for (product of filteredProducts; track product.id ?? product.name; let i = $index) {
@@ -81,7 +90,7 @@
               } @else {
                 <i class="bi bi-image" aria-hidden="true"></i>
               }
-              @if (catalogStatus === 'ready' && product.stock <= 0) {
+              @if (catalogStatus === 'ready' && agotado(product)) {
                 <span class="stock-note">Agotado</span>
               }
             </div>
@@ -104,7 +113,7 @@
                     </button>
                   </fieldset>
                 } @else {
-                <button type="button" [disabled]="catalogStatus !== 'ready' || product.id === null || product.stock <= 0"
+                <button type="button" [disabled]="catalogStatus !== 'ready' || product.id === null || agotado(product)"
                   [attr.aria-label]="'Agregar ' + product.title + ' al carrito'" (click)="agregarAlCarrito(product)">
                   <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span>
                 </button>

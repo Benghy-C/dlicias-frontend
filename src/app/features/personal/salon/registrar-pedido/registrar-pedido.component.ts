@@ -84,7 +84,8 @@ export class RegistrarPedidoComponent implements OnInit, OnDestroy {
 
     this.meseroService.listarProductosPorCategoria(idCategoria).subscribe({
       next: (data: any) => {
-        this.productos = this.obtenerUnicos(data, (item) => item.nombre);
+        // Los productos ocultos de la carta tampoco se ofrecen en el salón.
+        this.productos = this.obtenerUnicos(data.filter((item: any) => item.visible !== false), (item) => item.nombre);
         this.cargandoProductos = false;
         this.cdr.detectChanges();
       },

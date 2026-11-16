@@ -35,13 +35,13 @@
           } @else {
             <div class="rp-productos">
               @for (prod of productos; track trackByProducto($index, prod)) {
-                <button type="button" class="rp-producto" [class.is-agotado]="prod.stock <= 0" [disabled]="prod.stock <= 0"
+                <button type="button" class="rp-producto" [class.is-agotado]="prod.stock <= 0 || prod.disponible === false" [disabled]="prod.stock <= 0 || prod.disponible === false"
                   (click)="agregarAlPedido(prod)" [attr.aria-label]="'Agregar ' + prod.nombre">
                   @if (cantidadEnOrden(prod) > 0) { <span class="rp-en-orden">{{ cantidadEnOrden(prod) }}</span> }
                   <span class="rp-producto-nombre">{{ prod.nombre }}</span>
                   <span class="rp-producto-pie">
                     <span class="rp-producto-precio">S/ {{ prod.precio | number: '1.2-2' }}</span>
-                    <span class="rp-producto-stock">{{ prod.stock > 0 ? prod.stock + ' disp.' : 'Agotado' }}</span>
+                    <span class="rp-producto-stock">{{ prod.disponible === false ? 'Agotado hoy' : prod.stock > 0 ? prod.stock + ' disp.' : 'Agotado' }}</span>
                   </span>
                 </button>
               }

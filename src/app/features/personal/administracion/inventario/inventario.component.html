@@ -4,37 +4,35 @@
   <main class="adm-main">
     <header class="adm-header">
       <div>
-        <h1>Inventario</h1>
-        <p>Controla los productos del menú, sus precios y el stock disponible.</p>
+        <h1>Carta e inventario</h1>
+        <p>Administra lo que ven tus clientes: fotos, precios, disponibilidad y stock.</p>
       </div>
-      <button type="button" class="adm-btn-primario" (click)="abrirPanelNuevo()">
+      <button type="button" class="adm-btn-primario" (click)="abrirNuevo()">
         <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
       </button>
     </header>
 
-    <section class="adm-metricas" aria-label="Resumen del inventario">
+    <section class="adm-metricas" aria-label="Resumen">
       <div class="adm-metrica">
-        <span class="adm-metrica-icono"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
-        <div><span class="adm-metrica-valor">{{ productos.length }}</span><span class="adm-metrica-label">Productos</span></div>
+        <span class="adm-metrica-icono"><i class="bi bi-grid-3x3-gap" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ totalEnCarta }}<small>/{{ productos.length }}</small></span><span class="adm-metrica-label">En la carta</span></div>
       </div>
-      <button type="button" class="adm-metrica metrica-filtro" [class.is-activa]="filtroStock === 'bajo'"
-        (click)="filtroStock = filtroStock === 'bajo' ? '' : 'bajo'" [attr.aria-pressed]="filtroStock === 'bajo'">
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-alerta"><i class="bi bi-slash-circle" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ totalNoDisponibles }}</span><span class="adm-metrica-label">No disponibles ahora</span></div>
+      </div>
+      <div class="adm-metrica">
         <span class="adm-metrica-icono is-aviso"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
         <div><span class="adm-metrica-valor">{{ totalStockBajo }}</span><span class="adm-metrica-label">Stock bajo (menos de {{ stockBajo }})</span></div>
-      </button>
-      <button type="button" class="adm-metrica metrica-filtro" [class.is-activa]="filtroStock === 'agotado'"
-        (click)="filtroStock = filtroStock === 'agotado' ? '' : 'agotado'" [attr.aria-pressed]="filtroStock === 'agotado'">
-        <span class="adm-metrica-icono is-alerta"><i class="bi bi-x-octagon" aria-hidden="true"></i></span>
-        <div><span class="adm-metrica-valor">{{ totalAgotados }}</span><span class="adm-metrica-label">Agotados</span></div>
-      </button>
+      </div>
       <div class="adm-metrica">
         <span class="adm-metrica-icono is-ok"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
         <div><span class="adm-metrica-valor">S/ {{ valorInventario | number: '1.2-2' }}</span><span class="adm-metrica-label">Valor del stock</span></div>
       </div>
     </section>
 
-    <section class="adm-card" aria-label="Lista de productos">
-      <div class="adm-toolbar">
+    <section class="adm-card" aria-label="Productos">
+      <div class="adm-toolbar inv-toolbar">
         <div class="adm-busqueda">
           <i class="bi bi-search" aria-hidden="true"></i>
           <input type="search" aria-label="Buscar producto" placeholder="Buscar producto" [(ngModel)]="busqueda">
@@ -43,165 +41,285 @@
           <option value="">Todas las categorías</option>
           @for (c of categorias; track c.id) { <option [value]="'' + c.id">{{ c.nombreCategoria }}</option> }
         </select>
-        <select class="client-select adm-filtro" aria-label="Filtrar por stock" [(ngModel)]="filtroStock">
-          <option value="">Todo el stock</option>
+        <select class="client-select adm-filtro" aria-label="Filtrar por estado" [(ngModel)]="filtroEstado">
+          <option value="">Todos los estados</option>
+          <option value="carta">En la carta</option>
+          <option value="ocultos">Ocultos</option>
+          <option value="agotados">Agotados</option>
           <option value="bajo">Stock bajo</option>
-          <option value="agotado">Agotados</option>
+          <option value="destacados">Destacados</option>
         </select>
-        @if (hayFiltros) {
-          <button type="button" class="adm-btn-texto" (click)="limpiarFiltros()">Limpiar</button>
-        }
       </div>
 
       @if (cargando) {
-        <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando inventario…</p></div>
+        <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando productos…</p></div>
       } @else if (errorCarga) {
         <div class="adm-vacio">
           <i class="bi bi-wifi-off" aria-hidden="true"></i>
-          <p class="adm-vacio-titulo">No se pudo cargar el inventario</p>
-          <p>Verifica que el backend esté iniciado.</p>
+          <p>No se pudieron cargar los productos.</p>
           <button type="button" class="adm-btn-secundario" (click)="reintentar()">Reintentar</button>
         </div>
       } @else if (totalFiltrados === 0) {
         <div class="adm-vacio">
-          <i class="bi bi-basket" aria-hidden="true"></i>
-          @if (hayFiltros) {
-            <p class="adm-vacio-titulo">Ningún producto coincide</p>
-            <button type="button" class="adm-btn-secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
-          } @else {
-            <p class="adm-vacio-titulo">Registra tu primer producto</p>
-            <button type="button" class="adm-btn-primario" (click)="abrirPanelNuevo()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto</button>
-          }
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <p>{{ hayFiltros ? 'Ningún producto coincide con los filtros.' : 'Aún no hay productos. Agrega el primero.' }}</p>
+          @if (hayFiltros) { <button type="button" class="adm-btn-texto" (click)="limpiarFiltros()">Limpiar filtros</button> }
         </div>
       } @else {
-        <table class="adm-tabla tabla-inventario">
-          <thead>
-            <tr>
-              <th scope="col">Producto</th>
-              <th scope="col" class="num">Precio</th>
-              <th scope="col" class="num">Stock</th>
-              <th scope="col"><span class="visually-hidden">Acciones</span></th>
-            </tr>
-          </thead>
-          @for (grupo of gruposFiltrados; track grupo.categoria) {
-            <tbody>
-              <tr class="fila-categoria">
-                <th scope="rowgroup" colspan="4">
-                  {{ grupo.categoria }} <span class="contador">{{ grupo.productos.length }}</span>
-                </th>
-              </tr>
-              @for (p of grupo.productos; track p.id) {
-                <tr [class.is-editando]="editandoId === p.id">
-                  <td class="celda-nombre">{{ p.nombre }}</td>
-
-                  @if (editandoId === p.id) {
-                    <td class="num">
-                      <div class="adm-campo-prefijo campo-tabla">
-                        <span>S/</span>
-                        <input [id]="'precio-' + p.id" type="number" min="0.1" step="0.1" inputmode="decimal"
-                          [attr.aria-label]="'Precio de ' + p.nombre" [(ngModel)]="edicion.precio"
-                          (keydown.enter)="guardarEdicion(p)">
-                      </div>
-                    </td>
-                    <td class="num">
-                      <input class="campo-tabla campo-stock" type="number" min="0" step="1" inputmode="numeric"
-                        [attr.aria-label]="'Stock de ' + p.nombre" [(ngModel)]="edicion.stock"
-                        (keydown.enter)="guardarEdicion(p)">
-                    </td>
-                    <td class="adm-celda-acciones">
-                      <button type="button" class="adm-btn-icono is-ok" (click)="guardarEdicion(p)" [disabled]="guardandoEdicion"
-                        [attr.aria-label]="'Guardar ' + p.nombre" title="Guardar">
-                        <i class="bi bi-check-lg" aria-hidden="true"></i>
-                      </button>
-                      <button type="button" class="adm-btn-icono" (click)="cancelarEdicion()" aria-label="Cancelar edición" title="Cancelar">
-                        <i class="bi bi-x-lg" aria-hidden="true"></i>
-                      </button>
-                    </td>
+        @for (grupo of gruposFiltrados; track grupo.categoria) {
+          <h2 class="inv-grupo">{{ grupo.categoria }} <span>{{ grupo.productos.length }}</span></h2>
+          <ul class="inv-lista">
+            @for (p of grupo.productos; track p.id) {
+              <li class="inv-item" [class.is-oculto]="p.visible === false">
+                <div class="inv-foto">
+                  @if (p.imagenUrl) {
+                    <img [src]="p.imagenUrl" [alt]="''" loading="lazy" (error)="ocultarFotoRota($event)">
                   } @else {
-                    <td class="num precio">S/ {{ p.precio | number: '1.2-2' }}</td>
-                    <td class="num">
-                      @if (p.stock <= 0) {
-                        <span class="stock is-agotado">Agotado</span>
-                      } @else if (esStockBajo(p)) {
-                        <span class="stock is-bajo"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ p.stock }}</span>
-                      } @else {
-                        <span class="stock">{{ p.stock }}</span>
-                      }
-                    </td>
-                    <td class="adm-celda-acciones">
-                      <button type="button" class="adm-btn-icono" (click)="editar(p)" [attr.aria-label]="'Editar precio y stock de ' + p.nombre" title="Editar precio y stock">
-                        <i class="bi bi-pencil" aria-hidden="true"></i>
-                      </button>
-                      <button type="button" class="adm-btn-icono is-peligro" (click)="eliminarProducto(p)" [attr.aria-label]="'Eliminar ' + p.nombre" title="Eliminar">
-                        <i class="bi bi-trash3" aria-hidden="true"></i>
-                      </button>
-                    </td>
+                    <i class="bi bi-image" aria-hidden="true"></i>
                   }
-                </tr>
-              }
-            </tbody>
-          }
-        </table>
-        <p class="adm-pie">Mostrando {{ totalFiltrados }} de {{ productos.length }} productos</p>
+                </div>
+
+                <div class="inv-info">
+                  <div class="inv-nombre">
+                    <strong>{{ p.nombre }}</strong>
+                    @if (p.destacado) { <span class="inv-tag is-destacado"><i class="bi bi-star-fill" aria-hidden="true"></i> Destacado</span> }
+                    @if (p.visible === false) { <span class="inv-tag is-oculto"><i class="bi bi-eye-slash" aria-hidden="true"></i> Oculto</span> }
+                    @if (p.disponible === false) { <span class="inv-tag is-agotado">Agotado hoy</span> }
+                  </div>
+                  <p class="inv-desc">{{ p.descripcion || 'Sin descripción' }}</p>
+                </div>
+
+                <div class="inv-precio">S/ {{ p.precio | number: '1.2-2' }}</div>
+
+                <button type="button" class="inv-stock" [class]="'inv-stock is-' + nivelStock(p)" (click)="abrirStock(p)"
+                  [attr.aria-label]="'Stock de ' + p.nombre + ': ' + p.stock + '. Ajustar'" title="Ajustar stock">
+                  <span>{{ p.stock }}</span><small>stock</small><i class="bi bi-pencil" aria-hidden="true"></i>
+                </button>
+
+                <div class="inv-switches">
+                  <label class="inv-switch" [title]="p.visible === false ? 'Mostrar en la carta' : 'Ocultar de la carta'">
+                    <input type="checkbox" role="switch" [checked]="p.visible !== false" (change)="cambiarEstado(p, 'visible')">
+                    <span class="inv-switch-pista" aria-hidden="true"></span><span>En carta</span>
+                  </label>
+                  <label class="inv-switch" [title]="p.disponible === false ? 'Marcar disponible' : 'Marcar agotado hoy'">
+                    <input type="checkbox" role="switch" [checked]="p.disponible !== false" (change)="cambiarEstado(p, 'disponible')">
+                    <span class="inv-switch-pista" aria-hidden="true"></span><span>Disponible</span>
+                  </label>
+                </div>
+
+                <div class="inv-acciones">
+                  <button type="button" class="adm-btn-icono inv-estrella" [class.is-activo]="p.destacado" (click)="cambiarEstado(p, 'destacado')"
+                    [attr.aria-pressed]="!!p.destacado" [attr.aria-label]="(p.destacado ? 'Quitar de destacados: ' : 'Destacar: ') + p.nombre"
+                    [title]="p.destacado ? 'Quitar de destacados' : 'Destacar en la carta'">
+                    <i class="bi" [class.bi-star-fill]="p.destacado" [class.bi-star]="!p.destacado" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="adm-btn-icono" (click)="abrirEdicion(p)" [attr.aria-label]="'Editar ' + p.nombre" title="Editar">
+                    <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="adm-btn-icono is-peligro" (click)="eliminarProducto(p)" [attr.aria-label]="'Eliminar ' + p.nombre" title="Eliminar">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
       }
     </section>
   </main>
 </div>
 
-<!-- Panel lateral: nuevo producto -->
-@if (panelNuevoAbierto) {
-  <div class="adm-capa" (click)="cerrarPanelNuevo()" aria-hidden="true"></div>
-  <aside class="adm-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-nuevo">
+<!-- Panel lateral: nuevo producto / editar -->
+@if (panelAbierto) {
+  <div class="adm-capa" (click)="cerrarPanel()" aria-hidden="true"></div>
+  <aside class="adm-panel inv-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-producto">
     <header class="adm-panel-header">
       <div>
-        <h2 id="titulo-nuevo">Nuevo producto</h2>
-        <p>Se mostrará en el menú de los clientes.</p>
+        <h2 id="titulo-producto">{{ editando ? 'Editar producto' : 'Nuevo producto' }}</h2>
+        <p>{{ editando ? 'Los cambios se ven al instante en la carta.' : 'Así lo verán tus clientes en la carta.' }}</p>
       </div>
-      <button type="button" class="adm-btn-icono" (click)="cerrarPanelNuevo()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+      <button type="button" class="adm-btn-icono" (click)="cerrarPanel()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
     </header>
 
-    <form class="adm-panel-body" (ngSubmit)="registrarProducto()" novalidate>
-      <div class="adm-campo">
-        <label for="nuevo-nombre">Nombre</label>
-        <input id="nuevo-nombre" name="nombre" type="text" autocomplete="off" placeholder="1/4 de pollo broaster"
-          [(ngModel)]="nuevo.nombre" [class.is-invalid]="intentoGuardar && !nuevo.nombre.trim()">
+    <form class="adm-panel-body" (ngSubmit)="guardarProducto()" novalidate>
+      <div class="inv-foto-editor">
+        <div class="inv-foto-vista">
+          @if (fotoVista) { <img [src]="fotoVista" alt="Foto del producto"> }
+          @else { <div class="inv-foto-vacia"><i class="bi bi-camera" aria-hidden="true"></i><span>Sin foto</span></div> }
+          @if (procesandoFoto) { <div class="inv-foto-cargando"><span class="adm-spinner" aria-hidden="true"></span></div> }
+        </div>
+        <div class="inv-foto-acciones">
+          <label class="adm-btn-secundario inv-subir" [class.is-deshabilitado]="!fotosHabilitadas">
+            <i class="bi bi-upload" aria-hidden="true"></i> {{ fotoVista ? 'Cambiar foto' : 'Subir foto' }}
+            <input type="file" accept="image/jpeg,image/png,image/webp" (change)="elegirFoto($event)" [disabled]="!fotosHabilitadas || procesandoFoto">
+          </label>
+          <p class="adm-ayuda">
+            @if (fotosHabilitadas) { Foto cuadrada u horizontal, bien iluminada. Se optimiza sola antes de subirla. }
+            @else { Las fotos se activan cuando configures Supabase Storage en el servidor. }
+          </p>
+        </div>
       </div>
 
       <div class="adm-campo">
-        <label for="nuevo-categoria">Categoría</label>
-        <select id="nuevo-categoria" name="categoria" class="client-select" [(ngModel)]="nuevo.categoriaId"
-          [class.is-invalid]="intentoGuardar && !nuevo.categoriaId">
-          <option value="" disabled>Selecciona una categoría</option>
-          @for (c of categorias; track c.id) { <option [value]="'' + c.id">{{ c.nombreCategoria }}</option> }
-        </select>
+        <label for="prod-nombre">Nombre</label>
+        <input id="prod-nombre" name="nombre" type="text" maxlength="120" autocomplete="off" placeholder="Ej. Alitas BBQ"
+          [(ngModel)]="form.nombre" [class.is-invalid]="intentoGuardar && !form.nombre.trim()">
+      </div>
+
+      <div class="adm-campo">
+        <label for="prod-desc">Descripción <span class="inv-contador">{{ form.descripcion.length }}/{{ maxDescripcion }}</span></label>
+        <textarea id="prod-desc" name="descripcion" rows="3" [maxlength]="maxDescripcion" placeholder="Ej. Seis alitas bañadas en salsa BBQ con papas fritas."
+          [(ngModel)]="form.descripcion"></textarea>
       </div>
 
       <div class="adm-fila-2">
         <div class="adm-campo">
-          <label for="nuevo-precio">Precio</label>
-          <div class="adm-campo-prefijo">
-            <span>S/</span>
-            <input id="nuevo-precio" name="precio" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="0.00"
-              [(ngModel)]="nuevo.precio" [class.is-invalid]="intentoGuardar && !(nuevo.precio! > 0)">
-          </div>
+          <label for="prod-categoria">Categoría</label>
+          <select id="prod-categoria" name="categoria" class="client-select" [(ngModel)]="form.categoriaId"
+            [class.is-invalid]="intentoGuardar && !form.categoriaId">
+            <option value="" disabled>Elige una</option>
+            @for (c of categorias; track c.id) { <option [value]="'' + c.id">{{ c.nombreCategoria }}</option> }
+          </select>
         </div>
         <div class="adm-campo">
-          <label for="nuevo-stock">Stock inicial</label>
-          <input id="nuevo-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="0"
-            [(ngModel)]="nuevo.stock" [class.is-invalid]="intentoGuardar && (nuevo.stock === null || nuevo.stock < 0)">
+          <label for="prod-precio">Precio</label>
+          <div class="adm-campo-prefijo">
+            <span>S/</span>
+            <input id="prod-precio" name="precio" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="0.00"
+              [(ngModel)]="form.precio" [class.is-invalid]="intentoGuardar && !(form.precio! > 0)">
+          </div>
         </div>
       </div>
 
-      @if (errorNuevo) {
-        <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorNuevo }}</p>
+      <div class="adm-fila-2">
+        @if (!editando) {
+          <div class="adm-campo">
+            <label for="prod-stock">Stock inicial</label>
+            <input id="prod-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="0" [(ngModel)]="form.stock">
+          </div>
+        } @else {
+          <div class="adm-campo">
+            <span class="inv-label">Stock</span>
+            <button type="button" class="adm-btn-secundario inv-stock-link" (click)="abrirStock(editando)"><strong>{{ editando.stock }}</strong> unidades · Ajustar</button>
+          </div>
+        }
+        <div class="adm-campo">
+          <label for="prod-orden">Orden en su categoría</label>
+          <input id="prod-orden" name="orden" type="number" step="1" inputmode="numeric" placeholder="0" [(ngModel)]="form.orden">
+        </div>
+      </div>
+
+      <fieldset class="inv-opciones">
+        <legend>En la carta</legend>
+        <label class="inv-opcion">
+          <input type="checkbox" role="switch" name="visible" [(ngModel)]="form.visible">
+          <span class="inv-switch-pista" aria-hidden="true"></span>
+          <span><strong>Visible en la carta</strong><small>Si lo desactivas, los clientes no lo verán.</small></span>
+        </label>
+        <label class="inv-opcion">
+          <input type="checkbox" role="switch" name="disponible" [(ngModel)]="form.disponible">
+          <span class="inv-switch-pista" aria-hidden="true"></span>
+          <span><strong>Disponible para pedir</strong><small>Desactívalo para marcarlo "Agotado hoy".</small></span>
+        </label>
+        <label class="inv-opcion">
+          <input type="checkbox" role="switch" name="destacado" [(ngModel)]="form.destacado">
+          <span class="inv-switch-pista" aria-hidden="true"></span>
+          <span><strong>Destacado</strong><small>Aparece primero en la carta.</small></span>
+        </label>
+      </fieldset>
+
+      @if (errorForm) {
+        <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorForm }}</p>
       }
 
       <footer class="adm-panel-footer">
-        <button type="button" class="adm-btn-secundario" (click)="cerrarPanelNuevo()">Cancelar</button>
-        <button type="submit" class="adm-btn-primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Registrar producto' }}</button>
+        <button type="button" class="adm-btn-secundario" (click)="cerrarPanel()">Cancelar</button>
+        <button type="submit" class="adm-btn-primario" [disabled]="guardando || procesandoFoto">
+          {{ guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Agregar a la carta') }}
+        </button>
       </footer>
     </form>
   </aside>
+}
+
+<!-- Ajuste de stock con historial -->
+@if (stockDe; as p) {
+  <div class="adm-capa" (click)="cerrarStock()" aria-hidden="true"></div>
+  <div class="adm-modal inv-modal-stock" role="dialog" aria-modal="true" aria-labelledby="titulo-stock">
+    <header class="inv-stock-cabecera">
+      <div>
+        <h2 id="titulo-stock">Ajustar stock</h2>
+        <p>{{ p.nombre }}</p>
+      </div>
+      <button type="button" class="adm-btn-icono" (click)="cerrarStock()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+
+    <div class="inv-stock-resumen">
+      <div><span>Ahora</span><strong>{{ p.stock }}</strong></div>
+      <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      <div [class.is-negativo]="stockResultante !== null && stockResultante < 0"><span>Quedará</span><strong>{{ stockResultante ?? '—' }}</strong></div>
+    </div>
+
+    <div class="adm-segmentado inv-motivos" role="radiogroup" aria-label="Tipo de ajuste">
+      <button type="button" role="radio" [class.is-activo]="ajuste.motivo === 'INGRESO'" [attr.aria-checked]="ajuste.motivo === 'INGRESO'" (click)="ajuste.motivo = 'INGRESO'">
+        <i class="bi bi-plus-circle" aria-hidden="true"></i> Ingreso
+      </button>
+      <button type="button" role="radio" [class.is-activo]="ajuste.motivo === 'MERMA'" [attr.aria-checked]="ajuste.motivo === 'MERMA'" (click)="ajuste.motivo = 'MERMA'">
+        <i class="bi bi-dash-circle" aria-hidden="true"></i> Merma
+      </button>
+      <button type="button" role="radio" [class.is-activo]="ajuste.motivo === 'CONTEO'" [attr.aria-checked]="ajuste.motivo === 'CONTEO'" (click)="ajuste.motivo = 'CONTEO'">
+        <i class="bi bi-clipboard-check" aria-hidden="true"></i> Conteo
+      </button>
+    </div>
+    <p class="adm-ayuda">
+      @switch (ajuste.motivo) {
+        @case ('INGRESO') { Llegó mercadería: se suma al stock. }
+        @case ('MERMA') { Producto dañado, vencido o regalado: se resta del stock. }
+        @case ('CONTEO') { Contaste físicamente: el stock queda exactamente en ese número. }
+      }
+    </p>
+
+    <div class="adm-fila-2">
+      <div class="adm-campo">
+        <label for="stock-cantidad">{{ ajuste.motivo === 'CONTEO' ? 'Unidades contadas' : 'Cantidad' }}</label>
+        <input id="stock-cantidad" type="number" min="0" step="1" inputmode="numeric" placeholder="0" [(ngModel)]="ajuste.cantidad" (keydown.enter)="guardarStock()">
+      </div>
+      <div class="adm-campo">
+        <label for="stock-nota">Nota (opcional)</label>
+        <input id="stock-nota" type="text" maxlength="200" placeholder="Ej. Pedido del proveedor" [(ngModel)]="ajuste.nota">
+      </div>
+    </div>
+
+    @if (errorStock) { <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorStock }}</p> }
+
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="cerrarStock()">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="guardarStock()" [disabled]="guardandoStock">{{ guardandoStock ? 'Guardando…' : 'Guardar ajuste' }}</button>
+    </div>
+
+    <section class="inv-historial" aria-labelledby="titulo-historial">
+      <h3 id="titulo-historial">Últimos movimientos</h3>
+      @if (cargandoMovimientos) {
+        <p class="inv-historial-vacio">Cargando…</p>
+      } @else if (movimientos.length === 0) {
+        <p class="inv-historial-vacio">Aún no hay ajustes registrados para este producto.</p>
+      } @else {
+        <ul>
+          @for (m of movimientos; track m.id) {
+            <li>
+              <span class="inv-mov" [class]="'inv-mov is-' + m.motivo.toLowerCase()">{{ etiquetaMotivo(m.motivo) }}</span>
+              <div class="inv-mov-info">
+                <strong [class.is-mas]="m.cantidad > 0" [class.is-menos]="m.cantidad < 0">{{ m.cantidad > 0 ? '+' : '' }}{{ m.cantidad }}</strong>
+                <span>→ {{ m.stockResultante }}</span>
+                @if (m.nota) { <small>{{ m.nota }}</small> }
+              </div>
+              <div class="inv-mov-meta"><time>{{ m.fecha | date: 'dd/MM · h:mm a' }}</time>@if (m.usuario) { <small>{{ m.usuario }}</small> }</div>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+  </div>
 }
 
 <!-- Confirmaciones -->
@@ -211,7 +329,7 @@
     @if (c.tipo === 'eliminar') {
       <span class="adm-modal-icono is-peligro"><i class="bi bi-trash3" aria-hidden="true"></i></span>
       <h2 id="titulo-confirmar">¿Eliminar este producto?</h2>
-      <p id="texto-confirmar"><strong>{{ c.producto.nombre }}</strong> dejará de aparecer en el menú. Esta acción no se puede deshacer.</p>
+      <p id="texto-confirmar"><strong>{{ c.producto.nombre }}</strong> se quitará de la carta. Si ya tiene ventas, solo se ocultará para conservar el historial.</p>
       <div class="adm-modal-acciones">
         <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
         <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>

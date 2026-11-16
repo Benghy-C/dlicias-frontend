@@ -3,7 +3,6 @@ import { mostrarAvisoCliente } from '../cliente-aviso';
 import { ClienteNavComponent } from '../components/cliente-nav/cliente-nav.component';
 import { ClienteFooterComponent } from '../components/cliente-footer/cliente-footer.component';
 import { CarritoStorage, ProductoEnCarrito } from '../carrito/carrito.storage';
-import { CATALOG_PHOTOS } from '../menu/catalogo';
 import { Component, OnInit, OnDestroy, ChangeDetectorRef, inject, computed, signal } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -49,9 +48,6 @@ const ESTADOS: Record<number, { etiqueta: string; icono: string; clase: string; 
 
 const PASOS = ['Recibido', 'En preparación', 'En camino', 'Entregado'];
 
-function claveCatalogo(nombre: string): string {
-  return nombre.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '');
-}
 
 @Component({
   selector: 'app-historial',
@@ -194,9 +190,8 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
     if (this.repitiendo !== null) return;
     this.repitiendo = pedido.id;
     try {
-      const productos = await firstValueFrom(this.http.get<any[]>(`${environment.apiUrl}/productos/categoriaPro`));
+      const productos = await firstValueFrom(this.http.get<any[]>(`${environment.apiUrl}/productos/carta`));
       const porId = new Map(productos.map(p => [Number(p.id ?? p.idPro), p]));
-      const fotos = new Map(CATALOG_PHOTOS.map(foto => [claveCatalogo(foto.name), `catalogo/${foto.key}.webp`]));
       const carrito = this.carritoStorage.leer<ProductoEnCarrito>();
       let agregados = 0;
       let faltantes = 0;
@@ -204,7 +199,7 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
       for (const detalle of pedido.detalles) {
         const producto = porId.get(detalle.producto?.id);
         const stock = Number(producto?.stock ?? 0);
-        if (!producto || stock <= 0) { faltantes++; continue; }
+        if (!producto || stock <= 0 || producto.disponible === false) { faltantes++; continue; }
         const nota = detalle.detalleExtra?.trim() || '';
         const existente = carrito.find(item => item.idProducto === detalle.producto.id && (item.detalleExtra?.trim() || '') === nota);
         const cantidad = Math.min(detalle.cantidad, stock - (existente?.cantidad ?? 0));
@@ -217,7 +212,7 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
             idProducto: detalle.producto.id,
             nombre: producto.nombre,
             precio: Number(producto.precio),
-            imagen: fotos.get(claveCatalogo(producto.nombre)) ?? '',
+            imagen: producto.imagenUrl ?? '',
             cantidad,
             ...(nota ? { detalleExtra: nota } : {}),
           });
