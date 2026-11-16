@@ -68,6 +68,8 @@ export class AccesoPersonalComponent {
         error: (error) => {
           if (error instanceof TimeoutError) {
             this.loginError = 'El servidor tardó demasiado en responder. Intenta de nuevo.';
+          } else if (error.status === 429) {
+            this.loginError = error.error?.mensaje || 'Demasiados intentos. Intenta de nuevo en unos minutos.';
           } else if ([401, 403, 404].includes(error.status)) {
             this.loginError = 'El usuario o la contraseña son incorrectos.';
           } else if (error.status === 0) {

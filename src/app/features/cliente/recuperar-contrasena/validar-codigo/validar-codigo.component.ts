@@ -44,7 +44,12 @@ export class ValidarCodigoComponent {
     this.mensajeError = '';
     this.errorInput = false;
 
-    this.http.post(this.apiUrl, { token: this.token })
+    const correo = localStorage.getItem('correoRecuperacion');
+    if (!correo) {
+      void this.router.navigate(['/recuperar-contrasena']);
+      return;
+    }
+    this.http.post(this.apiUrl, { correo, token: this.token })
       .pipe(
         finalize(() => {
           this.cargando = false;

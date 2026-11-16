@@ -75,7 +75,12 @@
   </main>
 
   @if (mostrarModalEliminar) {
-<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalEliminar-title" (dismissed)="cancelarEliminacion()"><div class="modal-icon danger"><i class="bi bi-trash3" aria-hidden="true"></i></div><h2 id="mostrarModalEliminar-title">¿Eliminar tu cuenta?</h2><p>Perderás tu historial y esta acción no se puede deshacer.</p><div class="modal-actions"><button type="button" class="secondary" (click)="cancelarEliminacion()" autofocus>Cancelar</button><button type="button" class="danger-btn" (click)="ejecutarEliminarCuenta()">Sí, eliminar</button></div></dialog>
+<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalEliminar-title" (dismissed)="cancelarEliminacion()"><div class="modal-icon danger"><i class="bi bi-trash3" aria-hidden="true"></i></div><h2 id="mostrarModalEliminar-title">¿Eliminar tu cuenta?</h2><p>Se borrarán tus datos personales y ya no podrás ingresar. Esta acción no se puede deshacer.</p>
+  <label class="delete-confirm"><span>Escribe tu contraseña para confirmar</span>
+    <div class="password-field"><i class="bi bi-lock" aria-hidden="true"></i><input type="password" [(ngModel)]="passEliminar" autocomplete="current-password" placeholder="Tu contraseña" (keydown.enter)="ejecutarEliminarCuenta()" autofocus></div>
+  </label>
+  @if (errorEliminar) { <p class="delete-error" role="alert">{{ errorEliminar }}</p> }
+  <div class="modal-actions"><button type="button" class="secondary" (click)="cancelarEliminacion()">Cancelar</button><button type="button" class="danger-btn" (click)="ejecutarEliminarCuenta()" [disabled]="guardando">{{ guardando ? 'Eliminando…' : 'Sí, eliminar' }}</button></div></dialog>
 }
 
   @if (mostrarModalLogout) {

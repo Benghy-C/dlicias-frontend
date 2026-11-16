@@ -52,3 +52,8 @@
 .panel-title.security { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--line); }
 .client-page { padding-bottom: 0; }
 .profile-layout { margin-bottom: 56px; }
+
+/* Confirmación de eliminación con contraseña */
+.delete-confirm { display: block; margin-top: 14px; text-align: left; }
+.delete-confirm span { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 700; }
+.delete-error { margin: 10px 0 0; color: var(--cliente-rojo) !important; font-size: .85rem; font-weight: 600; text-align: left; }

@@ -68,6 +68,7 @@ export class CambiarContrasenaComponent implements OnInit {
     this.cambioExitoso = false;
 
     const body = {
+      correo: localStorage.getItem('correoRecuperacion'),
       token: this.token,
       nuevaContrasena: this.nuevaContrasena
     };

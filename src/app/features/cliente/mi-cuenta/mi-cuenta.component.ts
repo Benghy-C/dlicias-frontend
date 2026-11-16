@@ -123,30 +123,45 @@ export class MiCuentaComponent implements OnInit {
   }
 
   // Eliminacion de cuenta
-  confirmarEliminacion() { this.mostrarModalEliminar = true; }
+  passEliminar = '';
+  errorEliminar = '';
+
+  confirmarEliminacion() {
+    this.passEliminar = '';
+    this.errorEliminar = '';
+    this.mostrarModalEliminar = true;
+  }
   cancelarEliminacion() { this.mostrarModalEliminar = false; }
 
   ejecutarEliminarCuenta() {
     if (this.guardando || !this.cliente?.id) return;
+    if (!this.passEliminar) {
+      this.errorEliminar = 'Ingresa tu contraseña para confirmar.';
+      return;
+    }
     this.guardando = true;
-    this.mostrarModalEliminar = false;
+    this.errorEliminar = '';
     this.cdr.detectChanges();
 
-    this.http.delete(`${environment.apiUrl}/clientes/${this.cliente.id}`, { responseType: 'text' })
+    // Se confirma con la contraseña: así nadie puede borrar la cuenta desde una sesión abierta ajena.
+    this.http.post(`${environment.apiUrl}/clientes/eliminar-cuenta`, { id: this.cliente.id, contrasena: this.passEliminar }, { responseType: 'text' })
       .pipe(finalize(() => { this.guardando = false; this.cdr.detectChanges(); }))
       .subscribe({
         next: () => {
-          // Usamos logout del servicio para limpiar todo
+          this.mostrarModalEliminar = false;
           this.clienteService.logout();
           this.notify('Cuenta eliminada', 'Tu cuenta fue eliminada correctamente.', 'success', 2200);
           void this.router.navigate(['/']);
         },
         error: (err) => {
-          if (err.status === 409) {
-            this.notify('No se puede eliminar', 'Tu cuenta tiene operaciones/pedidos activos.', 'warn', 3200);
+          if (err.status === 401) {
+            this.errorEliminar = 'La contraseña no es correcta.';
+          } else if (err.status === 429) {
+            this.errorEliminar = 'Demasiados intentos. Intenta de nuevo en unos minutos.';
           } else {
-            this.notify('Error al eliminar', 'Inténtalo de nuevo más tarde.', 'error', 3200);
+            this.errorEliminar = 'No se pudo eliminar la cuenta. Inténtalo de nuevo más tarde.';
           }
+          this.cdr.detectChanges();
         }
       });
   }

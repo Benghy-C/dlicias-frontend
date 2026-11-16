@@ -91,6 +91,8 @@ export class AccesoClienteComponent implements OnInit {
         error: (error) => {
           if (error instanceof TimeoutError) {
             this.loginError = 'El servidor tardó demasiado en responder. Intenta de nuevo.';
+          } else if (error.status === 429) {
+            this.loginError = error.error?.mensaje || 'Demasiados intentos. Intenta de nuevo en unos minutos.';
           } else if (error.status === 403) {
             this.loginError = 'El servidor rechazó la solicitud. Intenta de nuevo.';
           } else if ([401, 404].includes(error.status)) {
