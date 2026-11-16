@@ -53,7 +53,9 @@ export class MenuComponent implements OnInit {
   categories = CATALOG_CATEGORIES;
   selectedCategory = 0;
   catalogStatus: 'loading' | 'ready' | 'error' = 'loading';
-  products: MenuProduct[] = CATALOG_PHOTOS.map(photo => this.previewProduct(photo));
+  // La vista previa usa el mismo orden que el catálogo real, así la lista no salta al cargar.
+  products: MenuProduct[] = CATALOG_PHOTOS.map(photo => this.previewProduct(photo))
+    .sort((first, second) => this.productOrder(first) - this.productOrder(second));
 
   get filteredProducts() {
     return this.selectedCategory === 0
