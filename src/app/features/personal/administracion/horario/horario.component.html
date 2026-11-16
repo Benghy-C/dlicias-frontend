@@ -1,0 +1,231 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Horario de atención</h1>
+        <p>Define cuándo pueden pedir tus clientes por la web. Los cambios se aplican al instante.</p>
+      </div>
+    </header>
+
+    @if (cargando) {
+      <div class="adm-card"><div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando horario…</p></div></div>
+    } @else if (errorCarga || !config) {
+      <div class="adm-card">
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p>No se pudo cargar el horario.</p>
+          <button type="button" class="adm-btn-secundario" (click)="cargar()">Reintentar</button>
+        </div>
+      </div>
+    } @else {
+      <!-- Lo que ve el cliente ahora mismo -->
+      <section class="hor-estado" [class]="'hor-estado is-' + estadoClase" aria-live="polite">
+        <span class="hor-estado-icono" aria-hidden="true">
+          <i class="bi" [class.bi-shop]="estadoClase === 'abierto'" [class.bi-pause-circle]="estadoClase === 'pausa'" [class.bi-moon-stars]="estadoClase === 'cerrado'"></i>
+        </span>
+        <div class="hor-estado-texto">
+          <span class="hor-estado-etiqueta">Así lo ven tus clientes ahora</span>
+          <strong>{{ estadoTitulo }}</strong>
+          <span>{{ config.estado.detalle || config.estado.mensaje }}</span>
+        </div>
+        @if (!config.estado.validado) {
+          <span class="hor-etiqueta-prueba" title="La validación del horario está apagada en este entorno">Modo pruebas: se puede pedir a cualquier hora</span>
+        }
+      </section>
+
+      <div class="hor-grid">
+        <!-- Horario semanal -->
+        <section class="adm-card hor-semana" aria-labelledby="titulo-semana">
+          <div class="adm-card-header">
+            <div>
+              <h2 id="titulo-semana">Horario semanal</h2>
+              <p>Si el cierre es antes que la apertura, el horario termina al día siguiente.</p>
+            </div>
+          </div>
+
+          <ul class="hor-dias">
+            @for (dia of semana; track dia.dia) {
+              <li class="hor-dia" [class.is-cerrado]="!dia.abierto">
+                <span class="hor-dia-nombre">{{ dia.nombre }}</span>
+                <label class="hor-switch">
+                  <input type="checkbox" [(ngModel)]="dia.abierto" [attr.aria-label]="'Abrir el ' + dia.nombre">
+                  <span class="hor-switch-pista" aria-hidden="true"></span>
+                  <span class="hor-switch-texto">{{ dia.abierto ? 'Abierto' : 'Cerrado' }}</span>
+                </label>
+                @if (dia.abierto) {
+                  <div class="hor-horas">
+                    <input appSelectorFecha modo="hora" class="hor-hora" [(valor)]="dia.apertura" [attr.aria-label]="'Apertura del ' + dia.nombre">
+                    <span class="hor-a">a</span>
+                    <input appSelectorFecha modo="hora" class="hor-hora" [(valor)]="dia.cierre" [attr.aria-label]="'Cierre del ' + dia.nombre">
+                    @if (cruzaMedianoche(dia)) {
+                      <span class="hor-nota"><i class="bi bi-moon" aria-hidden="true"></i> Cierra de madrugada, al día siguiente</span>
+                    }
+                  </div>
+                } @else {
+                  <span class="hor-dia-cerrado">No se reciben pedidos</span>
+                }
+                <button type="button" class="adm-btn-icono hor-copiar" (click)="copiarATodos(dia)" [attr.aria-label]="'Copiar el horario del ' + dia.nombre + ' a todos los días'" title="Copiar a todos los días">
+                  <i class="bi bi-copy" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+
+          @if (errorSemana) {
+            <p class="adm-error hor-error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorSemana }}</p>
+          }
+          <div class="hor-pie">
+            @if (semanaModificada) {
+              <span class="hor-pendiente"><i class="bi bi-dot" aria-hidden="true"></i>Cambios sin guardar</span>
+              <button type="button" class="adm-btn-secundario" (click)="descartarSemana()" [disabled]="guardandoSemana">Descartar</button>
+            }
+            <button type="button" class="adm-btn-primario" (click)="guardarSemana()" [disabled]="!semanaModificada || guardandoSemana">
+              {{ guardandoSemana ? 'Guardando…' : 'Guardar horario' }}
+            </button>
+          </div>
+        </section>
+
+        <div class="hor-columna">
+          <!-- Pausa -->
+          <section class="adm-card" aria-labelledby="titulo-pausa">
+            <div class="adm-card-header">
+              <div>
+                <h2 id="titulo-pausa">Pausar pedidos web</h2>
+                <p>Para imprevistos: falta de insumos, mucha demanda o poco personal.</p>
+              </div>
+            </div>
+            <div class="adm-card-body">
+              @if (config.pausa.activa) {
+                <div class="hor-pausa-activa">
+                  <i class="bi bi-pause-circle-fill" aria-hidden="true"></i>
+                  <div>
+                    <strong>En pausa {{ pausaHastaTexto }}</strong>
+                    @if (config.pausa.motivo) { <span>“{{ config.pausa.motivo }}”</span> }
+                    @if (config.pausa.usuario) { <small>Pausado por {{ config.pausa.usuario }}</small> }
+                  </div>
+                </div>
+                <button type="button" class="adm-btn-primario hor-bloque" (click)="reanudar()" [disabled]="procesandoPausa">
+                  <i class="bi bi-play-fill" aria-hidden="true"></i> {{ procesandoPausa ? 'Reanudando…' : 'Reanudar pedidos ahora' }}
+                </button>
+              } @else {
+                <span class="hor-etiqueta">Duración</span>
+                <div class="adm-segmentado hor-segmentado" role="radiogroup" aria-label="Duración de la pausa">
+                  @for (op of opcionesPausa; track op.texto) {
+                    <button type="button" role="radio" [attr.aria-checked]="pausaElegida === op" [class.is-activo]="pausaElegida === op" (click)="pausaElegida = op">{{ op.texto }}</button>
+                  }
+                </div>
+                <div class="adm-campo hor-campo">
+                  <label for="motivo-pausa">Mensaje para el cliente <small>(opcional)</small></label>
+                  <input id="motivo-pausa" class="client-input" maxlength="140" placeholder="Ej: Tenemos muchos pedidos, volvemos pronto" [(ngModel)]="motivoPausa">
+                </div>
+                <button type="button" class="adm-btn-peligro hor-bloque" (click)="pausar()" [disabled]="procesandoPausa || !config.estado.abierto">
+                  <i class="bi bi-pause-fill" aria-hidden="true"></i> {{ procesandoPausa ? 'Pausando…' : 'Pausar pedidos' }}
+                </button>
+                @if (!config.estado.abierto) {
+                  <p class="adm-ayuda"><i class="bi bi-info-circle" aria-hidden="true"></i> Ahora el local está cerrado por horario; no hace falta pausar.</p>
+                } @else {
+                  <p class="adm-ayuda"><i class="bi bi-info-circle" aria-hidden="true"></i> Solo afecta a la web. El salón sigue registrando pedidos.</p>
+                }
+              }
+            </div>
+          </section>
+
+          <!-- Días especiales -->
+          <section class="adm-card" aria-labelledby="titulo-especiales">
+            <div class="adm-card-header">
+              <div>
+                <h2 id="titulo-especiales">Días especiales</h2>
+                <p>Feriados o fechas con otro horario. Tienen prioridad sobre el horario semanal.</p>
+              </div>
+            </div>
+
+            @if (config.especiales.length) {
+              <ul class="hor-especiales">
+                @for (e of config.especiales; track e.fecha) {
+                  <li>
+                    <span class="hor-esp-fecha"><i class="bi bi-calendar-event" aria-hidden="true"></i></span>
+                    <div class="hor-esp-texto">
+                      <strong>{{ fechaLarga(e.fecha) }}</strong>
+                      <span>
+                        @if (e.cerrado) { <span class="hor-chip is-cerrado">Cerrado</span> }
+                        @else { <span class="hor-chip">{{ hora(e.apertura) }} – {{ hora(e.cierre) }}</span> }
+                        @if (e.motivo) { {{ e.motivo }} }
+                      </span>
+                    </div>
+                    <button type="button" class="adm-btn-icono is-peligro" (click)="eliminarEspecial(e)" [disabled]="eliminando === e.fecha" [attr.aria-label]="'Quitar ' + fechaLarga(e.fecha)" title="Quitar">
+                      <i class="bi bi-trash3" aria-hidden="true"></i>
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="hor-sin-especiales">No hay días especiales programados.</p>
+            }
+
+            <form class="hor-nuevo" (ngSubmit)="guardarEspecial()">
+              <div class="adm-fila-2">
+                <div class="adm-campo">
+                  <label for="esp-fecha">Fecha</label>
+                  <div class="adm-campo-icono">
+                    <i class="bi bi-calendar3" aria-hidden="true"></i>
+                    <input id="esp-fecha" appSelectorFecha placeholder="Elige una fecha" [minimo]="hoy" [(valor)]="nuevoEspecial.fecha">
+                  </div>
+                </div>
+                <div class="adm-campo">
+                  <span class="hor-etiqueta">Ese día</span>
+                  <div class="adm-segmentado hor-segmentado" role="radiogroup" aria-label="Tipo de día especial">
+                    <button type="button" role="radio" [attr.aria-checked]="nuevoEspecial.cerrado" [class.is-activo]="nuevoEspecial.cerrado" (click)="nuevoEspecial.cerrado = true">Cerrado</button>
+                    <button type="button" role="radio" [attr.aria-checked]="!nuevoEspecial.cerrado" [class.is-activo]="!nuevoEspecial.cerrado" (click)="nuevoEspecial.cerrado = false">Otro horario</button>
+                  </div>
+                </div>
+              </div>
+              @if (!nuevoEspecial.cerrado) {
+                <div class="adm-fila-2">
+                  <div class="adm-campo">
+                    <label for="esp-apertura">Apertura</label>
+                    <div class="adm-campo-icono">
+                      <i class="bi bi-clock" aria-hidden="true"></i>
+                      <input id="esp-apertura" appSelectorFecha modo="hora" [(valor)]="nuevoEspecial.apertura">
+                    </div>
+                  </div>
+                  <div class="adm-campo">
+                    <label for="esp-cierre">Cierre</label>
+                    <div class="adm-campo-icono">
+                      <i class="bi bi-clock" aria-hidden="true"></i>
+                      <input id="esp-cierre" appSelectorFecha modo="hora" [(valor)]="nuevoEspecial.cierre">
+                    </div>
+                  </div>
+                </div>
+              }
+              <div class="adm-campo">
+                <label for="esp-motivo">Motivo <small>(opcional)</small></label>
+                <input id="esp-motivo" name="motivo" class="client-input" maxlength="120" placeholder="Ej: Navidad" [(ngModel)]="nuevoEspecial.motivo">
+              </div>
+              @if (errorEspecial) {
+                <p class="adm-error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorEspecial }}</p>
+              }
+              <button type="submit" class="adm-btn-secundario hor-bloque" [disabled]="guardandoEspecial">
+                <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ guardandoEspecial ? 'Guardando…' : 'Agregar día especial' }}
+              </button>
+            </form>
+          </section>
+        </div>
+      </div>
+    }
+  </main>
+</div>
+
+@if (mostrarModalCerrar) {
+  <div class="adm-capa" (click)="mostrarModalCerrar = false" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-cerrar" aria-describedby="texto-cerrar">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-cerrar">¿Cerrar sesión?</h2>
+    <p id="texto-cerrar">Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="mostrarModalCerrar = false">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="confirmarCerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+}

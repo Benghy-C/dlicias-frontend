@@ -60,7 +60,8 @@
       (click)="abrir($event, '/mis-pedidos')">
       <i class="bi bi-receipt" aria-hidden="true"></i><span>Pedidos</span>
     </a>
-    <a href="/carrito" (click)="abrir($event, '/carrito')">
+    <a href="/carrito" [class.active]="activa('/carrito')" [attr.aria-current]="activa('/carrito') ? 'page' : null"
+      (click)="abrir($event, '/carrito')">
       <span class="tab-icon">
         <i class="bi bi-bag-fill" aria-hidden="true"></i>
         @if (cartCount() > 0) { <small class="cart-count" aria-hidden="true">{{ cartCount() > 99 ? '99+' : cartCount() }}</small> }

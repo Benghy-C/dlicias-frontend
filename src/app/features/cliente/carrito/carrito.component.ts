@@ -144,6 +144,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
 
   ngOnInit() {
     this.horario.actualizar(true);
+    this.horario.vigilar();
     this.cargarCarrito();
     this.cargarDireccionesCliente();
     this.cargarDatosFrecuentes();
@@ -414,7 +415,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
 
     if (this.cerrado) {
       const estado = this.horario.estado();
-      this.notify('Ahora estamos cerrados', `Atendemos de ${estado?.apertura} a ${estado?.cierre}`, 'warn');
+      this.notify(estado?.pausado ? 'Pedidos en pausa' : 'Ahora estamos cerrados', estado?.detalle ?? '', 'warn');
       return;
     }
     if (this.cobertura() === 'sin-punto') {
@@ -513,7 +514,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
         if (respuesta?.status === 409 && respuesta.error?.horario) {
           this.mostrarModalPago = false;
           this.horario.actualizar(true);
-          this.notify('Ahora estamos cerrados', respuesta.error.horario, 'warn');
+          this.notify('No podemos recibir tu pedido ahora', respuesta.error.horario, 'warn');
         } else if (respuesta?.status === 422 || respuesta?.error?.cobertura) {
           this.cobertura.set(respuesta.status === 422 ? 'fuera' : this.puntoEntrega ? 'error' : 'sin-punto');
           this.mostrarModalPago = false;

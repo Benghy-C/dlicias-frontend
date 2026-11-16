@@ -28,8 +28,8 @@ export class ClienteNavComponent {
   private readonly ruta = signal(this.rutaActual());
   readonly requiereSesion = output<void>();
 
-  /** En el carrito la barra inferior se oculta: esa pantalla tiene su propio botón de pago abajo. */
-  protected readonly mostrarBarraInferior = computed(() => this.ruta() !== '/carrito');
+  /** La barra inferior del celular se ve en todas las pantallas del cliente, también en el carrito. */
+  protected readonly mostrarBarraInferior = computed(() => true);
 
   constructor() {
     this.sincronizarCarrito();

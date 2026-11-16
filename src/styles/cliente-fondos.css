@@ -9,13 +9,6 @@ html:has(app-cliente-nav),
   background: var(--cliente-fondo);
 }
 
-@media (max-width: 650px) {
-  app-carrito ~ app-chatbot {
-    --chat-launcher-position: static;
-    --chat-launcher-margin: -80px 16px 22px auto;
-  }
-}
-
 :is(.login-page, .account-page) .client-back {
   display: inline-grid;
   place-items: center;

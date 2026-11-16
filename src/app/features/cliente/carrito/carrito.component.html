@@ -109,10 +109,10 @@
 
         @if (cerrado) {
           <div class="closed-box" role="status">
-            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <i class="bi" [class.bi-pause-circle]="horario.estado()?.pausado" [class.bi-moon-stars]="!horario.estado()?.pausado" aria-hidden="true"></i>
             <div>
-              <strong>Ahora estamos cerrados</strong>
-              <span>Atendemos de {{ horario.estado()?.apertura }} a {{ horario.estado()?.cierre }} Tu carrito se guarda hasta entonces.</span>
+              <strong>{{ horario.estado()?.pausado ? 'Pedidos en pausa' : 'Ahora estamos cerrados' }}</strong>
+              <span>{{ horario.estado()?.detalle }} Tu carrito se guarda.</span>
             </div>
           </div>
         }

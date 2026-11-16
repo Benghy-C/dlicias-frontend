@@ -1,0 +1,114 @@
+/* ===== Estado actual ===== */
+.hor-estado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+  padding: 18px 20px;
+  border: 1px solid var(--cliente-borde);
+  border-radius: 16px;
+  background: white;
+}
+.hor-estado-icono {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  font-size: 1.35rem;
+}
+.hor-estado-texto { flex: 1 1 260px; display: flex; flex-direction: column; min-width: 0; gap: 2px; }
+.hor-estado-etiqueta { color: var(--adm-texto-tenue); font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
+.hor-estado-texto strong { font-size: 1.1rem; }
+.hor-estado-texto > span:last-child { color: var(--adm-texto-suave); font-size: .88rem; }
+.hor-estado.is-abierto { border-color: #bfe5cf; background: #f3fbf6; }
+.hor-estado.is-abierto .hor-estado-icono { background: #dcf3e5; color: #1e7a46; }
+.hor-estado.is-pausa { border-color: #f6d4b5; background: #fff7f0; }
+.hor-estado.is-pausa .hor-estado-icono { background: #ffe6d1; color: #c2410c; }
+.hor-estado.is-cerrado .hor-estado-icono { background: #f3efeb; color: #6b5f57; }
+.hor-etiqueta-prueba { padding: 6px 10px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: .75rem; font-weight: 600; }
+
+/* ===== Distribución ===== */
+/* Arriba lo de uso diario (pausa y días especiales); abajo el horario semanal a todo el ancho. */
+.hor-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 20px; align-items: start; }
+.hor-columna { display: contents; }
+.hor-grid .adm-card { margin-bottom: 20px; }
+.hor-semana { grid-column: 1 / -1; order: 3; }
+
+/* ===== Horario semanal ===== */
+.hor-dias { margin: 0; padding: 0; list-style: none; }
+.hor-dia {
+  display: grid;
+  grid-template-columns: 120px 130px minmax(0, 1fr) 38px;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 20px;
+  border-top: 1px solid var(--adm-linea);
+}
+.hor-dia:first-child { border-top: 0; }
+.hor-dia-nombre { font-weight: 600; text-transform: capitalize; }
+.hor-dia.is-cerrado .hor-dia-nombre { color: var(--adm-texto-tenue); }
+.hor-dia-cerrado { color: var(--adm-texto-tenue); font-size: .85rem; }
+.hor-horas { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; }
+.adm-layout input.hor-hora { width: 124px; min-height: 40px; padding: 0 12px; }
+/* Los campos del selector se ven como cualquier otro campo (no grises de "solo lectura"). */
+.adm-layout input.selector-fecha[readonly] { background-color: var(--cliente-campo-fondo); color: var(--adm-texto); }
+.hor-a { color: var(--adm-texto-tenue); font-size: .85rem; }
+.hor-nota { flex-basis: 100%; width: fit-content; max-width: max-content; display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; background: #eef2ff; color: #3730a3; font-size: .72rem; font-weight: 600; white-space: nowrap; }
+.hor-copiar { justify-self: end; }
+
+/* Interruptor */
+.hor-switch { position: relative; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .82rem; font-weight: 600; color: var(--adm-texto-suave); }
+.hor-switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.hor-switch-pista { position: relative; width: 38px; height: 22px; flex-shrink: 0; border-radius: 999px; background: #d9d2cc; transition: background-color .15s ease; }
+.hor-switch-pista::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: white; box-shadow: 0 1px 3px rgb(0 0 0 / 20%); transition: transform .15s ease; }
+.hor-switch input:checked + .hor-switch-pista { background: #16a34a; }
+.hor-switch input:checked + .hor-switch-pista::after { transform: translateX(16px); }
+.hor-switch input:focus-visible + .hor-switch-pista { outline: 2px solid var(--cliente-naranja); outline-offset: 2px; }
+
+.hor-error { padding: 0 20px 4px; }
+.hor-pie { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px; padding: 14px 20px; border-top: 1px solid var(--adm-linea); background: var(--adm-superficie-suave); }
+.hor-pendiente { margin-right: auto; display: inline-flex; align-items: center; color: #c2410c; font-size: .82rem; font-weight: 600; }
+.hor-pendiente i { font-size: 1.4rem; line-height: 0; }
+
+/* ===== Pausa ===== */
+.hor-etiqueta { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 600; }
+.hor-segmentado { display: flex; width: 100%; }
+.hor-segmentado button { flex: 1; padding: 0 8px; }
+.hor-campo { margin: 14px 0; }
+.hor-campo small, .hor-nuevo small { color: var(--adm-texto-tenue); font-weight: 500; }
+.hor-bloque { width: 100%; justify-content: center; }
+.hor-pausa-activa { display: flex; gap: 12px; margin-bottom: 14px; padding: 14px; border-radius: 12px; background: #fff7f0; }
+.hor-pausa-activa > i { color: #c2410c; font-size: 1.5rem; line-height: 1; }
+.hor-pausa-activa div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hor-pausa-activa span { color: var(--adm-texto-suave); font-size: .88rem; overflow-wrap: anywhere; }
+.hor-pausa-activa small { color: var(--adm-texto-tenue); font-size: .76rem; }
+
+/* ===== Días especiales ===== */
+.hor-especiales { margin: 0; padding: 0; list-style: none; }
+.hor-especiales li { display: flex; align-items: center; gap: 12px; padding: 12px 20px; border-bottom: 1px solid var(--adm-linea); }
+.hor-esp-fecha { width: 38px; height: 38px; flex-shrink: 0; display: grid; place-items: center; border-radius: 10px; background: #fff0e6; color: var(--cliente-naranja); }
+.hor-esp-texto { flex: 1; display: flex; flex-direction: column; min-width: 0; gap: 3px; }
+.hor-esp-texto strong { font-size: .92rem; }
+.hor-esp-texto > span { color: var(--adm-texto-suave); font-size: .82rem; overflow-wrap: anywhere; }
+.hor-chip { display: inline-block; margin-right: 6px; padding: 2px 8px; border-radius: 999px; background: #e8f6ee; color: #1e7a46; font-size: .74rem; font-weight: 600; }
+.hor-chip.is-cerrado { background: #fdeef0; color: var(--cliente-rojo); }
+.hor-sin-especiales { margin: 0; padding: 16px 20px; border-bottom: 1px solid var(--adm-linea); color: var(--adm-texto-tenue); font-size: .85rem; }
+.hor-nuevo { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px 20px; }
+
+/* ===== Responsive ===== */
+@media (max-width: 1000px) {
+  .hor-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .hor-dia { grid-template-columns: minmax(0, 1fr) auto 38px; row-gap: 8px; padding: 12px 16px; }
+  .hor-dia-nombre { grid-column: 1; }
+  .hor-switch { grid-column: 2; }
+  .hor-copiar { grid-column: 3; grid-row: 1; }
+  .hor-horas, .hor-dia-cerrado { grid-column: 1 / -1; }
+  .adm-layout input.hor-hora { flex: 1 1 110px; width: auto; }
+  .hor-especiales li, .hor-nuevo { padding-inline: 16px; }
+}

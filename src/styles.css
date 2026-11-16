@@ -1,6 +1,7 @@
 @import './styles/cliente-paleta.css';
 @import './styles/cliente-fondos.css';
 @import './styles/avisos.css';
+@import './styles/calendario.css';
 
 dialog[appModal]:not([open]) { display: none; }
 .nav.flex-column > .nav-item > button.nav-link { width: 100%; text-align: start; }
@@ -282,10 +283,6 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 @media (max-width: 767.98px) {
   body:has(app-menu) app-chatbot {
     --chat-launcher-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-
-  body:has(:is(app-carrito, app-historial, app-infocliente)) app-chatbot {
-    --chat-launcher-bottom: calc(82px + env(safe-area-inset-bottom, 0px));
   }
 
   body:has(:is(app-menu, app-carrito, app-historial, app-infocliente)) app-chatbot {

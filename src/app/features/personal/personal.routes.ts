@@ -30,6 +30,11 @@ export const personalRoute: Route = {
           loadComponent: () => import('./administracion/estadisticas/estadisticas.component').then(m => m.EstadisticasComponent),
         },
         {
+          path: 'administracion/horario',
+          data: { area: 'administracion' },
+          loadComponent: () => import('./administracion/horario/horario.component').then(m => m.HorarioComponent),
+        },
+        {
           path: 'salon',
           data: { area: 'salon' },
           loadComponent: () => import('./salon/salon.component').then(m => m.SalonComponent),

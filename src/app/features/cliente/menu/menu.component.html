@@ -33,10 +33,10 @@
       @if (horario.estado(); as estado) {
         @if (!estado.aceptaPedidos) {
           <div class="closed-notice" role="status">
-            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+            <i class="bi" [class.bi-pause-circle]="estado.pausado" [class.bi-moon-stars]="!estado.pausado" aria-hidden="true"></i>
             <div>
-              <strong>Ahora estamos cerrados</strong>
-              <span>Atendemos de {{ estado.apertura }} a {{ estado.cierre }} Puedes armar tu carrito y pedir cuando abramos.</span>
+              <strong>{{ estado.pausado ? 'Pedidos en pausa' : 'Ahora estamos cerrados' }}</strong>
+              <span>{{ estado.detalle }} {{ estado.pausado ? 'Puedes armar tu carrito mientras tanto.' : 'Puedes armar tu carrito y pedir cuando abramos.' }}</span>
             </div>
           </div>
         }

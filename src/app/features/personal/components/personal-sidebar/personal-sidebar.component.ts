@@ -16,6 +16,7 @@ const MENU_POR_AREA: Record<string, { titulo: string; enlaces: EnlacePersonal[] 
       { ruta: '/personal/administracion/estadisticas', icono: 'bi-graph-up-arrow', texto: 'Ganancias' },
       { ruta: '/personal/administracion/empleados', icono: 'bi-people', texto: 'Empleados' },
       { ruta: '/personal/administracion/inventario', icono: 'bi-box-seam', texto: 'Inventario' },
+      { ruta: '/personal/administracion/horario', icono: 'bi-clock', texto: 'Horario' },
     ],
   },
   salon: {

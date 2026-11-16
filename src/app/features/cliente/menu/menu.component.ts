@@ -96,6 +96,7 @@ export class MenuComponent implements OnInit {
 
   ngOnInit() {
     this.horario.actualizar();
+    this.horario.vigilar();
     this.fetchProductsData();
   }
 
