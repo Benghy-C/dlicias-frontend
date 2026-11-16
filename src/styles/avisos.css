@@ -104,8 +104,40 @@
   to { transform: scaleX(0); }
 }
 
-/* Celular: centrados arriba y de ancho completo. */
-@media (max-width: 540px) {
-  .app-toasts { right: 12px; left: 12px; align-items: stretch; }
-  .app-toast { width: 100%; }
+/* Celular: aviso compacto abajo, encima de la barra inferior y al alcance del pulgar
+   (como Google, Rappi o las apps de bancos). Se descarta deslizándolo hacia abajo. */
+@media (max-width: 767.98px) {
+  .app-toasts {
+    top: auto;
+    right: 12px;
+    left: 12px;
+    bottom: calc(var(--tabbar-alto, env(safe-area-inset-bottom, 0px)) + var(--aviso-extra, 0px) + 12px);
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 8px;
+  }
+  /* En la carta, por encima de la barra flotante del carrito. */
+  body:has(.mobile-cart-link) { --aviso-extra: 72px; }
+
+  .app-toast {
+    width: 100%;
+    grid-template-columns: 30px minmax(0, 1fr) 30px;
+    gap: 10px;
+    padding: 11px 8px 13px 12px;
+    border-radius: 14px;
+    box-shadow: 0 10px 30px rgb(35 27 23 / 16%), 0 2px 6px rgb(35 27 23 / 6%);
+    touch-action: pan-x;
+  }
+  .app-toast:not(.show) { transform: translateY(16px); }
+  .app-toast.hide { transform: translateY(16px) scale(.98); }
+  .app-toast.arrastrando { transition: none; }
+  .app-toast .icon { width: 30px; height: 30px; font-size: .95rem; }
+  .app-toast .title { font-size: .86rem; }
+  .app-toast .msg { margin-top: 1px; font-size: .78rem; }
+  .app-toast .close { width: 30px; height: 30px; }
+}
+
+/* Celular del personal: su barra inferior no es fija, pero ocupa el mismo lugar. */
+@media (max-width: 640px) {
+  body:has(app-personal-sidebar) { --tabbar-alto: calc(66px + env(safe-area-inset-bottom, 0px)); }
 }

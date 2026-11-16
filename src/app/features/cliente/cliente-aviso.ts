@@ -78,6 +78,32 @@ export function mostrarAvisoCliente(titulo: string, mensaje: string, tipo: TipoA
   };
 
   cerrar.addEventListener('click', ocultar);
+
+  // Celular: deslizar el aviso hacia abajo lo descarta.
+  let inicioY: number | null = null;
+  aviso.addEventListener('pointerdown', evento => {
+    if (evento.pointerType !== 'touch') return;
+    inicioY = evento.clientY;
+    aviso.classList.add('arrastrando');
+  });
+  aviso.addEventListener('pointermove', evento => {
+    if (inicioY === null) return;
+    const bajada = Math.max(0, evento.clientY - inicioY);
+    aviso.style.transform = `translateY(${bajada}px)`;
+    aviso.style.opacity = String(Math.max(0.2, 1 - bajada / 120));
+  });
+  const soltar = (evento: PointerEvent) => {
+    if (inicioY === null) return;
+    const bajada = evento.clientY - inicioY;
+    inicioY = null;
+    aviso.classList.remove('arrastrando');
+    aviso.style.transform = '';
+    aviso.style.opacity = '';
+    if (bajada > 40) ocultar();
+    else reanudar();
+  };
+  aviso.addEventListener('pointerup', soltar);
+  aviso.addEventListener('pointercancel', soltar);
   aviso.addEventListener('pointerenter', pausar);
   aviso.addEventListener('pointerleave', reanudar);
   temporizador = window.setTimeout(ocultar, duracion);
