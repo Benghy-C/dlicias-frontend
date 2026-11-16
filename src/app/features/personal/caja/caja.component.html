@@ -1,0 +1,174 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Cobrar pedido</h1>
+        <p>Busca un pedido listo, elige el comprobante y el método de pago.</p>
+      </div>
+    </header>
+
+    <form class="adm-card cj-buscador" (ngSubmit)="buscarPedido()">
+      <label for="cj-numero" class="cj-buscador-label">Número de pedido</label>
+      <div class="cj-buscador-fila">
+        <div class="adm-campo-icono cj-buscador-campo">
+          <i class="bi bi-hash" aria-hidden="true"></i>
+          <input id="cj-numero" name="numero" type="number" min="1" inputmode="numeric" placeholder="Ej. 125" [(ngModel)]="numeroPedido">
+        </div>
+        <button type="submit" class="adm-btn-primario" [disabled]="buscando">
+          <i class="bi bi-search" aria-hidden="true"></i> {{ buscando ? 'Buscando…' : 'Buscar' }}
+        </button>
+      </div>
+    </form>
+
+    @if (!pedido) {
+      <div class="adm-card">
+        <div class="adm-vacio">
+          <i class="bi bi-receipt" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">Ningún pedido cargado</p>
+          <p>Escribe el número arriba o elige "Cobrar" desde la lista de pedidos.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="cj-layout">
+        <div class="cj-principal">
+          <section class="adm-card" aria-labelledby="titulo-comprobante">
+            <div class="adm-card-header">
+              <div>
+                <h2 id="titulo-comprobante">Pedido #{{ pedido.id }}</h2>
+                <p>{{ pedido.fechaPedido | date: 'dd/MM/yyyy · h:mm a' }} · Cajero: {{ cajero }}</p>
+              </div>
+              <span class="adm-estado e-3">Listo</span>
+            </div>
+            <div class="adm-card-body cj-form">
+              <div class="adm-campo">
+                <span class="cj-label">Comprobante</span>
+                <div class="adm-segmentado cj-segmentado" role="group" aria-label="Tipo de comprobante">
+                  <button type="button" [class.is-activo]="+tipoComprobante === 1" [attr.aria-pressed]="+tipoComprobante === 1" (click)="cambiarTipoComprobante(1)">
+                    <i class="bi bi-receipt" aria-hidden="true"></i> Boleta
+                  </button>
+                  <button type="button" [class.is-activo]="+tipoComprobante === 2" [attr.aria-pressed]="+tipoComprobante === 2" (click)="cambiarTipoComprobante(2)">
+                    <i class="bi bi-building" aria-hidden="true"></i> Factura
+                  </button>
+                </div>
+              </div>
+
+              @if (+tipoComprobante === 2) {
+                <div class="cj-factura">
+                  <div class="adm-campo">
+                    <label for="caja-ruc">RUC del cliente</label>
+                    <div class="cj-ruc">
+                      <input id="caja-ruc" type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 dígitos"
+                        [ngModel]="ruc" (ngModelChange)="alCambiarRuc($event)" (keydown.enter)="validarRuc()"
+                        [attr.aria-invalid]="rucError ? true : null" aria-describedby="caja-ruc-ayuda">
+                      <button type="button" class="adm-btn-secundario" (click)="validarRuc()" [disabled]="validandoRuc || ruc.length !== 11">
+                        @if (rucVerificado) { <i class="bi bi-check-circle-fill cj-ok" aria-hidden="true"></i> Validado }
+                        @else { <i class="bi bi-search" aria-hidden="true"></i> {{ validandoRuc ? 'Validando…' : 'Validar' }} }
+                      </button>
+                    </div>
+                    <small id="caja-ruc-ayuda" class="cj-ayuda" [class.cj-error]="rucError">
+                      {{ rucError || (rucVerificado ? 'RUC válido.' : 'Valida el RUC para emitir la factura.') }}
+                    </small>
+                  </div>
+                  @if (rucVerificado) {
+                    <div class="cj-fila-cliente">
+                      <div class="adm-campo">
+                        <label for="caja-razon">Razón social</label>
+                        <input id="caja-razon" type="text" [(ngModel)]="razonSocial" [readonly]="!razonSocialEditable"
+                          [placeholder]="razonSocialEditable ? 'Escríbela tal como figura en SUNAT' : ''">
+                      </div>
+                      <div class="adm-campo">
+                        <label for="caja-direccion">Dirección fiscal</label>
+                        <input id="caja-direccion" type="text" [(ngModel)]="direccionFiscal" [readonly]="!razonSocialEditable"
+                          [placeholder]="razonSocialEditable ? 'Opcional' : ''">
+                      </div>
+                    </div>
+                  }
+                </div>
+              } @else {
+                <div class="cj-fila-cliente">
+                  <div class="adm-campo">
+                    <label for="caja-documento">{{ pedido.cliente?.tipoDocumento?.nombreDocumento || 'Documento' }}</label>
+                    <input id="caja-documento" type="text" [value]="pedido.cliente?.numeroDocumento || '—'" readonly>
+                  </div>
+                  <div class="adm-campo">
+                    <label for="caja-cliente">Cliente</label>
+                    <input id="caja-cliente" type="text" [value]="((pedido.cliente?.nombre || '') + ' ' + (pedido.cliente?.apellido || '')).trim() || 'Clientes varios'" readonly>
+                  </div>
+                </div>
+              }
+
+              <div class="adm-campo">
+                <span class="cj-label">Método de pago</span>
+                <div class="cj-metodos" role="radiogroup" aria-label="Método de pago">
+                  @for (m of metodosPago; track m.id) {
+                    <button type="button" role="radio" class="cj-metodo" [class.is-activo]="+metodoPago === m.id"
+                      [attr.aria-checked]="+metodoPago === m.id" (click)="metodoPago = m.id">
+                      <i class="bi {{ m.icono }}" aria-hidden="true"></i> {{ m.nombre }}
+                    </button>
+                  }
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="adm-card" aria-labelledby="titulo-consumo">
+            <div class="adm-card-header"><h2 id="titulo-consumo">Detalle de consumo</h2></div>
+            <table class="adm-tabla">
+              <thead>
+                <tr>
+                  <th scope="col">Producto</th>
+                  <th scope="col" class="num">Cant.</th>
+                  <th scope="col" class="num cj-ocultar-movil">P. unit.</th>
+                  <th scope="col" class="num">Importe</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (det of pedido.detalles; track $index) {
+                  <tr>
+                    <td class="cj-producto">{{ det.producto.nombre }}</td>
+                    <td class="num">{{ det.cantidad }}</td>
+                    <td class="num cj-ocultar-movil">S/ {{ det.precioUnitario | number: '1.2-2' }}</td>
+                    <td class="num cj-importe">S/ {{ det.subtotal | number: '1.2-2' }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <aside class="adm-card cj-resumen" aria-label="Resumen de pago">
+          <div class="adm-card-body">
+            <div class="cj-linea"><span>Op. gravada</span><span>S/ {{ subtotal | number: '1.2-2' }}</span></div>
+            <div class="cj-linea"><span>IGV (18%)</span><span>S/ {{ igv | number: '1.2-2' }}</span></div>
+            <div class="cj-total"><span>Total a pagar</span><strong>S/ {{ total | number: '1.2-2' }}</strong></div>
+
+            <div class="adm-campo">
+              <label for="caja-observaciones">Observaciones (opcional)</label>
+              <textarea id="caja-observaciones" rows="2" placeholder="Nota para el comprobante" [(ngModel)]="observaciones"></textarea>
+            </div>
+
+            <button type="button" class="adm-btn-primario adm-btn-bloque cj-cobrar" (click)="confirmarCobro()" [disabled]="cobrando || (+tipoComprobante === 2 && !facturaLista)">
+              <i class="bi bi-printer" aria-hidden="true"></i> {{ cobrando ? 'Procesando…' : 'Cobrar e imprimir' }}
+            </button>
+            <button type="button" class="adm-btn-secundario adm-btn-bloque" (click)="limpiar()" [disabled]="cobrando">Cancelar</button>
+          </div>
+        </aside>
+      </div>
+    }
+  </main>
+</div>
+
+@if (mostrarModal) {
+  <div class="adm-capa" (click)="cerrarModal()" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-caja" aria-describedby="texto-modal-caja">
+    <span class="adm-modal-icono"><i class="bi" [class.bi-cash-coin]="modalAccion === 'cobrar'" [class.bi-box-arrow-right]="modalAccion !== 'cobrar'" aria-hidden="true"></i></span>
+    <h2 id="titulo-modal-caja">{{ modalAccion === 'cobrar' ? modalTitulo : '¿Cerrar sesión?' }}</h2>
+    <p id="texto-modal-caja">{{ modalAccion === 'cobrar' ? modalMensaje : 'Tendrás que ingresar de nuevo con tu usuario y contraseña.' }}</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="cerrarModal()">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="ejecutarAccion()">{{ modalAccion === 'cobrar' ? 'Sí, cobrar' : 'Cerrar sesión' }}</button>
+    </div>
+  </div>
+}

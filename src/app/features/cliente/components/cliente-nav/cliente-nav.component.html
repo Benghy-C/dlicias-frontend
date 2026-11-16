@@ -1,0 +1,25 @@
+<nav class="custom-navbar" aria-label="Navegación del cliente">
+  <a class="nav-brand" routerLink="/">
+    <img src="logo.png" width="72" height="72" alt="">
+    <span>D'licias <strong>Fast Food</strong></span>
+  </a>
+  <div class="nav-links">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" class="nav-item">
+      <i class="bi bi-house-door-fill" aria-hidden="true"></i><span>Inicio</span>
+    </a>
+    <a href="/carrito" [class.active]="activa('/carrito')" [attr.aria-current]="activa('/carrito') ? 'page' : null"
+      class="nav-item nav-cart" (click)="abrir($event, '/carrito')">
+      <i class="bi bi-bag-fill" aria-hidden="true"></i>
+      <span>Carrito</span>
+      @if (cartCount() > 0) {
+        <small class="cart-count" aria-hidden="true">{{ cartCount() > 99 ? '99+' : cartCount() }}</small>
+      }
+    </a>
+    <a href="/mis-pedidos" class="nav-item" [class.active]="activa('/mis-pedidos')" [attr.aria-current]="activa('/mis-pedidos') ? 'page' : null" (click)="abrir($event, '/mis-pedidos')">
+      <i class="bi bi-receipt" aria-hidden="true"></i><span>Historial</span>
+    </a>
+    <a href="/mi-cuenta" class="nav-item profile-btn" [class.active]="activa('/mi-cuenta')" [attr.aria-current]="activa('/mi-cuenta') ? 'page' : null" (click)="abrir($event, '/mi-cuenta')" aria-label="Perfil">
+      <i class="bi bi-person-fill" aria-hidden="true"></i>
+    </a>
+  </div>
+</nav>

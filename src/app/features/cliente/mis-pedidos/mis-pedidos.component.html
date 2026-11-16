@@ -1,0 +1,69 @@
+<div class="client-page">
+  <app-cliente-nav />
+
+  <header class="page-hero">
+    <h1>Mis pedidos</h1>
+    <p>Consulta el detalle y el estado de tus pedidos.</p>
+  </header>
+
+  <main class="orders-content">
+    @if (cargando) {
+<section class="loading-state"><output>Cargando tus pedidos…</output></section>
+}
+    @if (!cargando && errorHistorial) {
+<section class="empty-state">
+      <h2>No pudimos cargar tus pedidos</h2>
+      <button type="button" class="secondary-btn" (click)="cargarHistorial(true)">Reintentar</button>
+    </section>
+}
+    @if (!cargando && !errorHistorial && pedidos.length === 0) {
+<section class="empty-state">
+      <div class="empty-icon"><i class="bi bi-clock-history" aria-hidden="true"></i></div><h2>Aún no tienes pedidos</h2><p>Cuando hagas un pedido, podrás seguir su estado aquí.</p>
+      <button type="button" class="primary-btn" (click)="inicio($event)">Explorar el menú <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    </section>
+}
+
+    @if (!cargando && !errorHistorial && pedidos.length > 0) {
+<section class="orders-list">
+      <div class="list-heading"><h2>{{ pedidos.length }} {{ pedidos.length === 1 ? 'pedido' : 'pedidos' }}</h2></div>
+      @for (pedido of pedidos; track pedido) {
+<article class="order-card">
+        <header>
+          <div class="order-number"><span>Pedido</span><strong>#{{ pedido.numeroPedidoCliente }}</strong></div>
+          <div class="order-date"><i class="bi bi-calendar3" aria-hidden="true"></i><span>{{ pedido.fechaPedido | date:'dd/MM/yyyy' }}<small>{{ pedido.fechaPedido | date:'h:mm a' }}</small></span></div>
+          <div class="status-badge" [ngClass]="getClassEstado(pedido.estado?.nombre)"><i class="bi" [ngClass]="getIconEstado(pedido.estado?.nombre)"></i>{{ pedido.estado?.nombre }}</div>
+        </header>
+        <div class="order-items">
+          @for (d of pedido.detalles; track d) {
+<div class="item-row">
+            <div><span class="quantity">{{ d.cantidad }}x</span><span><strong>{{ d.producto.nombre }}</strong>@if (d.detalleExtra) {
+<small>{{ d.detalleExtra }}</small>
+}</span></div>
+            <strong>S/ {{ d.subtotal | number:'1.2-2' }}</strong>
+          </div>
+}
+        </div>
+        <footer>
+          <div><span>Total del pedido</span><strong>S/ {{ pedido.totalPedido | number:'1.2-2' }}</strong></div>
+          @if (pedido.estado?.nombre === 'Pendiente') {
+<button type="button" class="secondary-btn" (click)="confirmarCancelacion(pedido.id)"><i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar pedido</button>
+}
+        </footer>
+      </article>
+}
+    </section>
+}
+  </main>
+
+  @if (mostrarModalCancelar) {
+<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalCancelar-title" (dismissed)="cerrarModalCancelacion()">
+    <div class="modal-icon warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
+    <h2 id="mostrarModalCancelar-title">¿Cancelar pedido?</h2>
+    <p>Esta acción no se puede deshacer.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary" (click)="cerrarModalCancelacion()" autofocus>Volver</button>
+      <button type="button" class="danger-btn" (click)="ejecutarCancelacionPedido()">Sí, cancelar</button>
+    </div>
+  </dialog>
+}
+</div>

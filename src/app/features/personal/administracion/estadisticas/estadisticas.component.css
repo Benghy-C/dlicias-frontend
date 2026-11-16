@@ -1,0 +1,63 @@
+/* Ganancias usa ViewEncapsulation.None: todas las clases propias llevan el prefijo est-. */
+@import 'flatpickr/dist/flatpickr.min.css';
+
+.est-filtros { align-items: flex-end; }
+.est-rapidos { display: flex; gap: 6px; }
+.adm-btn-secundario.est-chip { min-height: 42px; padding: 0 12px; font-size: .82rem; font-weight: 600; }
+.est-fecha { width: 160px; }
+.est-fecha label { margin-bottom: 4px; color: #62564e; font-size: .75rem; }
+.adm-layout .est-fecha .adm-campo-icono > input { padding-left: 42px; padding-right: 12px; cursor: pointer; }
+
+.est-estrella { display: block; max-width: 100%; font-size: 1.05rem !important; line-height: 1.45; }
+
+.est-graficos { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 20px; }
+.est-graficos .adm-card { margin-bottom: 20px; }
+.est-graficos { min-width: 0; }
+.est-lienzo { position: relative; height: 340px; }
+.est-lienzo-ancho { height: 360px; }
+
+.est-comparar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.est-mes { display: flex; align-items: center; gap: 6px; }
+.adm-layout .est-mes select { width: auto; min-width: 128px; }
+.adm-layout .est-mes select.est-anio { min-width: 92px; }
+.est-punto { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; }
+.adm-layout .est-mes select:disabled { background-color: #f7f5f3; color: #8a7d74; cursor: not-allowed; opacity: 1; }
+.adm-layout .est-comparar .adm-btn-primario:disabled { background: #d9d3ce; color: white; cursor: not-allowed; opacity: 1; }
+.est-oculto { display: none; }
+.est-sin-meses { padding: 40px 20px; }
+.est-vs { color: #8a7d74; font-size: .8rem; font-weight: 600; }
+
+.est-id { color: #62564e; font-weight: 600; font-variant-numeric: tabular-nums; }
+.est-fecha-celda { color: #62564e; white-space: nowrap; }
+.est-total { font-weight: 700; }
+
+/* Calendario flatpickr con la paleta de la marca */
+.flatpickr-calendar { border: 1px solid var(--cliente-borde); border-radius: 14px; box-shadow: 0 12px 32px #231b1724; font-family: 'Poppins', sans-serif; }
+.flatpickr-calendar.arrowTop::before, .flatpickr-calendar.arrowTop::after { display: none; }
+.flatpickr-day.selected, .flatpickr-day.selected:hover, .flatpickr-day.selected:focus { border-color: var(--cliente-naranja); background: var(--cliente-naranja); }
+.flatpickr-day.today { border-color: #ffad45; }
+.flatpickr-day:hover { background: #fff0e6; border-color: #fff0e6; }
+.flatpickr-months .flatpickr-month, .flatpickr-current-month .flatpickr-monthDropdown-months { font-weight: 600; }
+
+@media (max-width: 760px) {
+  .est-graficos { grid-template-columns: 1fr; }
+  .est-filtros, .est-rapidos { width: 100%; }
+  .est-rapidos .est-chip { flex: 1; }
+  .est-fecha { flex: 1 1 140px; width: auto; }
+  .est-lienzo { height: 300px; }
+  .est-comparar, .est-mes { width: 100%; }
+  .adm-layout .est-mes select { flex: 1; min-width: 0; }
+  .adm-layout .est-mes select.est-anio { flex: 0 0 96px; min-width: 0; }
+  .est-vs { display: none; }
+  .est-comparar > .adm-btn-primario { width: 100%; }
+  .est-tabla thead { display: none; }
+  .est-tabla, .est-tabla tbody, .est-tabla tfoot { display: block; }
+  .est-tabla tr { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 16px; border-top: 1px solid #f1ebe6; }
+  .est-tabla td { padding: 0; border: 0; }
+  .est-tabla .est-id { grid-row: 1; }
+  .est-tabla .est-total { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+  .est-tabla .est-cliente { grid-column: 1; }
+  .est-tabla .est-fecha-celda { grid-column: 1; font-size: .8rem; }
+  .est-tabla tfoot tr { border-top: 2px solid var(--cliente-borde); background: #fbf9f7; }
+  .est-tabla tfoot td { background: none; }
+}

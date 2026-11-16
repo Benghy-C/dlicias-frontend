@@ -1,0 +1,29 @@
+<main class="account-page recovery-page">
+  <div class="account-frame">
+    <a class="client-back" aria-label="Volver al inicio de sesión" title="Volver al inicio de sesión" href="/iniciar-sesion" (click)="irALogin($event)"><i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    <section class="account-card" aria-labelledby="recovery-title">
+      <header class="account-intro">
+        <div class="account-symbol"><i class="bi bi-envelope" aria-hidden="true"></i></div>
+        <ol class="account-step" aria-label="Paso 1 de 3"><li class="done"></li><li></li><li></li></ol>
+        <h1 id="recovery-title">Recuperar contraseña</h1>
+        <p>Te enviaremos un código para restablecer tu contraseña.</p>
+      </header>
+      <form ngNativeValidate (ngSubmit)="enviarCodigo()" [attr.aria-busy]="cargando">
+        <div class="account-field">
+          <label for="recovery-email">Correo electrónico</label>
+          <div class="account-control">
+            <input id="recovery-email" type="email" name="correo" [(ngModel)]="correo"
+              placeholder="nombre@correo.com" autocomplete="email" required>
+          </div>
+        </div>
+        @if (mensajeError) { <p class="account-feedback error" role="alert">{{ mensajeError }}</p> }
+        @if (mensajeExito) { <output class="account-feedback success">{{ mensajeExito }}</output> }
+        <button type="submit" class="account-primary" [disabled]="cargando || !!mensajeExito">
+          {{ cargando ? 'Enviando…' : 'Enviar código' }}
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

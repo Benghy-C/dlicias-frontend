@@ -1,0 +1,186 @@
+<div class="main-wrapper" [class.has-mobile-cart]="cartCount() > 0">
+  <app-cliente-nav (requiereSesion)="mostrarModalLogin = true" />
+
+  <main>
+    <section class="catalog-hero" aria-labelledby="catalog-title">
+      <picture class="catalog-hero-media">
+        <source media="(max-width: 767px)" srcset="portada/delicias-mitad-y-mitad-poster-mobile.webp">
+        <img src="portada/delicias-mitad-y-mitad-poster.webp" alt="" fetchpriority="high">
+      </picture>
+
+      <video #heroVideo class="catalog-hero-media catalog-hero-video" muted loop playsinline
+        [src]="heroVideoSource" [attr.preload]="autoplayPreload" inert
+        [class.is-ready]="heroVideoReady && !heroVideoFailed"
+        (playing)="heroVideoReady = true" (error)="heroVideoFailed = true">
+        <track kind="descriptions" src="portada/delicias-mitad-y-mitad.es.vtt" srclang="es" label="Descripción">
+      </video>
+
+      <div class="catalog-hero-content">
+        <h1 #tituloInicio id="catalog-title" tabindex="-1">Pollo broaster<br><span>y hamburguesas</span></h1>
+        <p>Elige tu broaster, hamburguesa o acompañamiento.</p>
+        <button type="button" class="catalog-hero-cta" (click)="irAlMenu()">
+          Ver el menú <i class="bi bi-arrow-down" aria-hidden="true"></i>
+        </button>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu-abajo" aria-labelledby="menu-title">
+      <header class="menu-heading">
+        <h2 id="menu-title">Nuestro <span>menú</span></h2>
+        <p>Explora la carta y arma tu pedido.</p>
+      </header>
+
+      <fieldset class="category-bar">
+        <legend class="visually-hidden">Filtrar productos por categoría</legend>
+        <button type="button" aria-controls="catalog-products" [attr.aria-pressed]="selectedCategory === 0" (click)="selectedCategory = 0">
+          <i class="category-icon fa-solid fa-utensils" aria-hidden="true"></i>
+          <span>Todo</span>
+        </button>
+        @for (category of categories; track category.id) {
+          <button type="button" aria-controls="catalog-products" [attr.aria-pressed]="selectedCategory === category.id"
+            (click)="selectedCategory = category.id">
+            <i class="category-icon fa-solid" [ngClass]="category.icon" aria-hidden="true"></i>
+            <span>{{ category.name }}</span>
+          </button>
+        }
+      </fieldset>
+
+      @if (catalogStatus === 'error') {
+        <div class="catalog-notice">
+          <output>No pudimos consultar el precio y stock actual.</output>
+          <button type="button" (click)="fetchProductsData()">Reintentar</button>
+        </div>
+      } @else if (catalogStatus === 'loading') {
+        <output class="catalog-state">Consultando el catálogo…</output>
+      }
+
+      <header class="category-heading" aria-live="polite" aria-atomic="true">
+        <h3>{{ activeCategory?.name || 'Toda la carta' }}</h3>
+        <span>{{ filteredProducts.length }} {{ filteredProducts.length === 1 ? 'producto' : 'productos' }}</span>
+      </header>
+
+      <div class="catalog-grid" id="catalog-products">
+        @for (product of filteredProducts; track product.id ?? product.name; let i = $index) {
+          <article class="catalog-card">
+            <div class="card-photo">
+              @if (product.image) {
+                <img [src]="product.image" [alt]="product.title" width="800" height="600"
+                  [attr.loading]="i < 4 ? 'eager' : 'lazy'" decoding="async" (error)="ocultarImagenNoDisponible(product)">
+              } @else {
+                <i class="bi bi-image" aria-hidden="true"></i>
+              }
+              @if (catalogStatus === 'ready' && product.stock <= 0) {
+                <span class="stock-note">Agotado</span>
+              }
+            </div>
+            <div class="card-content">
+              <h4>{{ product.title }}</h4>
+              @if (product.description) { <p>{{ product.description }}</p> }
+              <div class="card-action">
+                <strong>S/ {{ product.price | number:'1.2-2' }}</strong>
+                @let cantidad = product.id === null ? 0 : cantidades().get(product.id) ?? 0;
+                @if (cantidad > 0) {
+                  <fieldset class="card-quantity">
+                    <legend class="visually-hidden">Cantidad de {{ product.title }}</legend>
+                    <button type="button" [attr.aria-label]="'Quitar una unidad de ' + product.title" (click)="quitarDelCarrito(product)">
+                      <i class="bi bi-dash-lg" aria-hidden="true"></i>
+                    </button>
+                    <output [attr.aria-label]="product.title + ' en el carrito'">{{ cantidad }}</output>
+                    <button type="button" [disabled]="catalogStatus !== 'ready' || cantidad >= product.stock"
+                      [attr.aria-label]="'Agregar una unidad de ' + product.title" (click)="agregarAlCarrito(product)">
+                      <i class="bi bi-plus-lg" aria-hidden="true"></i>
+                    </button>
+                  </fieldset>
+                } @else {
+                <button type="button" [disabled]="catalogStatus !== 'ready' || product.id === null || product.stock <= 0"
+                  [attr.aria-label]="'Agregar ' + product.title + ' al carrito'" (click)="agregarAlCarrito(product)">
+                  <i class="bi bi-plus-lg" aria-hidden="true"></i><span>Agregar</span>
+                </button>
+                }
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <p class="catalog-state">No hay productos en esta categoría.</p>
+        }
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <img src="logo.png" width="64" height="64" loading="lazy" alt="">
+        <span>D’licias <strong>Fast Food</strong></span>
+      </div>
+
+      <address class="footer-contact">
+        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+        <div>
+          <h2>Visítanos</h2>
+          <p>Calle Paula Quiroz 299<br>Santa Luzmila, Comas</p>
+        </div>
+      </address>
+
+      <div class="footer-contact">
+        <i class="bi bi-telephone" aria-hidden="true"></i>
+        <div>
+          <h2>Contacto</h2>
+          <a href="tel:+51987654321">+51 987 654 321</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-legal">
+      <small>© {{ copyrightYear }} D’licias Fast Food. Todos los derechos reservados.</small>
+    </div>
+  </footer>
+
+  @if (mostrarBotonSubir() && !mostrarModalLogin) {
+    <button type="button" class="back-to-top" aria-label="Volver arriba" title="Volver arriba"
+      (click)="volverArriba($event)">
+      <i class="bi bi-arrow-up" aria-hidden="true"></i>
+    </button>
+  }
+
+  @if (cartCount() > 0 && !mostrarModalLogin) {
+    <div class="mobile-cart">
+      <a routerLink="/carrito" class="mobile-cart-link">
+        <i class="bi bi-bag" aria-hidden="true"></i>
+        <span><strong>Ver carrito</strong><small>{{ cartCount() }} {{ cartCount() === 1 ? 'unidad' : 'unidades' }}</small></span>
+        <strong class="mobile-cart-total">S/ {{ cartTotal() | number:'1.2-2' }}</strong>
+        <i class="bi bi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </div>
+  }
+
+  @if (mostrarModalLogin) {
+    <dialog appModal class="modal-content login-dialog" animate.leave="login-modal-leave" aria-labelledby="login-modal-title" (dismissed)="cerrarModal()">
+        
+        <button type="button" aria-label="Cerrar" class="close-modal" #cerrarAviso
+          (click)="cerrarModal(cerrarAviso)">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+  
+        <div class="modal-body-content p-4 text-center">
+          <div class="icon-warning mb-3" style="font-size: 3rem; color: var(--primary-orange);">
+            <i class="bi bi-person-circle"></i>
+          </div>
+          <h3 id="login-modal-title" class="fw-bold mb-3">¡Inicia Sesión!</h3>
+          <p class="text-muted mb-4">
+            Inicia sesión para acceder a tu historial y perfil.
+          </p>
+          
+          <div class="d-grid gap-2">
+            <button class="btn login-primary-btn fw-bold py-2" routerLink="/iniciar-sesion">
+              Iniciar Sesión
+            </button>
+            <button class="btn btn-light text-secondary fw-bold py-2" (click)="cerrarModal()">
+              Continuar Navegando
+            </button>
+          </div>
+        </div>
+    </dialog>
+  }
+
+</div>

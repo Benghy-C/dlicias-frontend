@@ -1,0 +1,45 @@
+<main class="account-page recovery-page">
+  <div class="account-frame">
+    <section class="account-card" aria-labelledby="password-title">
+      @if (cambioExitoso) {
+        <header class="account-intro">
+          <div class="account-symbol success"><i class="bi bi-check-lg" aria-hidden="true"></i></div>
+          <h1 id="password-title">Contraseña actualizada</h1>
+          <p>Ya puedes entrar a tu cuenta con la nueva contraseña.</p>
+        </header>
+        <button type="button" class="account-primary" (click)="redirigir()">Iniciar sesión <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+      } @else {
+        <header class="account-intro">
+          <div class="account-symbol"><i class="bi bi-lock" aria-hidden="true"></i></div>
+          <ol class="account-step" aria-label="Paso 3 de 3"><li class="done"></li><li class="done"></li><li class="done"></li></ol>
+          <h1 id="password-title">Nueva contraseña</h1>
+        </header>
+        <form ngNativeValidate (ngSubmit)="cambiarPassword()" [attr.aria-busy]="cargando">
+          <div class="account-field">
+            <label for="new-password">Nueva contraseña</label>
+            <div class="account-control">
+              <input id="new-password" [type]="mostrarPass1 ? 'text' : 'password'" name="nuevaContrasena"
+                [(ngModel)]="nuevaContrasena" autocomplete="new-password" aria-describedby="password-help" minlength="8" required>
+              <button type="button" (click)="mostrarPass1 = !mostrarPass1" [attr.aria-label]="mostrarPass1 ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'">
+                <i class="bi" [class.bi-eye]="!mostrarPass1" [class.bi-eye-slash]="mostrarPass1" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          <p id="password-help" class="account-help">Usa al menos 8 caracteres, con mayúscula, minúscula, número y un símbolo (! &#64; # $ % ^ &amp; *).</p>
+          <div class="account-field">
+            <label for="confirm-password">Confirmar contraseña</label>
+            <div class="account-control">
+              <input id="confirm-password" [type]="mostrarPass2 ? 'text' : 'password'" name="confirmarContrasena"
+                [(ngModel)]="confirmarContrasena" autocomplete="new-password" required>
+              <button type="button" (click)="mostrarPass2 = !mostrarPass2" [attr.aria-label]="mostrarPass2 ? 'Ocultar confirmación' : 'Mostrar confirmación'">
+                <i class="bi" [class.bi-eye]="!mostrarPass2" [class.bi-eye-slash]="mostrarPass2" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+          @if (mensajeError) { <p class="account-feedback error" role="alert">{{ mensajeError }}</p> }
+          <button type="submit" class="account-primary" [disabled]="cargando">{{ cargando ? 'Guardando…' : 'Cambiar contraseña' }}</button>
+        </form>
+      }
+    </section>
+  </div>
+</main>

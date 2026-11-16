@@ -1,0 +1,105 @@
+<form class="delivery-editor" (ngSubmit)="confirmar()">
+  @let buscando = aviso() === 'Buscando direcciones…' || resolviendoDireccion() || ubicando();
+  <div class="address-field address-search" (focusout)="salirDeBusqueda($event)">
+    <label for="direccion-entrega-input">{{ buscadorDisponible() ? 'Busca tu dirección' : 'Calle, número y distrito' }}</label>
+    <div class="address-input" [class.searching]="buscando">
+      <i class="bi" [class.bi-search]="buscadorDisponible()" [class.bi-geo-alt]="!buscadorDisponible()" aria-hidden="true"></i>
+      <input name="direccion" [attr.autocomplete]="buscadorDisponible() ? 'off' : 'street-address'" spellcheck="false"
+      maxlength="255" required id="direccion-entrega-input"
+      placeholder="Ej. Av. Los Girasoles 123, Los Olivos"
+      [attr.role]="buscadorDisponible() ? 'combobox' : null"
+      [attr.aria-autocomplete]="buscadorDisponible() ? 'list' : null"
+      [attr.aria-expanded]="buscadorDisponible() ? sugerencias().length > 0 : null"
+      [attr.aria-controls]="sugerencias().length ? 'sugerencias-entrega' : null"
+      [attr.aria-activedescendant]="itemActivo() >= 0 ? 'sugerencia-entrega-' + itemActivo() : null"
+      [ngModel]="direccion()" (ngModelChange)="actualizarDireccion($event)"
+      (keydown)="navegarSugerencias($event)">
+      @if (buscando) { <span class="address-spinner" aria-hidden="true"></span> }
+      <output class="visually-hidden">{{ buscando ? 'Buscando dirección…' : '' }}</output>
+    </div>
+    @if (sugerencias().length) {
+      <div class="address-matches">
+      <ul class="address-results" id="sugerencias-entrega" role="listbox" aria-label="Direcciones sugeridas">
+        @for (sugerencia of sugerencias(); track $index) {
+          <li role="option" [id]="'sugerencia-entrega-' + $index" [attr.aria-selected]="itemActivo() === $index"
+            (pointerdown)="$event.preventDefault()" (click)="elegirSugerencia(sugerencia)">
+            <i class="bi bi-geo-alt" aria-hidden="true"></i>
+            <span>
+              <strong>{{ sugerencia.address_line1 || sugerencia.formatted }}</strong>
+              @if (sugerencia.address_line2) { <small>{{ sugerencia.address_line2 }}</small> }
+              @if (!sugerencia.puntoVerificado) { <small>Ubicación aproximada</small> }
+            </span>
+          </li>
+        }
+      </ul>
+      <small class="address-credit"><a href="https://www.geoapify.com/" target="_blank" rel="noopener">Geoapify</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></small>
+      </div>
+    }
+    <output class="suggestion-status">
+      {{ buscando ? '' : aviso() }}
+      @if (sugerencias().length) { <span class="visually-hidden">Sugerencias disponibles. Usa las flechas para elegir.</span> }
+    </output>
+  </div>
+
+  @if (mapaDisponible()) {
+    <div class="address-tools">
+      <button type="button" class="map-link" (pointerdown)="$event.preventDefault()" (click)="usarMiUbicacion()" [disabled]="ubicando()">
+        <i class="bi bi-crosshair" aria-hidden="true"></i>
+        Usar mi ubicación
+      </button>
+      @if (!mapaAbierto() && !punto() && direccion().trim()) {
+        <button type="button" class="map-link" (click)="abrirMapa()">Marcar en el mapa</button>
+      }
+    </div>
+  }
+  @if (avisoUbicacion()) {
+    <output class="suggestion-status">{{ avisoUbicacion() }}</output>
+  }
+
+  @if (mapaDisponible() && (mapaAbierto() || punto())) {
+    <section class="entry-map" aria-labelledby="entry-map-title">
+      <div class="entry-map-header">
+        <i class="bi bi-geo-alt" aria-hidden="true"></i>
+        <div>
+          <h3 id="entry-map-title">Punto de entrega</h3>
+        </div>
+        @if (!mapaAbierto()) {
+          <button type="button" class="map-action" (click)="abrirMapa()">
+            {{ punto() ? 'Ajustar punto' : 'Abrir mapa' }}
+          </button>
+        }
+      </div>
+      @if (mapaAbierto()) {
+        <div class="entry-map-frame">
+          <div #lienzoMapa class="entry-map-canvas" [class.map-failed]="estadoMapa() === 'error'"
+            tabindex="-1" aria-label="Mapa para ajustar el punto de entrega"></div>
+          @if (estadoMapa() === 'listo') {
+            <i class="bi bi-geo-alt-fill entry-map-pin" aria-hidden="true"></i>
+          }
+          <output class="entry-map-help">
+            @if (estadoMapa() === 'cargando') { Cargando mapa… }
+            @else if (estadoMapa() === 'error') { El mapa no cargó. Tendrás que confirmar el punto para pagar. }
+            @else if (!zoomEntrada()) { Acerca el mapa hasta ver tu calle. }
+            @else if (entradaPorMarcar() && !resolviendoDireccion()) {
+              {{ edificioLocalizado() ? 'Marca la entrada del edificio.' : 'Ubicación aproximada. Marca tu entrada en el mapa.' }}
+            }
+          </output>
+        </div>
+        @if (estadoMapa() === 'listo' && zoomEntrada() && !punto() && !resolviendoDireccion()) {
+          <button type="button" class="map-action confirm-map-point" (click)="confirmarPuntoVisible()">
+            Confirmar el punto del mapa
+          </button>
+        }
+      }
+    </section>
+  }
+
+  <label class="address-field">
+    <span>Referencia <small>(opcional)</small></span>
+    <input name="referencia" maxlength="255" placeholder="Ej. Portón negro, segundo piso"
+      [ngModel]="referencia()" (ngModelChange)="referencia.set($event)">
+  </label>
+
+  <button type="submit" class="use-address" [class.resolving]="resolviendoDireccion()"
+    [disabled]="resolviendoDireccion() || faltaPuntoEntrada() || !direccion().trim()">Guardar dirección</button>
+</form>

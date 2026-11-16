@@ -1,0 +1,55 @@
+<div class="login-page">
+  <main class="login-layout">
+    <a routerLink="/" class="client-back" aria-label="Volver" title="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="login-content">
+        <div class="login-brand">
+          <img src="logo.png" width="56" height="56" alt="">
+          <span>D’licias <strong>Fast Food</strong></span>
+          <span class="staff-badge"><i class="bi bi-shield-lock" aria-hidden="true"></i> Personal</span>
+        </div>
+        <h1 id="login-title">Portal del <span>personal</span></h1>
+        <p class="login-description">Ingresa con el usuario que te asignó el administrador.</p>
+
+        <form (ngSubmit)="ingresar()" ngNativeValidate [attr.aria-busy]="cargando">
+          <div class="login-field">
+            <label for="usuario">Usuario</label>
+            <div class="field-control">
+              <i class="bi bi-person" aria-hidden="true"></i>
+              <input id="usuario" type="text" name="usuarioLogin" autocomplete="username"
+                autocapitalize="none" spellcheck="false" placeholder="Ej: cajero01"
+                [(ngModel)]="usuarioLogin" required>
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="contrasena">Contraseña</label>
+            <div class="field-control">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <input id="contrasena" [type]="mostrarContrasena ? 'text' : 'password'"
+                name="contrasenaHash" autocomplete="current-password" [(ngModel)]="contrasenaHash" required>
+              <button type="button" class="password-toggle" (click)="alternarContrasena()"
+                [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                aria-controls="contrasena">
+                <i class="bi" [class.bi-eye]="!mostrarContrasena" [class.bi-eye-slash]="mostrarContrasena" aria-hidden="true"></i>
+              </button>
+            </div>
+          </div>
+
+          @if (loginError) {
+            <p class="login-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ loginError }}</p>
+          }
+          <button type="submit" class="login-submit" [disabled]="cargando">
+            {{ cargando ? 'Validando…' : 'Ingresar' }}
+            @if (!cargando) { <i class="bi bi-arrow-right" aria-hidden="true"></i> }
+          </button>
+        </form>
+
+        <p class="staff-note">¿No puedes entrar? Pide al administrador que revise tu cuenta.</p>
+      </div>
+    </section>
+
+  </main>
+</div>

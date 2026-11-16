@@ -1,0 +1,106 @@
+<main class="account-page">
+  <div class="account-frame wide">
+    <a class="client-back" aria-label="Volver al inicio de sesión" title="Volver al inicio de sesión" href="/iniciar-sesion" (click)="irALogin($event)"><i class="bi bi-arrow-left" aria-hidden="true"></i></a>
+    <section class="account-card" aria-labelledby="register-title">
+      <header class="account-intro">
+        <h1 id="register-title">Crear cuenta</h1>
+        <p>Registra tus datos para hacer pedidos en D’licias Fast Food. Todos los campos son obligatorios.</p>
+      </header>
+      <form ngNativeValidate (ngSubmit)="registrarCliente()">
+        <div class="register-columns">
+          <fieldset>
+            <legend>Datos personales</legend>
+            <div class="register-name">
+              <div class="account-field">
+                <label for="register-name">Nombres</label>
+                <input id="register-name" name="nombre" autocomplete="given-name" [(ngModel)]="cliente.nombre" required>
+              </div>
+              <div class="account-field">
+                <label for="register-surname">Apellidos</label>
+                <input id="register-surname" name="apellido" autocomplete="family-name" [(ngModel)]="cliente.apellido" required>
+              </div>
+            </div>
+            <div class="account-field">
+              <label for="register-document">Documento</label>
+              <div class="document-fields">
+                <select class="client-select" [(ngModel)]="tipoDocumentoTexto" name="tipoDocumentoTexto" #tipoSelect (change)="cambiarTipoDocumento(docInput, tipoSelect.value)" aria-label="Tipo de documento" required>
+                  <option value="" disabled>Tipo</option>
+                  <option value="DNI">DNI</option>
+                  <option value="CE">CE</option>
+                </select>
+                <input id="register-document" [ngModel]="cliente.numeroDocumento" name="numeroDocumento" #docInput required
+                  [attr.inputmode]="tipoDocumentoTexto === 'DNI' ? 'numeric' : 'text'"
+                  [attr.maxlength]="tipoDocumentoTexto === 'DNI' ? 8 : null"
+                  [attr.pattern]="tipoDocumentoTexto === 'DNI' ? '[0-9]{8}' : null"
+                  (input)="actualizarDocumento(docInput, tipoSelect.value)"
+                  (paste)="pegarDocumento($event, docInput, tipoSelect.value)"
+                  [attr.aria-invalid]="documentoExisteError || !!documentoError" [attr.aria-describedby]="documentoExisteError || documentoError ? 'register-document-error' : null"
+                  (blur)="validarDocumentoExistenteEnTiempoReal(docInput.value, tipoSelect.value)">
+              </div>
+              @if (docInput.value && (documentoExisteError || documentoError)) {
+                <p id="register-document-error" class="account-feedback error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ documentoExisteError ? 'Este documento ya está registrado.' : documentoError }}</p>
+              }
+            </div>
+            <div class="account-field">
+              <label for="register-phone">Teléfono</label>
+              <input id="register-phone" type="text" inputmode="tel" autocomplete="tel-national" [(ngModel)]="telefonoTexto" name="telefono" required>
+            </div>
+            <div class="account-field">
+              <label for="register-address">Dirección de entrega</label>
+              <input id="register-address" autocomplete="address-line1" [(ngModel)]="cliente.direccion" name="direccion" required>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Datos de acceso</legend>
+            <div class="account-field">
+              <label for="register-email">Correo electrónico</label>
+              <input id="register-email" type="email" autocomplete="email" [(ngModel)]="cliente.correo" name="correo" #correoInput
+                [attr.aria-invalid]="correoExisteError" [attr.aria-describedby]="correoExisteError ? 'register-email-error' : null"
+                (blur)="validarCorreoExistenteEnTiempoReal(correoInput.value)" required>
+              @if (correoExisteError) { <p id="register-email-error" class="account-feedback error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> Este correo ya está registrado.</p> }
+            </div>
+            <div class="account-field">
+              <label for="register-password">Contraseña</label>
+              <div class="account-control">
+                <input id="register-password" aria-describedby="register-password-help" #inputContrasena type="password" autocomplete="new-password" [(ngModel)]="cliente.contrasena" name="contrasena" required>
+                <button type="button" (click)="alternarContrasena()" [attr.aria-label]="inputContrasena.type === 'password' ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+                  <i #iconoOjo class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+            <p id="register-password-help" class="account-help">Usa al menos 8 caracteres, con mayúscula, minúscula, número y un símbolo (! &#64; # $ % ^ &amp; *).</p>
+            <div class="account-field">
+              <label for="register-confirm">Confirmar contraseña</label>
+              <div class="account-control">
+                <input id="register-confirm" #inputConfirmarContrasena type="password" autocomplete="new-password" [(ngModel)]="confirmarContrasena" name="confirmarContrasena" required>
+                <button type="button" (click)="alternarConfirmarContrasena()" [attr.aria-label]="inputConfirmarContrasena.type === 'password' ? 'Mostrar confirmación' : 'Ocultar confirmación'">
+                  <i #iconoConfirmarOjo class="bi bi-eye" aria-hidden="true"></i>
+                </button>
+              </div>
+            </div>
+          </fieldset>
+        </div>
+        <div class="register-footer">
+          <label class="register-terms"><input type="checkbox" [(ngModel)]="terminosAceptados" name="terminosAceptados" required> Acepto los términos y condiciones</label>
+          @if (isToastVisible) { <p class="account-feedback error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ toastMessage }}</p> }
+          <button type="submit" class="account-primary" [disabled]="documentoExisteError || correoExisteError || !documentoAPIValido">
+            Crear cuenta <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  @if (isModalVisible) {
+    <dialog appModal class="account-card register-result" aria-labelledby="register-result" aria-describedby="register-result-message" (dismissed)="cerrarModal()">
+        <div class="account-symbol" [class.success]="modalIcono === 'success'" [class.result-error]="modalIcono === 'error'">
+          <i class="bi" [ngClass]="modalIcono === 'success' ? 'bi-check-lg' : 'bi-exclamation-lg'" aria-hidden="true"></i>
+        </div>
+        <header class="account-intro"><h1 id="register-result">{{ modalTitulo }}</h1><p id="register-result-message">{{ modalMensaje }}</p></header>
+        <button type="button" class="account-primary" (click)="cerrarModal()">
+          {{ modalIcono === 'success' ? 'Iniciar sesión' : 'Volver al formulario' }}
+          @if (modalIcono === 'success') { <i class="bi bi-arrow-right" aria-hidden="true"></i> }
+        </button>
+    </dialog>
+  }
+</main>

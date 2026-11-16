@@ -1,0 +1,28 @@
+/* Estilos propios de Reparto. Lo compartido vive en ../styles/personal-base.css */
+
+.rt-pestanas { margin-bottom: 18px; }
+.rt-pestanas button { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 0 16px; font-size: .88rem; }
+.rt-contador { min-width: 22px; height: 22px; display: grid; place-items: center; padding: 0 6px; border-radius: 999px; background: #231b17; color: white; font-size: .72rem; font-weight: 700; }
+
+.rt-referencia { display: block; margin-top: 2px; color: #6b625c; font-size: .82rem; }
+a.rt-mapa { min-height: 40px; align-self: flex-start; font-size: .85rem; text-decoration: none; }
+
+.rt-cobro {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #231b17;
+  color: white;
+  font-size: .88rem;
+  font-weight: 600;
+}
+.rt-cobro i { color: #ffad45; font-size: 1.15rem; }
+.rt-cobro strong { font-size: 1.2rem; font-weight: 800; }
+
+@media (max-width: 640px) {
+  .rt-pestanas { display: flex; }
+  .rt-pestanas button { flex: 1; justify-content: center; padding: 0 8px; }
+}

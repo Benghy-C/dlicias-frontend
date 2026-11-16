@@ -1,0 +1,6 @@
+/* Estilos propios del salón. Lo compartido vive en ../styles/personal-base.css */
+a.adm-btn-primario { text-decoration: none; }
+.adm-busqueda input[type='number'] { appearance: textfield; }
+.adm-busqueda input::-webkit-inner-spin-button { appearance: none; }
+.adm-toolbar .adm-btn-secundario { min-height: 42px; font-size: .85rem; }
+.adm-toolbar .adm-btn-secundario:disabled { opacity: .5; cursor: not-allowed; }

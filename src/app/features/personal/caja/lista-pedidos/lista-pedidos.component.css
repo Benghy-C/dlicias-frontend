@@ -1,0 +1,22 @@
+/* Estilos propios de la lista de pedidos de caja. Lo compartido vive en ../../styles/personal-base.css */
+
+.lp-metrica { width: 100%; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.lp-metrica:hover { border-color: #c9c1bb; }
+.lp-metrica.is-activa { border-color: var(--cliente-naranja); outline: 1px solid var(--cliente-naranja); }
+
+.lp-numero { font-weight: 800; font-variant-numeric: tabular-nums; }
+.lp-cliente { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.lp-cliente i { color: #8a7d74; }
+.lp-hora { color: #6b625c; white-space: nowrap; }
+.lp-total { font-weight: 700; }
+.lp-nota { color: #8a7d74; font-size: .8rem; }
+.adm-btn-primario.lp-cobrar { min-height: 38px; padding: 0 14px; font-size: .85rem; }
+tr.lp-por-cobrar { background: #fffaf6; }
+tr.lp-por-cobrar td:first-child { box-shadow: inset 3px 0 0 var(--cliente-naranja); }
+
+@media (max-width: 760px) {
+  tr.lp-por-cobrar td:first-child { box-shadow: none; }
+  tr.lp-por-cobrar { box-shadow: inset 3px 0 0 var(--cliente-naranja); }
+  .adm-btn-primario.lp-cobrar { width: 100%; min-height: 44px; }
+  .adm-tabla-tarjetas td.adm-celda-acciones:empty { display: none; }
+}

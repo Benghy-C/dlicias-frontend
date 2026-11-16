@@ -1,0 +1,61 @@
+<button #launcher class="chat-fab" type="button" (click)="toggleChat()"
+  [hidden]="mostrarChat" aria-label="Abrir PolloBot" [attr.aria-expanded]="mostrarChat"
+  [attr.aria-controls]="mostrarChat ? 'pollobot-panel' : null">
+  <i class="bi bi-chat-dots-fill" aria-hidden="true"></i>
+</button>
+
+@if (mostrarChat) {
+  <section id="pollobot-panel" class="chat-window" aria-labelledby="pollobot-title"
+    (keydown.escape)="toggleChat()">
+    <header class="chat-header">
+      <img class="bot-avatar" src="pollobot-avatar.webp" width="50" height="50" alt="">
+      <div>
+        <h2 id="pollobot-title">PolloBot</h2>
+        <p>Asistente de D’licias Fast Food</p>
+      </div>
+      <button class="header-close" type="button" (click)="toggleChat()" aria-label="Cerrar PolloBot">
+        <i class="bi bi-x-lg" aria-hidden="true"></i>
+      </button>
+    </header>
+
+    <div class="chat-body" #chatBody>
+      <div class="chat-messages" role="log" aria-label="Conversación">
+        @for (msg of mensajes; track $index) {
+          <div class="message-row" [class.msg-user]="msg.emisor === 'user'">
+            @if (msg.emisor === 'bot') {
+              <img class="message-avatar" src="pollobot-avatar.webp" width="30" height="30" alt="">
+            }
+            <p class="message-bubble">
+              <span class="visually-hidden">{{ msg.emisor === 'bot' ? 'PolloBot' : 'Tú' }}: </span>@if (msg.emisor === 'bot') {<span [innerHTML]="formatear(msg.texto)"></span>} @else {<span>{{ msg.texto }}</span>}
+            </p>
+          </div>
+        }
+      </div>
+
+      @if (mensajes.length === 1) {
+        <div class="quick-questions" aria-label="Consultas rápidas">
+          @for (option of consultas; track option.label) {
+            <button type="button" (click)="enviarMensaje(option.question)">
+              <i class="bi" [ngClass]="option.icon" aria-hidden="true"></i>{{ option.label }}
+            </button>
+          }
+        </div>
+      }
+      @if (cargando) {
+        <output class="typing"><span aria-hidden="true"></span> PolloBot está respondiendo…</output>
+      }
+    </div>
+
+    <footer class="chat-footer">
+      <form (ngSubmit)="enviarMensaje()">
+        <input #chatInput type="text" [(ngModel)]="mensajeUsuario" name="msg"
+          placeholder="Escribe tu consulta…" aria-label="Escribe tu consulta" autocomplete="off">
+        <button type="submit" class="send-button" [disabled]="!mensajeUsuario.trim() || cargando"
+          aria-label="Enviar mensaje">
+          <i class="bi bi-arrow-up" aria-hidden="true"></i>
+        </button>
+      </form>
+      <p class="chat-note">PolloBot puede cometer errores. Verifica los datos importantes.</p>
+    </footer>
+  </section>
+}

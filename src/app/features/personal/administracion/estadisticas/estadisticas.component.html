@@ -1,0 +1,187 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Ganancias</h1>
+        <p>Ventas completadas del {{ rangoTexto }}.</p>
+      </div>
+      <div class="adm-header-acciones est-filtros">
+        <div class="est-rapidos" role="group" aria-label="Rangos rápidos">
+          <button type="button" class="adm-btn-secundario est-chip" (click)="rangoRapido(1)">Hoy</button>
+          <button type="button" class="adm-btn-secundario est-chip" (click)="rangoRapido(7)">7 días</button>
+          <button type="button" class="adm-btn-secundario est-chip" (click)="rangoRapido(30)">30 días</button>
+        </div>
+        <div class="adm-campo est-fecha">
+          <label for="datepickerInicio">Desde</label>
+          <div class="adm-campo-icono"><i class="bi bi-calendar3" aria-hidden="true"></i><input id="datepickerInicio" type="text"></div>
+        </div>
+        <div class="adm-campo est-fecha">
+          <label for="datepickerFin">Hasta</label>
+          <div class="adm-campo-icono"><i class="bi bi-calendar3" aria-hidden="true"></i><input id="datepickerFin" type="text"></div>
+        </div>
+      </div>
+    </header>
+
+    <section class="adm-metricas" aria-label="Resumen del periodo">
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-ok"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">S/ {{ totalIngresos | number: '1.2-2' }}</span><span class="adm-metrica-label">Ingresos</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono"><i class="bi bi-receipt" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ pedidos.length }}</span><span class="adm-metrica-label">Pedidos completados</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-neutro"><i class="bi bi-bag-check" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">S/ {{ ticketPromedio | number: '1.2-2' }}</span><span class="adm-metrica-label">Ticket promedio</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono"><i class="bi bi-trophy" aria-hidden="true"></i></span>
+        <div>
+          <span class="adm-metrica-valor est-estrella" [title]="productoEstrella?.producto ?? ''">{{ productoEstrella?.producto ?? '—' }}</span>
+          <span class="adm-metrica-label">Más vendido{{ productoEstrella ? ' · ' + productoEstrella.cantidad + ' und.' : '' }}</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="est-graficos">
+      <section class="adm-card" aria-labelledby="titulo-productos">
+        <div class="adm-card-header">
+          <div>
+            <h2 id="titulo-productos">Productos {{ mostrarMasVendidos ? 'más' : 'menos' }} vendidos</h2>
+            <p>Unidades vendidas. Toca un producto para ver sus ventas.</p>
+          </div>
+          <div class="adm-segmentado" role="group" aria-label="Orden">
+            <button type="button" [class.is-activo]="mostrarMasVendidos" [attr.aria-pressed]="mostrarMasVendidos" (click)="cambiarOrden(true)">Más</button>
+            <button type="button" [class.is-activo]="!mostrarMasVendidos" [attr.aria-pressed]="!mostrarMasVendidos" (click)="cambiarOrden(false)">Menos</button>
+          </div>
+        </div>
+        <div class="adm-card-body"><div id="graficoCircular" class="est-lienzo"></div></div>
+      </section>
+
+      <section class="adm-card" aria-labelledby="titulo-ventas">
+        <div class="adm-card-header">
+          <div>
+            <h2 id="titulo-ventas">Ventas por producto</h2>
+            <p>{{ productoSeleccionadoActual ? 'Mostrando: ' + productoSeleccionadoActual : 'Ingresos en soles por producto' }}</p>
+          </div>
+          @if (productoSeleccionadoActual) {
+            <button type="button" class="adm-btn-texto" (click)="verTodosLosProductos()">Ver todos</button>
+          }
+        </div>
+        <div class="adm-card-body"><div class="est-lienzo"><canvas id="graficoBarras" aria-label="Gráfico de ventas por producto" role="img"></canvas></div></div>
+      </section>
+    </div>
+
+    <section class="adm-card" aria-labelledby="titulo-comparacion">
+      <div class="adm-card-header">
+        <div>
+          <h2 id="titulo-comparacion">Comparación mensual</h2>
+          <p>Ganancias por día de dos meses.</p>
+        </div>
+        <div class="est-comparar">
+          <div class="est-mes">
+            <span class="est-punto" [style.background]="colorMes1" aria-hidden="true"></span>
+            <select class="client-select" aria-label="Mes 1" [(ngModel)]="mes1" [disabled]="!mesesdisponibles.length">
+              @for (m of mesesdisponibles; track m.valor) { <option [ngValue]="m.valor">{{ m.nombre }}</option> }
+              @if (!mesesdisponibles.length) { <option [ngValue]="mes1">{{ cargandoMeses ? 'Cargando…' : 'Sin datos' }}</option> }
+            </select>
+            <select class="client-select est-anio" aria-label="Año 1" [(ngModel)]="anio1" [disabled]="!aniosdisponibles.length">
+              @for (a of aniosdisponibles; track a) { <option [ngValue]="a">{{ a }}</option> }
+              @if (!aniosdisponibles.length) { <option [ngValue]="anio1">—</option> }
+            </select>
+          </div>
+          <span class="est-vs">vs</span>
+          <div class="est-mes">
+            <span class="est-punto" [style.background]="colorMes2" aria-hidden="true"></span>
+            <select class="client-select" aria-label="Mes 2" [(ngModel)]="mes2" [disabled]="!mesesdisponibles.length">
+              @for (m of mesesdisponibles; track m.valor) { <option [ngValue]="m.valor">{{ m.nombre }}</option> }
+              @if (!mesesdisponibles.length) { <option [ngValue]="mes2">{{ cargandoMeses ? 'Cargando…' : 'Sin datos' }}</option> }
+            </select>
+            <select class="client-select est-anio" aria-label="Año 2" [(ngModel)]="anio2" [disabled]="!aniosdisponibles.length">
+              @for (a of aniosdisponibles; track a) { <option [ngValue]="a">{{ a }}</option> }
+              @if (!aniosdisponibles.length) { <option [ngValue]="anio2">—</option> }
+            </select>
+          </div>
+          <button type="button" class="adm-btn-primario" (click)="cargarComparacion()" [disabled]="!mesesdisponibles.length">Comparar</button>
+        </div>
+      </div>
+      <div class="adm-card-body">
+        @if (sinMesesParaComparar) {
+          <div class="adm-vacio est-sin-meses">
+            <i class="bi bi-calendar-x" aria-hidden="true"></i>
+            <p class="adm-vacio-titulo">Aún no hay ventas para comparar</p>
+            <p>Cuando haya pedidos completados podrás comparar meses aquí.</p>
+          </div>
+        }
+        <div id="graficoComparacion" class="est-lienzo est-lienzo-ancho" [class.est-oculto]="sinMesesParaComparar"></div>
+      </div>
+    </section>
+
+    <section class="adm-card" aria-labelledby="titulo-pedidos">
+      <div class="adm-card-header">
+        <div>
+          <h2 id="titulo-pedidos">Últimos pedidos completados</h2>
+          <p>Los 10 más recientes del periodo.</p>
+        </div>
+      </div>
+      @if (cargandoPedidos) {
+        <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando pedidos…</p></div>
+      } @else if (errorPedidos) {
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">No se pudieron cargar los pedidos</p>
+          <button type="button" class="adm-btn-secundario" (click)="cargarPedidos()">Reintentar</button>
+        </div>
+      } @else if (pedidos.length === 0) {
+        <div class="adm-vacio">
+          <i class="bi bi-receipt" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">Sin pedidos completados en este periodo</p>
+          <p>Prueba con otro rango de fechas.</p>
+        </div>
+      } @else {
+        <table class="adm-tabla est-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Pedido</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Fecha</th>
+              <th scope="col" class="num">Total</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of pedidosRecientes; track p.id) {
+              <tr>
+                <td class="est-id">#{{ p.id }}</td>
+                <td class="est-cliente">{{ p.cliente ? (p.cliente.nombre + ' ' + (p.cliente.apellido ?? '')) : 'Cliente en salón' }}</td>
+                <td class="est-fecha-celda">{{ p.fechaPedido | date: 'dd/MM/yyyy, HH:mm' }}</td>
+                <td class="num est-total">S/ {{ p.totalPedido | number: '1.2-2' }}</td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="3" class="est-cliente">Total del periodo ({{ pedidos.length }} pedidos)</td>
+              <td class="num">S/ {{ totalIngresos | number: '1.2-2' }}</td>
+            </tr>
+          </tfoot>
+        </table>
+      }
+    </section>
+  </main>
+</div>
+
+@if (mostrarModalCerrar) {
+  <div class="adm-capa" (click)="mostrarModalCerrar = false" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-cerrar" aria-describedby="texto-cerrar">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-cerrar">¿Cerrar sesión?</h2>
+    <p id="texto-cerrar">Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="mostrarModalCerrar = false">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="confirmarCerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+}

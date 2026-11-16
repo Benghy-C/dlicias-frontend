@@ -1,0 +1,140 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Entregas</h1>
+        <p>Recoge los pedidos listos y confirma la entrega con el documento del cliente.</p>
+      </div>
+      <button type="button" class="adm-btn-secundario" (click)="cargarPedidos()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+      </button>
+    </header>
+
+    <div class="adm-segmentado rt-pestanas" role="tablist" aria-label="Estado de las entregas">
+      <button type="button" role="tab" [class.is-activo]="filtro === 'por-recoger'" [attr.aria-selected]="filtro === 'por-recoger'" (click)="filtro = 'por-recoger'">
+        <i class="bi bi-bag-check" aria-hidden="true"></i> Por recoger <span class="rt-contador">{{ contar('por-recoger') }}</span>
+      </button>
+      <button type="button" role="tab" [class.is-activo]="filtro === 'en-camino'" [attr.aria-selected]="filtro === 'en-camino'" (click)="filtro = 'en-camino'">
+        <i class="bi bi-truck" aria-hidden="true"></i> En camino <span class="rt-contador">{{ contar('en-camino') }}</span>
+      </button>
+    </div>
+
+    @if (cargando) {
+      <div class="adm-card"><div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando entregas…</p></div></div>
+    } @else if (errorCarga) {
+      <div class="adm-card">
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">No se pudieron cargar las entregas</p>
+          <button type="button" class="adm-btn-secundario" (click)="cargarPedidos()">Reintentar</button>
+        </div>
+      </div>
+    } @else if (pedidosFiltrados.length === 0) {
+      <div class="adm-card">
+        <div class="adm-vacio">
+          <i class="bi" [class.bi-bag]="filtro === 'por-recoger'" [class.bi-truck]="filtro === 'en-camino'" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">{{ filtro === 'por-recoger' ? 'No hay pedidos por recoger' : 'No tienes entregas en camino' }}</p>
+          <p>{{ filtro === 'por-recoger' ? 'Te avisaremos cuando la cocina termine uno.' : 'Marca un pedido como "En camino" al salir.' }}</p>
+        </div>
+      </div>
+    } @else {
+      <div class="adm-grid-pedidos">
+        @for (ped of pedidosFiltrados; track ped.id) {
+          <article class="adm-pedido">
+            <header class="adm-pedido-cabecera">
+              <div>
+                <h2 class="adm-pedido-numero">#{{ ped.numeroPedidoCliente ?? ped.id }}</h2>
+                <p class="adm-pedido-meta">{{ ped.cliente?.nombre }} {{ ped.cliente?.apellido }}</p>
+              </div>
+              <span class="adm-estado e-{{ ped.estado?.id }}">{{ ped.estado?.nombre }}</span>
+            </header>
+
+            <div class="adm-pedido-cuerpo">
+              <p class="adm-dato"><i class="bi bi-geo-alt" aria-hidden="true"></i><span><strong>{{ ped.direccionEntrega }}</strong>
+                @if (ped.referenciaEntrega) { <span class="rt-referencia">{{ ped.referenciaEntrega }}</span> }</span></p>
+
+              @if (enlaceGoogleMaps(ped); as enlace) {
+                <a class="adm-btn-secundario rt-mapa" [href]="enlace" target="_blank" rel="noopener noreferrer">
+                  <i class="bi bi-map" aria-hidden="true"></i> Cómo llegar
+                </a>
+              }
+
+              <ul class="adm-items">
+                @for (det of ped.detalles; track $index) {
+                  <li><span class="cant">{{ det.cantidad }}×</span><span>{{ det.producto.nombre }}</span></li>
+                }
+              </ul>
+            </div>
+
+            <footer class="adm-pedido-pie">
+              @if (esContraentrega(ped)) {
+                <div class="rt-cobro">
+                  <i class="bi bi-cash-coin" aria-hidden="true"></i>
+                  <span>Cobrar en efectivo</span>
+                  <strong>S/ {{ ped.totalPedido | number: '1.2-2' }}</strong>
+                </div>
+              } @else {
+                <div class="adm-total-linea">
+                  <span class="adm-etiqueta">
+                    <i class="bi" [class.bi-credit-card]="tienePago(ped)" [class.bi-exclamation-circle]="!tienePago(ped)" aria-hidden="true"></i>
+                    {{ tienePago(ped) ? 'Pagado en la web' : 'Pago sin registrar' }}
+                  </span>
+                  <strong>S/ {{ ped.totalPedido | number: '1.2-2' }}</strong>
+                </div>
+              }
+
+              @if (ped.estado?.id === 3) {
+                <button type="button" class="adm-btn-azul adm-btn-bloque" (click)="enCamino(ped)" [disabled]="procesandoId === ped.id">
+                  <i class="bi bi-truck" aria-hidden="true"></i> {{ procesandoId === ped.id ? 'Actualizando…' : 'Salir a entregar' }}
+                </button>
+              } @else if (ped.estado?.id === 6) {
+                <button type="button" class="adm-btn-verde adm-btn-bloque" (click)="abrirModalDocumento(ped)">
+                  <i class="bi bi-person-check" aria-hidden="true"></i> Confirmar entrega
+                </button>
+              }
+            </footer>
+          </article>
+        }
+      </div>
+    }
+  </main>
+</div>
+
+@if (pedidoSeleccionado) {
+  <div class="adm-capa" (click)="cerrarModal()" aria-hidden="true"></div>
+  <div class="adm-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-documento">
+    <span class="adm-modal-icono"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
+    <h2 id="titulo-documento">Confirmar entrega #{{ pedidoSeleccionado.numeroPedidoCliente ?? pedidoSeleccionado.id }}</h2>
+    <p>Pide al cliente su DNI o carné de extranjería y escríbelo para completar el pedido.</p>
+    <form (ngSubmit)="confirmarDocumento()">
+      <div class="adm-campo-icono">
+        <i class="bi bi-person-vcard" aria-hidden="true"></i>
+        <input id="reparto-documento" name="documento" type="text" maxlength="12" autocomplete="off" inputmode="text"
+          aria-label="DNI o CE del cliente" placeholder="DNI o CE" [(ngModel)]="documentoIngresado"
+          [class.is-invalid]="!!errorDocumento" (ngModelChange)="errorDocumento = ''">
+      </div>
+      @if (errorDocumento) {
+        <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorDocumento }}</p>
+      }
+      <div class="adm-modal-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarModal()">Cancelar</button>
+        <button type="submit" class="adm-btn-verde" [disabled]="validando">{{ validando ? 'Validando…' : 'Confirmar entrega' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+@if (mostrarModalCerrar) {
+  <div class="adm-capa" (click)="mostrarModalCerrar = false" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-cerrar">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-cerrar">¿Cerrar sesión?</h2>
+    <p>Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="mostrarModalCerrar = false">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="confirmarCerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+}

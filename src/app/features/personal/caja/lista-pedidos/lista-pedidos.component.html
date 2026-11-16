@@ -1,0 +1,109 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Pedidos</h1>
+        <p>Pedidos activos del salón. Los listos para cobrar aparecen primero.</p>
+      </div>
+      <button type="button" class="adm-btn-secundario" (click)="cargarPedidos()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+      </button>
+    </header>
+
+    <section class="adm-metricas" aria-label="Resumen">
+      <button type="button" class="adm-metrica lp-metrica" [class.is-activa]="filtro === 'por-cobrar'" (click)="filtro = 'por-cobrar'" [attr.aria-pressed]="filtro === 'por-cobrar'">
+        <span class="adm-metrica-icono"><i class="bi bi-cash-coin" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ contar('por-cobrar') }}</span><span class="adm-metrica-label">Por cobrar</span></div>
+      </button>
+      <button type="button" class="adm-metrica lp-metrica" [class.is-activa]="filtro === 'en-cocina'" (click)="filtro = 'en-cocina'" [attr.aria-pressed]="filtro === 'en-cocina'">
+        <span class="adm-metrica-icono is-neutro"><i class="bi bi-fire" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ contar('en-cocina') }}</span><span class="adm-metrica-label">En cocina</span></div>
+      </button>
+      <button type="button" class="adm-metrica lp-metrica" [class.is-activa]="filtro === 'todos'" (click)="filtro = 'todos'" [attr.aria-pressed]="filtro === 'todos'">
+        <span class="adm-metrica-icono is-neutro"><i class="bi bi-list-ul" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ contar('todos') }}</span><span class="adm-metrica-label">Activos</span></div>
+      </button>
+    </section>
+
+    <section class="adm-card" aria-label="Lista de pedidos">
+      <div class="adm-toolbar">
+        <div class="adm-busqueda">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" aria-label="Buscar pedido" placeholder="Buscar por número o cliente" [(ngModel)]="busqueda">
+        </div>
+      </div>
+
+      @if (isLoading) {
+        <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando pedidos…</p></div>
+      } @else if (errorCarga) {
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">No se pudieron cargar los pedidos</p>
+          <button type="button" class="adm-btn-secundario" (click)="cargarPedidos()">Reintentar</button>
+        </div>
+      } @else if (pedidosFiltrados.length === 0) {
+        <div class="adm-vacio">
+          <i class="bi bi-inbox" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">{{ filtro === 'por-cobrar' && !busqueda ? 'No hay pedidos por cobrar' : 'Ningún pedido coincide' }}</p>
+          @if (filtro !== 'todos' || busqueda) {
+            <button type="button" class="adm-btn-secundario" (click)="filtro = 'todos'; busqueda = ''">Ver todos los activos</button>
+          }
+        </div>
+      } @else {
+        <table class="adm-tabla adm-tabla-tarjetas">
+          <thead>
+            <tr>
+              <th scope="col">Pedido</th>
+              <th scope="col">Cliente</th>
+              <th scope="col">Hora</th>
+              <th scope="col" class="num">Total</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="visually-hidden">Acción</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of pedidosFiltrados; track p.id) {
+              <tr [class.lp-por-cobrar]="esPorCobrar(p)">
+                <td data-label="Pedido" class="lp-numero">#{{ p.id }}</td>
+                <td data-label="Cliente">
+                  <span class="lp-cliente">
+                    <i class="bi" [class.bi-shop]="esLocal(p)" [class.bi-globe2]="!esLocal(p)" aria-hidden="true"></i>
+                    {{ nombreCliente(p) }}
+                  </span>
+                </td>
+                <td data-label="Hora" class="lp-hora">{{ p.fechaPedido | date: 'dd/MM · h:mm a' }}</td>
+                <td data-label="Total" class="num lp-total">S/ {{ p.totalPedido | number: '1.2-2' }}</td>
+                <td data-label="Estado"><span class="adm-estado e-{{ p.estado?.id }}">{{ p.estado?.nombre }}</span></td>
+                <td class="adm-celda-acciones">
+                  @if (esPorCobrar(p)) {
+                    <button type="button" class="adm-btn-primario lp-cobrar" (click)="irACobrar(p.id)">
+                      <i class="bi bi-cash-coin" aria-hidden="true"></i> Cobrar
+                    </button>
+                  }
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="adm-pie">Mostrando {{ pedidosFiltrados.length }} de {{ pedidos.length }} pedidos</p>
+      }
+    </section>
+  </main>
+</div>
+
+@if (mostrarModal) {
+  <div class="adm-capa" (click)="cerrarModal()" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-modal-lp" aria-describedby="texto-modal-lp">
+    <span class="adm-modal-icono"><i class="bi" [class.bi-box-arrow-right]="modalAccion === 'cerrarSesion'" [class.bi-cash-coin]="modalAccion !== 'cerrarSesion'" aria-hidden="true"></i></span>
+    <h2 id="titulo-modal-lp">{{ modalAccion === 'cerrarSesion' ? '¿Cerrar sesión?' : modalTitulo }}</h2>
+    <p id="texto-modal-lp">{{ modalAccion === 'cerrarSesion' ? 'Tendrás que ingresar de nuevo con tu usuario y contraseña.' : modalMensaje }}</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="cerrarModal()">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="ejecutarAccion()">
+        {{ modalAccion === 'cerrarSesion' ? 'Cerrar sesión' : modalAccion === 'confirmarPago' ? 'Sí, confirmar pago' : 'Sí, entregar' }}
+      </button>
+    </div>
+  </div>
+}

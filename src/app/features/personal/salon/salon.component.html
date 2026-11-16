@@ -1,0 +1,112 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Pedidos del salón</h1>
+        <p>Sigue el estado de las órdenes de tus mesas en tiempo real.</p>
+      </div>
+      <a routerLink="/personal/salon/nuevo-pedido" class="adm-btn-primario">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido
+      </a>
+    </header>
+
+    <section class="adm-metricas" aria-label="Resumen de pedidos">
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-neutro"><i class="bi bi-hourglass-split" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ contar(1) }}</span><span class="adm-metrica-label">Pendientes</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono"><i class="bi bi-fire" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ contar(2) }}</span><span class="adm-metrica-label">En preparación</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-ok"><i class="bi bi-bell" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ contar(3) }}</span><span class="adm-metrica-label">Listos para servir</span></div>
+      </div>
+    </section>
+
+    <section class="adm-card" aria-label="Pedidos">
+      <div class="adm-toolbar">
+        <form class="adm-busqueda" (ngSubmit)="buscarPedido()">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="number" name="buscar" inputmode="numeric" min="1" aria-label="Buscar por número de pedido"
+            placeholder="Buscar por número de pedido" [(ngModel)]="idPedidoBuscar">
+        </form>
+        @if (buscando) {
+          <button type="button" class="adm-btn-texto" (click)="cancelarBusqueda()">Quitar búsqueda</button>
+        }
+        <button type="button" class="adm-btn-secundario" (click)="RegresarOrden()" [attr.aria-pressed]="ordenInvertido">
+          <i class="bi" [class.bi-sort-down]="!ordenInvertido" [class.bi-sort-up]="ordenInvertido" aria-hidden="true"></i>
+          {{ ordenInvertido ? 'Más antiguos primero' : 'Más recientes primero' }}
+        </button>
+        <button type="button" class="adm-btn-secundario" (click)="limpiarListos()" [disabled]="contar(3) === 0">
+          <i class="bi bi-check2-all" aria-hidden="true"></i> Ocultar listos
+        </button>
+        @if (hayOcultos) {
+          <button type="button" class="adm-btn-texto" (click)="verTodos()">Ver todos</button>
+        }
+      </div>
+
+      <div class="adm-card-body">
+        @if (isLoading) {
+          <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando pedidos…</p></div>
+        } @else if (pedidosVisuales.length === 0) {
+          <div class="adm-vacio">
+            <i class="bi bi-cup-straw" aria-hidden="true"></i>
+            @if (hayOcultos) {
+              <p class="adm-vacio-titulo">Ocultaste todos los pedidos</p>
+              <button type="button" class="adm-btn-secundario" (click)="verTodos()">Mostrar todos</button>
+            } @else {
+              <p class="adm-vacio-titulo">No hay pedidos activos en el salón</p>
+              <a routerLink="/personal/salon/nuevo-pedido" class="adm-btn-primario"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo pedido</a>
+            }
+          </div>
+        } @else {
+          <div class="adm-grid-pedidos">
+            @for (pedido of pedidosVisuales; track pedido.id) {
+              <article class="adm-pedido" [class.is-destacado]="pedido.estado?.id === 3">
+                <header class="adm-pedido-cabecera">
+                  <div>
+                    <h2 class="adm-pedido-numero">#{{ pedido.numeroPedidoCliente || pedido.id }}</h2>
+                    <p class="adm-pedido-meta">{{ pedido.fechaPedido | date: 'dd/MM · h:mm a' }}</p>
+                  </div>
+                  <span class="adm-estado e-{{ pedido.estado?.id }}">{{ pedido.estado?.nombre }}</span>
+                </header>
+                <div class="adm-pedido-cuerpo">
+                  <ul class="adm-items">
+                    @for (det of pedido.detalles; track $index) {
+                      <li><span class="cant">{{ det.cantidad }}×</span><span>{{ det.producto.nombre }}</span></li>
+                    }
+                  </ul>
+                </div>
+                <footer class="adm-pedido-pie">
+                  <div class="adm-total-linea"><span>Total</span><strong>S/ {{ pedido.totalPedido | number: '1.2-2' }}</strong></div>
+                  @if (pedido.estado?.id === 3) {
+                    <button type="button" class="adm-btn-secundario adm-btn-bloque" (click)="ocultarPedido(pedido.id)">
+                      <i class="bi bi-check2" aria-hidden="true"></i> Servido, ocultar
+                    </button>
+                  }
+                </footer>
+              </article>
+            }
+          </div>
+        }
+      </div>
+    </section>
+  </main>
+</div>
+
+@if (mostrarModalCerrar) {
+  <div class="adm-capa" (click)="mostrarModalCerrar = false" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-cerrar">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-cerrar">¿Cerrar sesión?</h2>
+    <p>Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="mostrarModalCerrar = false">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="confirmarCerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+}

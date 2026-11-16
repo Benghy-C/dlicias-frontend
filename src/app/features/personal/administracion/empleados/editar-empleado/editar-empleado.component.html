@@ -1,0 +1,72 @@
+<div class="ed">
+  <header class="ed-header">
+    <span class="ed-avatar" aria-hidden="true">{{ iniciales }}</span>
+    <div>
+      <h2 mat-dialog-title class="ed-titulo">Editar empleado</h2>
+      <p class="ed-sub">&#64;{{ data.empleado?.usuarioLogin }}</p>
+    </div>
+    <button type="button" class="ed-cerrar" (click)="cancelar()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+  </header>
+
+  <form class="ed-body" (ngSubmit)="guardar()" novalidate>
+    <div class="ed-fila">
+      <div class="ed-campo">
+        <label for="ed-nombre">Nombres</label>
+        <input id="ed-nombre" name="nombre" type="text" autocomplete="off" [(ngModel)]="empleado.nombre"
+          [class.is-invalid]="intentoGuardar && !empleado.nombre?.trim()">
+      </div>
+      <div class="ed-campo">
+        <label for="ed-apellido">Apellidos</label>
+        <input id="ed-apellido" name="apellido" type="text" autocomplete="off" [(ngModel)]="empleado.apellido"
+          [class.is-invalid]="intentoGuardar && !empleado.apellido?.trim()">
+      </div>
+    </div>
+
+    <div class="ed-fila">
+      <div class="ed-campo">
+        <label for="ed-usuario">Usuario</label>
+        <input id="ed-usuario" name="usuarioLogin" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+          [(ngModel)]="empleado.usuarioLogin" [class.is-invalid]="intentoGuardar && !empleado.usuarioLogin?.trim()">
+      </div>
+      <div class="ed-campo">
+        <label for="ed-cargo">Cargo</label>
+        <select id="ed-cargo" name="rol" class="client-select" [(ngModel)]="empleado.rol" [compareWith]="compararRoles" [disabled]="esCargoFijo">
+          <option [ngValue]="null" disabled>Selecciona un cargo</option>
+          @for (r of roles; track r.idRol) { <option [ngValue]="r">{{ r.nombreRol }}</option> }
+        </select>
+        @if (esCargoFijo) { <p class="ed-ayuda">El cargo de administrador no se puede cambiar.</p> }
+      </div>
+    </div>
+
+    <div class="ed-seccion">
+      <span class="ed-seccion-titulo"><i class="bi bi-key" aria-hidden="true"></i> Cambiar contraseña</span>
+      <span class="ed-seccion-sub">Déjala vacía para mantener la actual.</span>
+    </div>
+
+    <div class="ed-campo">
+      <label for="ed-contrasena">Nueva contraseña</label>
+      <div class="ed-campo-icono">
+        <input id="ed-contrasena" name="contrasenaHash" [type]="ocultarPassword ? 'password' : 'text'" autocomplete="new-password"
+          placeholder="••••••••" [(ngModel)]="empleado.contrasenaHash" aria-describedby="ed-ayuda-contrasena"
+          [class.is-invalid]="intentoGuardar && cambiaContrasena && !contrasenaValida">
+        <button type="button" class="ed-ojo" (click)="ocultarPassword = !ocultarPassword"
+          [attr.aria-label]="ocultarPassword ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+          <i class="bi" [class.bi-eye]="ocultarPassword" [class.bi-eye-slash]="!ocultarPassword" aria-hidden="true"></i>
+        </button>
+      </div>
+      <p id="ed-ayuda-contrasena" class="ed-ayuda" [class.is-ok]="cambiaContrasena && contrasenaValida">
+        <i class="bi" [class.bi-check-circle]="cambiaContrasena && contrasenaValida" [class.bi-info-circle]="!(cambiaContrasena && contrasenaValida)" aria-hidden="true"></i>
+        Mínimo 8 caracteres, con un número y un símbolo.
+      </p>
+    </div>
+
+    @if (error) {
+      <p class="ed-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ error }}</p>
+    }
+
+    <footer class="ed-acciones">
+      <button type="button" class="ed-btn ed-btn-sec" (click)="cancelar()">Cancelar</button>
+      <button type="submit" class="ed-btn ed-btn-pri" [disabled]="isSaving">{{ isSaving ? 'Guardando…' : 'Guardar cambios' }}</button>
+    </footer>
+  </form>
+</div>

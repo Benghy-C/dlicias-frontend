@@ -1,0 +1,71 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:host {
+  --ink: #231b17;
+  --muted: #62564e;
+  --line: var(--cliente-borde);
+  --orange: var(--cliente-naranja);
+  display: block;
+  font-family: 'Poppins', sans-serif;
+  color: var(--ink);
+}
+
+.client-page { min-height: 100dvh; padding-bottom: 104px; background: var(--cliente-fondo); }
+.page-hero, .profile-hero, .page-content, .profile-layout, .orders-content {
+  width: min(1120px, calc(100% - 48px));
+  margin-inline: auto;
+}
+
+.page-hero, .profile-hero { margin-top: 34px; margin-bottom: 24px; }
+.page-hero h1, .profile-hero h1 { margin: 0; font-size: 2.4rem; line-height: 1.15; letter-spacing: -.035em; font-weight: 800; overflow-wrap: anywhere; }
+.page-hero p, .profile-hero p { margin: 8px 0 0; color: var(--muted); }
+.client-page :is(h2, h3) { margin-top: 0; font-weight: 700; }
+.client-page h2 { font-size: 1.25rem; }
+.client-page h3 { font-size: 1rem; }
+.client-page :is(button, a, input[type='radio']):focus-visible { outline: 2px solid #834016; outline-offset: 3px; }
+.client-page button:disabled { cursor: not-allowed; opacity: .65; }
+.client-page button { font-family: inherit; }
+.client-page .primary-btn, .client-page .primary, .client-page .secondary-btn, .client-page .secondary, .client-page .danger-btn {
+  display: inline-flex; min-height: 46px; padding: 8px 14px; justify-content: center; align-items: center; gap: 8px;
+  border: 1px solid transparent; border-radius: 9px; font-size: .9rem; font-weight: 700;
+}
+.client-page :is(.primary-btn, .primary) { background: var(--orange); color: white; font-size: 1.125rem; }
+.client-page :is(.primary-btn, .primary):hover:not(:disabled) { box-shadow: 0 3px 12px #ff5e003d; }
+.client-page :is(.secondary-btn, .secondary) { border-color: var(--line); background: white; color: var(--ink); }
+.client-page :is(.secondary-btn, .secondary):hover { background: var(--cliente-superficie-interactiva); }
+.client-page .danger-btn { background: var(--cliente-rojo); color: white; }
+.client-page .danger-btn:hover { background: var(--cliente-rojo-hover); }
+.icon-btn {
+  flex: 0 0 44px; width: 44px; height: 44px; display: inline-grid; place-items: center;
+  border: 1px solid var(--line); border-radius: 9px; color: var(--ink); background: white;
+}
+.icon-btn:hover { background: var(--cliente-superficie-interactiva); }
+
+.empty-state, .loading-state { padding: 48px 22px; border: 1px solid var(--line); border-radius: 14px; text-align: center; background: white; }
+.empty-state p, .loading-state output { display: block; margin: 8px 0 0; color: var(--muted); }
+.empty-state h2, .loading-state h2 { margin: 0; }
+.empty-state button, .loading-state button { margin-top: 18px; }
+.empty-icon, .modal-icon { display: grid; place-items: center; width: 50px; height: 50px; margin: 0 auto 15px; border-radius: 12px; background: var(--orange); color: white; font-size: 1.3rem; }
+.modal-icon:is(.danger, .warning) { background: white; color: var(--cliente-rojo); border: 1px solid currentColor; }
+
+.app-modal::backdrop { background: #231b1780; }
+.app-modal {
+  position: fixed; inset: 50% auto auto 50%; transform: translate(-50%, -50%); margin: 0; border: 0; color: inherit;
+  width: min(100% - 32px, 460px); max-height: calc(100dvh - 32px); overflow: auto; padding: 24px; border-radius: 16px;
+  background: white; box-shadow: 0 18px 56px #231b173a;
+}
+.app-modal.centered { text-align: center; }
+.app-modal h2 { margin-bottom: 8px; }
+.app-modal p { color: var(--muted); }
+.modal-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+.modal-header h2 { margin: 0; }
+.modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 9px; margin-top: 20px; }
+.centered .modal-actions { justify-content: center; }
+.app-modal :is(.full, .modal-primary) { width: 100%; margin-top: 16px; }
+
+@media (max-width: 650px) {
+  .page-hero, .profile-hero, .page-content, .profile-layout, .orders-content { width: calc(100% - 32px); }
+  .page-hero, .profile-hero { margin-top: 22px; margin-bottom: 18px; }
+  .page-hero h1, .profile-hero h1 { font-size: 1.85rem; }
+  .page-hero p, .profile-hero p { font-size: .9rem; }
+}

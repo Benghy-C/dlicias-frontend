@@ -1,0 +1,111 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap');
+
+:host {
+  display: block;
+  color: #231b17;
+  font-family: 'Poppins', sans-serif;
+}
+
+.account-page {
+  min-height: 100dvh;
+  display: grid;
+  align-content: center;
+  padding: 32px 20px;
+}
+
+.account-frame { width: min(100%, 460px); margin-inline: auto; }
+.account-frame.wide { width: min(100%, 820px); }
+.account-card {
+  padding: clamp(20px, 6vw, 38px);
+  border: 1px solid var(--cliente-borde);
+  border-radius: 16px;
+  background: white;
+}
+.account-card h1 {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.account-intro { margin-bottom: 24px; }
+.account-intro p { margin: 9px 0 0; color: #62564e; font-size: .9rem; line-height: 1.6; }
+.account-symbol {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  margin-bottom: 16px;
+  border-radius: 12px;
+  background: var(--cliente-naranja);
+  color: white;
+  font-size: 1.25rem;
+}
+.account-symbol.success { color: #14613e; background: #e3f4eb; }
+.account-step { display: flex; gap: 5px; margin: 0 0 16px; padding: 0; list-style: none; }
+.account-step li { width: 28px; height: 4px; border-radius: 4px; background: var(--cliente-borde); }
+.account-step li.done { background: var(--cliente-naranja); }
+.account-field { margin-bottom: 16px; }
+.account-field label, .account-label { display: block; margin-bottom: 6px; font-size: .875rem; font-weight: 600; }
+.account-control, .account-field > input, .account-field select, .document-fields input {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0 12px;
+  border: 1px solid var(--cliente-campo-borde);
+  border-radius: 9px;
+  background-color: var(--cliente-campo-fondo);
+  color: inherit;
+}
+.account-control { display: flex; align-items: center; gap: 10px; }
+:is(.account-control:has(input:focus), .account-field > input:focus, .document-fields :is(input, select):focus) {
+  border-color: var(--cliente-naranja);
+  outline: 2px solid var(--cliente-naranja);
+  outline-offset: -2px;
+}
+.account-control > i { color: var(--cliente-naranja); }
+.account-control input { width: 100%; min-width: 0; min-height: 46px; padding: 0; border: 0; outline: 0; background: transparent; color: inherit; }
+.account-control button { flex: 0 0 44px; height: 44px; margin-right: -9px; border: 0; border-radius: 8px; background: transparent; color: #62564e; }
+.account-control button:hover { background: var(--cliente-superficie-interactiva); }
+.account-control input::placeholder, .account-field input::placeholder { color: #76695e; }
+.account-control input.code { font-variant-numeric: tabular-nums; letter-spacing: .25em; }
+.account-primary {
+  width: 100%;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--cliente-naranja);
+  color: white;
+  font-size: 1.125rem;
+  font-weight: 800;
+}
+.account-primary:hover:not(:disabled) { box-shadow: 0 3px 12px #ff5e003d; }
+.account-primary:disabled { background: #eee; color: #555; cursor: not-allowed; }
+.account-help { margin: 0 0 16px; color: #62564e; font-size: .8rem; line-height: 1.55; }
+.account-feedback { margin: 0 0 14px; padding: 10px 12px; border-radius: 8px; font-size: .85rem; overflow-wrap: anywhere; }
+.account-feedback.error { padding: 0; color: var(--cliente-rojo); font-weight: 600; }
+.account-feedback.error i { margin-inline-end: 4px; }
+.account-feedback.success { color: #14613e; background: #e3f4eb; }
+.account-page :is(button, a, input[type='checkbox']):focus-visible { outline: 2px solid #834016; outline-offset: 2px; }
+@media (max-width: 540px) {
+  .account-page { align-content: start; padding: 16px 16px 24px; }
+  .account-card h1 { font-size: 1.65rem; }
+}
+
+.account-page.recovery-page { align-content: stretch; }
+.recovery-page > .account-frame {
+  display: grid;
+  grid-template-rows: minmax(auto, 1fr) auto minmax(0, 1fr);
+}
+.recovery-page .client-back { align-self: end; justify-self: start; }
+.recovery-page .account-card { grid-row: 2; }
+
+@media (max-width: 540px) {
+  .account-page.recovery-page { padding: 16px; }
+}

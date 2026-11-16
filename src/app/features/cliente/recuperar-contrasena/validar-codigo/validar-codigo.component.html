@@ -1,0 +1,30 @@
+<main class="account-page recovery-page">
+  <div class="account-frame">
+    <a class="client-back" aria-label="Volver al correo" title="Volver al correo" href="/recuperar-contrasena" (click)="volver($event)"><i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+    <section class="account-card" aria-labelledby="code-title">
+      <header class="account-intro">
+        <div class="account-symbol"><i class="bi bi-shield-check" aria-hidden="true"></i></div>
+        <ol class="account-step" aria-label="Paso 2 de 3"><li class="done"></li><li class="done"></li><li></li></ol>
+        <h1 id="code-title">Verificar código</h1>
+        <p>Ingresa el código de 6 dígitos que enviamos a tu correo.</p>
+      </header>
+      <form ngNativeValidate (ngSubmit)="validarToken()" [attr.aria-busy]="cargando">
+        <div class="account-field">
+          <label for="recovery-code">Código de verificación</label>
+          <div class="account-control">
+            <input id="recovery-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code"
+              name="token" [(ngModel)]="token" maxlength="6" pattern="[0-9]{6}" placeholder="000000" required
+              [attr.aria-invalid]="errorInput" [attr.aria-describedby]="mensajeError ? 'code-error' : null">
+          </div>
+        </div>
+        @if (mensajeError) { <p id="code-error" class="account-feedback error" role="alert">{{ mensajeError }}</p> }
+        @if (mensajeExito) { <output class="account-feedback success">{{ mensajeExito }}</output> }
+        <button type="submit" class="account-primary" [disabled]="cargando || !!mensajeExito">
+          {{ cargando ? 'Verificando…' : 'Verificar código' }}
+          <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+      </form>
+    </section>
+  </div>
+</main>

@@ -1,0 +1,126 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@700;800&display=swap');
+
+:host { display: block; background: var(--cliente-fondo); font-family: 'Poppins', sans-serif; --ink: #171717; --orange: var(--cliente-naranja); }
+.custom-navbar {
+  width: min(1180px, calc(100% - 48px));
+  height: 90px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: relative;
+  z-index: 100;
+}
+
+.nav-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink);
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.05;
+  text-transform: uppercase;
+  user-select: none;
+  text-decoration: none;
+}
+
+.nav-brand img {
+  width: 72px;
+  height: 72px;
+  flex: 0 0 72px;
+  object-fit: contain;
+}
+
+.nav-brand span {
+  display: flex;
+  flex-direction: column;
+}
+
+.nav-brand strong {
+  color: var(--orange);
+  font-size: 1em;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 14px;
+}
+
+.nav-item {
+  min-height: 44px;
+  padding: 0 15px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  color: #4c4c4c;
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.nav-item:hover,
+.nav-item.active {
+  color: white;
+  background: var(--orange);
+}
+
+.profile-btn {
+  width: 44px;
+  height: 44px;
+  margin-inline-start: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  justify-content: center;
+  color: #fff;
+  background: var(--ink);
+  cursor: pointer;
+}
+
+.profile-btn:hover,
+.profile-btn.active {
+  color: #fff;
+  background: var(--orange);
+}
+
+.cart-count {
+  display: inline-grid;
+  place-items: center;
+  min-width: 21px;
+  min-height: 21px;
+  width: 25px;
+  box-sizing: border-box;
+  padding: 0;
+  font-size: .65rem;
+  border-radius: 100px;
+  color: #fff;
+  background: var(--orange);
+}
+
+.nav-cart:is(:hover, .active) .cart-count { color: var(--orange); background: white; }
+.nav-item:focus-visible, .nav-brand:focus-visible { outline: 2px solid #834016; outline-offset: 3px; }
+
+@media (max-width: 767px) {
+  .custom-navbar { width: calc(100% - 24px); height: 72px; gap: 8px; }
+  .nav-brand { gap: 6px; font-size: .76rem; }
+  .nav-brand img { width: 52px; height: 52px; flex-basis: 52px; }
+  .nav-links { gap: 8px; }
+  .nav-item span { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .nav-item { width: 44px; justify-content: center; padding: 0; }
+  .profile-btn { margin-inline-start: 0; }
+  .nav-cart { position: relative; }
+  .cart-count { position: absolute; top: 0; right: -4px; width: 19px; min-width: 19px; min-height: 18px; font-size: .6rem; }
+}
+
+@media (max-width: 360px) {
+  .nav-brand img { width: 42px; height: 42px; flex-basis: 42px; }
+  .nav-links { gap: 5px; }
+  .nav-item { width: 39px; }
+  .profile-btn { height: 39px; min-height: 39px; }
+}

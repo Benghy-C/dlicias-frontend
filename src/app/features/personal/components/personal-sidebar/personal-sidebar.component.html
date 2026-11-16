@@ -1,0 +1,32 @@
+<aside class="as-sidebar" [attr.aria-label]="'Menú de ' + titulo">
+  <div class="as-brand">
+    <img src="logo.png" width="88" height="88" alt="">
+    <div class="as-brand-text">
+      <span class="as-brand-name">D’licias <strong>Fast Food</strong></span>
+      <span class="as-brand-sub">{{ titulo }}</span>
+    </div>
+  </div>
+
+  <nav class="as-nav">
+    @for (enlace of enlaces; track enlace.ruta) {
+      <a class="as-link" [routerLink]="enlace.ruta" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: true }" ariaCurrentWhenActive="page" [title]="enlace.texto">
+        <i class="bi {{ enlace.icono }}" aria-hidden="true"></i>
+        <span class="as-label">{{ enlace.texto }}</span>
+      </a>
+    }
+  </nav>
+
+  <div class="as-footer">
+    <div class="as-user">
+      <span class="as-avatar" aria-hidden="true">{{ iniciales }}</span>
+      <div class="as-user-text">
+        <span class="as-user-name">{{ usuario }}</span>
+        <span class="as-user-role">{{ rol }}</span>
+      </div>
+    </div>
+    <button type="button" class="as-link as-logout" (click)="salir($event)" title="Cerrar sesión">
+      <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
+      <span class="as-label">Cerrar sesión</span>
+    </button>
+  </div>
+</aside>

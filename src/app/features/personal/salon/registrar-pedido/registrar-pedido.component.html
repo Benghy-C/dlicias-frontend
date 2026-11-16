@@ -1,0 +1,114 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Nuevo pedido</h1>
+        <p>Elige los productos y envía la orden a cocina.</p>
+      </div>
+    </header>
+
+    <div class="rp-layout">
+      <!-- Catálogo -->
+      <section class="adm-card rp-catalogo" aria-labelledby="titulo-catalogo">
+        <div class="adm-card-header">
+          <h2 id="titulo-catalogo">Menú</h2>
+        </div>
+        <div class="adm-card-body">
+          <div class="adm-chips" role="group" aria-label="Categorías">
+            @for (cat of categorias; track trackByCategoria($index, cat)) {
+              <button type="button" class="adm-chip" [class.is-activo]="categoriaSeleccionada === cat.id"
+                [attr.aria-pressed]="categoriaSeleccionada === cat.id" (click)="cargarProductos(cat.id)">
+                {{ cat.nombreCategoria }}
+              </button>
+            }
+          </div>
+
+          @if (cargandoProductos && productos.length === 0) {
+            <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando productos…</p></div>
+          } @else if (productos.length === 0) {
+            <div class="adm-vacio">
+              <i class="bi bi-grid" aria-hidden="true"></i>
+              <p>{{ categoriaSeleccionada ? 'Esta categoría no tiene productos.' : 'Elige una categoría para ver los productos.' }}</p>
+            </div>
+          } @else {
+            <div class="rp-productos">
+              @for (prod of productos; track trackByProducto($index, prod)) {
+                <button type="button" class="rp-producto" [class.is-agotado]="prod.stock <= 0" [disabled]="prod.stock <= 0"
+                  (click)="agregarAlPedido(prod)" [attr.aria-label]="'Agregar ' + prod.nombre">
+                  @if (cantidadEnOrden(prod) > 0) { <span class="rp-en-orden">{{ cantidadEnOrden(prod) }}</span> }
+                  <span class="rp-producto-nombre">{{ prod.nombre }}</span>
+                  <span class="rp-producto-pie">
+                    <span class="rp-producto-precio">S/ {{ prod.precio | number: '1.2-2' }}</span>
+                    <span class="rp-producto-stock">{{ prod.stock > 0 ? prod.stock + ' disp.' : 'Agotado' }}</span>
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
+      </section>
+
+      <!-- Orden actual -->
+      <section class="adm-card rp-orden" aria-labelledby="titulo-orden">
+        <div class="adm-card-header">
+          <h2 id="titulo-orden">Orden actual</h2>
+          @if (totalUnidades > 0) { <span class="adm-etiqueta">{{ totalUnidades }} {{ totalUnidades === 1 ? 'producto' : 'productos' }}</span> }
+        </div>
+
+        @if (pedidoTemporal.length === 0) {
+          <div class="adm-vacio rp-orden-vacia">
+            <i class="bi bi-basket" aria-hidden="true"></i>
+            <p class="adm-vacio-titulo">La orden está vacía</p>
+            <p>Toca un producto del menú para agregarlo.</p>
+          </div>
+        } @else {
+          <ul class="rp-lineas">
+            @for (item of pedidoTemporal; track item.id; let i = $index) {
+              <li class="rp-linea">
+                <div class="rp-linea-info">
+                  <span class="rp-linea-nombre">{{ item.nombre }}</span>
+                  <span class="rp-linea-precio">S/ {{ item.precio | number: '1.2-2' }} c/u</span>
+                </div>
+                <div class="adm-cantidad">
+                  <button type="button" (click)="disminuirCantidad(i)" [disabled]="item.cantidad <= 1" [attr.aria-label]="'Quitar uno de ' + item.nombre"><i class="bi bi-dash" aria-hidden="true"></i></button>
+                  <span>{{ item.cantidad }}</span>
+                  <button type="button" (click)="aumentarCantidad(i)" [disabled]="item.cantidad >= item.stock" [attr.aria-label]="'Agregar uno de ' + item.nombre"><i class="bi bi-plus" aria-hidden="true"></i></button>
+                </div>
+                <span class="rp-linea-subtotal">S/ {{ item.precio * item.cantidad | number: '1.2-2' }}</span>
+                <button type="button" class="adm-btn-icono is-peligro" (click)="eliminarDelPedido(i)" [attr.aria-label]="'Eliminar ' + item.nombre" title="Eliminar">
+                  <i class="bi bi-trash3" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        <div class="rp-orden-pie">
+          <div class="adm-campo">
+            <label for="detalle-pedido-salon">Indicaciones para cocina</label>
+            <textarea id="detalle-pedido-salon" rows="2" placeholder="Sin ensalada, sin mayonesa…" [(ngModel)]="detallePedido"></textarea>
+          </div>
+          <div class="adm-total-linea rp-total"><span>Total</span><strong>S/ {{ calcularTotal() | number: '1.2-2' }}</strong></div>
+          <button type="button" class="adm-btn-primario adm-btn-bloque" (click)="enviarPedido()" [disabled]="pedidoTemporal.length === 0 || enviando">
+            <i class="bi bi-send" aria-hidden="true"></i> {{ enviando ? 'Enviando…' : 'Enviar a cocina' }}
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+</div>
+
+@if (mostrarModal) {
+  <div class="adm-capa" (click)="cerrarModal()" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-cerrar">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-cerrar">¿Cerrar sesión?</h2>
+    <p>{{ pedidoTemporal.length ? 'Perderás la orden que estás armando.' : 'Tendrás que ingresar de nuevo con tu usuario y contraseña.' }}</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="cerrarModal()">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="ejecutarAccion()">Cerrar sesión</button>
+    </div>
+  </div>
+}

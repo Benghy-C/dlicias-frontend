@@ -1,0 +1,29 @@
+.list-heading { margin-bottom: 12px; color: var(--muted); }
+.list-heading h2 { margin: 0; font-size: .9rem; font-weight: 650; }
+.order-card { margin-bottom: 14px; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: white; }
+.order-card > header { display: grid; grid-template-columns: 1fr 1fr auto; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); }
+.order-number { display: flex; flex-direction: column; }
+.order-number span, .order-date, .order-card footer span { color: var(--muted); font-size: .85rem; }
+.order-date { display: flex; align-items: center; gap: 7px; }
+.order-date small { display: block; }
+.status-badge { display: inline-flex; align-items: center; justify-self: start; gap: 6px; padding: 6px 10px; border-radius: 20px; font-size: .8rem; font-weight: 700; }
+.status-pendiente { background: #eef0f2; color: #525960; }
+.status-preparando { background: #e2eeff; color: #1554a1; }
+.status-listo { background: #fff1bd; color: #755500; }
+.status-completado { background: #dff3e8; color: #12633c; }
+.status-cancelado { background: white; color: var(--cliente-rojo); box-shadow: inset 0 0 0 1px currentColor; }
+.status-encamino { background: #daf2f7; color: #086178; }
+.order-items { padding-inline: 18px; }
+.item-row { min-height: 54px; padding-block: 8px; display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .9rem; }
+.item-row + .item-row { border-top: 1px solid var(--line); }
+.item-row > div { display: flex; align-items: baseline; gap: 9px; min-width: 0; overflow-wrap: anywhere; }
+.item-row small { display: block; color: var(--muted); }
+.item-row > strong, .order-card footer strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.quantity { flex-shrink: 0; padding: 3px 6px; border-radius: 5px; background: var(--cliente-superficie-interactiva); }
+.order-card > footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 12px 18px; border-top: 1px solid var(--line); background: var(--cliente-fondo); }
+.order-card > footer > div { display: flex; flex-direction: column; }
+.order-card footer .secondary-btn { color: var(--cliente-rojo); }
+@media (max-width: 540px) {
+  .order-card > header { grid-template-columns: 1fr auto; }
+  .status-badge { grid-column: 1 / -1; }
+}

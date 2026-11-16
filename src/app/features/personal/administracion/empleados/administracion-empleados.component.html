@@ -1,0 +1,251 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Empleados</h1>
+        <p>Gestiona las cuentas, cargos y accesos del personal.</p>
+      </div>
+      <button type="button" class="adm-btn-primario" (click)="abrirPanelNuevo()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo empleado
+      </button>
+    </header>
+
+    <section class="adm-metricas" aria-label="Resumen del personal">
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono"><i class="bi bi-people" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ listaEmpleados.length }}</span><span class="adm-metrica-label">Empleados</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-ok"><i class="bi bi-broadcast" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ totalEnLinea }}</span><span class="adm-metrica-label">En línea ahora</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-neutro"><i class="bi bi-moon" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ listaEmpleados.length - totalEnLinea }}</span><span class="adm-metrica-label">Desconectados</span></div>
+      </div>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono"><i class="bi bi-briefcase" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ totalCargos }}</span><span class="adm-metrica-label">Cargos en uso</span></div>
+      </div>
+    </section>
+
+    <section class="adm-card" aria-labelledby="titulo-lista">
+      <h2 id="titulo-lista" class="visually-hidden">Lista de empleados</h2>
+      <div class="adm-toolbar">
+        <div class="adm-busqueda">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" aria-label="Buscar empleado" placeholder="Buscar por nombre o usuario" [(ngModel)]="busqueda">
+        </div>
+        <select class="client-select adm-filtro" aria-label="Filtrar por cargo" [(ngModel)]="filtroRol">
+          <option value="">Todos los cargos</option>
+          @for (r of roles; track r.idRol) { <option [value]="r.nombreRol">{{ r.nombreRol }}</option> }
+        </select>
+        <select class="client-select adm-filtro" aria-label="Filtrar por estado" [(ngModel)]="filtroEstado">
+          <option value="">Todos los estados</option>
+          <option value="en-linea">En línea</option>
+          <option value="desconectado">Desconectado</option>
+        </select>
+        @if (hayFiltros) {
+          <button type="button" class="adm-btn-texto" (click)="limpiarFiltros()">Limpiar</button>
+        }
+      </div>
+
+      @if (cargando) {
+        <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando empleados…</p></div>
+      } @else if (errorCarga) {
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">No se pudo cargar la lista</p>
+          <p>Verifica que el backend esté iniciado.</p>
+          <button type="button" class="adm-btn-secundario" (click)="cargando = true; listarEmpleado()">Reintentar</button>
+        </div>
+      } @else if (empleadosFiltrados.length === 0) {
+        <div class="adm-vacio">
+          <i class="bi bi-person-x" aria-hidden="true"></i>
+          @if (hayFiltros) {
+            <p class="adm-vacio-titulo">Ningún empleado coincide</p>
+            <button type="button" class="adm-btn-secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
+          } @else {
+            <p class="adm-vacio-titulo">Registra a tu primer empleado</p>
+            <button type="button" class="adm-btn-primario" (click)="abrirPanelNuevo()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo empleado</button>
+          }
+        </div>
+      } @else {
+        <table class="adm-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Empleado</th>
+              <th scope="col">Cargo</th>
+              <th scope="col">Estado</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (emp of empleadosFiltrados; track emp.idEmpleado ?? emp.usuarioLogin) {
+              <tr>
+                <td data-label="Empleado">
+                  <div class="persona">
+                    <span class="avatar {{ claseRol(emp.rol?.nombreRol) }}" aria-hidden="true">{{ iniciales(emp) }}</span>
+                    <div class="persona-texto">
+                      <span class="persona-nombre">{{ emp.nombre }} {{ emp.apellido }}
+                        @if (esUsuarioActual(emp)) { <span class="tag-tu">Tú</span> }
+                      </span>
+                      <span class="persona-usuario">&#64;{{ emp.usuarioLogin }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td data-label="Cargo"><span class="chip-rol {{ claseRol(emp.rol?.nombreRol) }}">{{ emp.rol?.nombreRol ?? 'Sin cargo' }}</span></td>
+                <td data-label="Estado">
+                  <span class="estado" [class.is-online]="estaEnLinea(emp)">
+                    <span class="punto" aria-hidden="true"></span>{{ estaEnLinea(emp) ? 'En línea' : 'Desconectado' }}
+                  </span>
+                </td>
+                <td class="adm-celda-acciones">
+                  <button type="button" class="adm-btn-icono" (click)="editarEmpleado(emp)"
+                    [attr.aria-label]="'Editar a ' + emp.nombre" title="Editar datos o contraseña">
+                    <i class="bi bi-pencil" aria-hidden="true"></i>
+                  </button>
+                  <button type="button" class="adm-btn-icono is-peligro" (click)="eliminarEmpleado(emp)"
+                    [disabled]="!puedeEliminar(emp)"
+                    [attr.aria-label]="'Eliminar a ' + emp.nombre"
+                    [title]="esUsuarioActual(emp) ? 'No puedes eliminar tu propia cuenta' : 'Eliminar'">
+                    <i class="bi bi-trash3" aria-hidden="true"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+        <p class="adm-pie">Mostrando {{ empleadosFiltrados.length }} de {{ listaEmpleados.length }} empleados</p>
+      }
+    </section>
+  </main>
+</div>
+
+<!-- Panel lateral: nuevo empleado -->
+@if (panelNuevoAbierto) {
+  <div class="adm-capa" (click)="cerrarPanelNuevo()" aria-hidden="true"></div>
+  <aside class="adm-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-nuevo">
+    <header class="adm-panel-header">
+      <div>
+        <h2 id="titulo-nuevo">Nuevo empleado</h2>
+        <p>Crea su cuenta de acceso al sistema.</p>
+      </div>
+      <button type="button" class="adm-btn-icono" (click)="cerrarPanelNuevo()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+
+    <form class="adm-panel-body" (ngSubmit)="crearEmpleado()" novalidate>
+      <div class="adm-fila-2">
+        <div class="adm-campo">
+          <label for="nuevo-nombre">Nombres</label>
+          <input id="nuevo-nombre" name="nombre" type="text" autocomplete="off" placeholder="Juan"
+            [(ngModel)]="nuevoEmpleado.nombre" [class.is-invalid]="intentoGuardar && !nuevoEmpleado.nombre?.trim()">
+        </div>
+        <div class="adm-campo">
+          <label for="nuevo-apellido">Apellidos</label>
+          <input id="nuevo-apellido" name="apellido" type="text" autocomplete="off" placeholder="Pérez"
+            [(ngModel)]="nuevoEmpleado.apellido" [class.is-invalid]="intentoGuardar && !nuevoEmpleado.apellido?.trim()">
+        </div>
+      </div>
+
+      <div class="adm-campo">
+        <label for="nuevo-cargo">Cargo</label>
+        <select id="nuevo-cargo" name="rol" class="client-select" [(ngModel)]="nuevoEmpleado.rol" [compareWith]="compararRoles"
+          [class.is-invalid]="intentoGuardar && !nuevoEmpleado.rol">
+          <option [ngValue]="null" disabled>Selecciona un cargo</option>
+          @for (r of roles; track r.idRol) { <option [ngValue]="r">{{ r.nombreRol }}</option> }
+        </select>
+      </div>
+
+      <div class="adm-panel-seccion">Acceso</div>
+
+      <div class="adm-campo">
+        <label for="nuevo-usuario">Usuario</label>
+        <div class="adm-campo-icono">
+          <i class="bi bi-person" aria-hidden="true"></i>
+          <input id="nuevo-usuario" name="usuarioLogin" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+            placeholder="cajero01" [(ngModel)]="nuevoEmpleado.usuarioLogin" [class.is-invalid]="intentoGuardar && !nuevoEmpleado.usuarioLogin?.trim()">
+        </div>
+      </div>
+
+      <div class="adm-campo">
+        <label for="nuevo-contrasena">Contraseña</label>
+        <div class="adm-campo-icono">
+          <i class="bi bi-lock" aria-hidden="true"></i>
+          <input id="nuevo-contrasena" name="contrasena" [type]="ocultarPassword ? 'password' : 'text'" autocomplete="new-password"
+            [(ngModel)]="nuevoEmpleado.contrasenaHash" aria-describedby="ayuda-contrasena"
+            [class.is-invalid]="intentoGuardar && !contrasenaNuevaValida">
+          <button type="button" class="adm-btn-ojo" (click)="ocultarPassword = !ocultarPassword"
+            [attr.aria-label]="ocultarPassword ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+            <i class="bi" [class.bi-eye]="ocultarPassword" [class.bi-eye-slash]="!ocultarPassword" aria-hidden="true"></i>
+          </button>
+        </div>
+        <p id="ayuda-contrasena" class="adm-ayuda" [class.is-ok]="contrasenaNuevaValida">
+          <i class="bi" [class.bi-check-circle]="contrasenaNuevaValida" [class.bi-info-circle]="!contrasenaNuevaValida" aria-hidden="true"></i>
+          Mínimo 8 caracteres, con un número y un símbolo.
+        </p>
+      </div>
+
+      @if (errorNuevo) {
+        <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorNuevo }}</p>
+      }
+
+      <footer class="adm-panel-footer">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarPanelNuevo()">Cancelar</button>
+        <button type="submit" class="adm-btn-primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Crear empleado' }}</button>
+      </footer>
+    </form>
+  </aside>
+}
+
+<!-- Validación del administrador -->
+@if (empleadoParaEditar) {
+  <div class="adm-capa" (click)="cancelarValidacionAdmin()" aria-hidden="true"></div>
+  <div class="adm-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-admin">
+    <span class="adm-modal-icono"><i class="bi bi-shield-lock" aria-hidden="true"></i></span>
+    <h2 id="titulo-admin">Confirma tu identidad</h2>
+    <p>Para editar a <strong>{{ empleadoParaEditar.nombre }} {{ empleadoParaEditar.apellido }}</strong>, ingresa tu contraseña de administrador.</p>
+    <form (ngSubmit)="validarAdminYEditar()">
+      <div class="adm-campo-icono">
+        <i class="bi bi-lock" aria-hidden="true"></i>
+        <input id="admin-password" name="adminPassword" [type]="ocultarPasswordAdmin ? 'password' : 'text'" autocomplete="current-password"
+          aria-label="Contraseña de administrador" [(ngModel)]="adminPasswordInput" [class.is-invalid]="!!adminError">
+        <button type="button" class="adm-btn-ojo" (click)="ocultarPasswordAdmin = !ocultarPasswordAdmin"
+          [attr.aria-label]="ocultarPasswordAdmin ? 'Mostrar contraseña' : 'Ocultar contraseña'">
+          <i class="bi" [class.bi-eye]="ocultarPasswordAdmin" [class.bi-eye-slash]="!ocultarPasswordAdmin" aria-hidden="true"></i>
+        </button>
+      </div>
+      @if (adminError) { <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ adminError }}</p> }
+      <div class="adm-modal-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cancelarValidacionAdmin()">Cancelar</button>
+        <button type="submit" class="adm-btn-primario" [disabled]="validandoAdmin">{{ validandoAdmin ? 'Validando…' : 'Continuar' }}</button>
+      </div>
+    </form>
+  </div>
+}
+
+<!-- Confirmaciones -->
+@if (confirmacion; as c) {
+  <div class="adm-capa" (click)="cerrarConfirmacion()" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+    @if (c.tipo === 'eliminar') {
+      <span class="adm-modal-icono is-peligro"><i class="bi bi-trash3" aria-hidden="true"></i></span>
+      <h2 id="titulo-confirmar">¿Eliminar a {{ c.empleado.nombre }}?</h2>
+      <p id="texto-confirmar">Se eliminará la cuenta <strong>&#64;{{ c.empleado.usuarioLogin }}</strong> y ya no podrá iniciar sesión. Esta acción no se puede deshacer.</p>
+      <div class="adm-modal-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
+        <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>
+      </div>
+    } @else {
+      <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+      <h2 id="titulo-confirmar">¿Cerrar sesión?</h2>
+      <p id="texto-confirmar">Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+      <div class="adm-modal-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
+        <button type="button" class="adm-btn-primario" (click)="confirmar()">Cerrar sesión</button>
+      </div>
+    }
+  </div>
+}

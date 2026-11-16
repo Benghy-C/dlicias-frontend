@@ -1,0 +1,259 @@
+<div class="client-page">
+  <app-cliente-nav />
+
+  <header class="page-hero">
+    <h1>Tu carrito</h1>
+    <p>Revisa tus productos y elige dónde recibir tu pedido.</p>
+  </header>
+
+  <main class="page-content">
+    @if (carrito.length === 0) {
+<section class="empty-state">
+      <div class="empty-icon"><i class="bi bi-bag" aria-hidden="true"></i></div>
+      <h2>Tu carrito está vacío</h2>
+      <p>Explora nuestra carta y elige tus favoritos.</p>
+      <button type="button" class="primary-btn compact" (click)="inicio($event)">Ver el menú <i class="bi bi-arrow-right" aria-hidden="true"></i></button>
+    </section>
+}
+
+    @if (carrito.length > 0) {
+<div class="checkout-layout">
+      <section class="cart-products">
+        <div class="section-heading">
+          <h2>Productos ({{ carrito.length }})</h2>
+          <button type="button" class="text-btn danger" (click)="vaciarCarrito()"><i class="bi bi-trash3" aria-hidden="true"></i> Vaciar</button>
+        </div>
+
+        @for (p of carrito; track p; let i = $index) {
+<article class="cart-item">
+          @if (p.imagen) {
+            <img [src]="p.imagen" [alt]="p.nombre" (error)="p.imagen = ''">
+          } @else {
+            <div class="cart-photo-empty" aria-hidden="true"><i class="bi bi-image"></i></div>
+          }
+          <div class="item-content">
+            <div class="item-top">
+              <div><h3>{{ p.nombre }}</h3><span>S/ {{ p.precio | number:'1.2-2' }} c/u</span></div>
+              <button type="button" class="icon-btn remove" (click)="eliminarProducto(i)" aria-label="Eliminar producto"><i class="bi bi-trash3" aria-hidden="true"></i></button>
+            </div>
+            <label class="note-field">
+              <i class="bi bi-pencil" aria-hidden="true"></i>
+              <input type="text" aria-label="Indicaciones para {{ p.nombre }}" placeholder="Indicaciones"
+                [ngModel]="p.detalleExtra" (ngModelChange)="p.detalleExtra = $event; actualizarStorage()">
+            </label>
+            <div class="item-bottom">
+              <div class="qty-control">
+                <button type="button" (click)="disminuirCantidad(i)" [disabled]="p.cantidad <= 1" aria-label="Disminuir cantidad"><i class="bi bi-dash" aria-hidden="true"></i></button>
+                <span>{{ p.cantidad }}</span>
+                <button type="button" (click)="aumentarCantidad(i)" aria-label="Aumentar cantidad"><i class="bi bi-plus" aria-hidden="true"></i></button>
+              </div>
+              <strong>S/ {{ (p.precio * p.cantidad) | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </article>
+}
+      </section>
+
+      <aside class="order-panel">
+        @if (sesionActiva) {
+        <div class="panel-heading"><h2>Datos de entrega</h2></div>
+        <label class="field-label" for="direccion">Dirección</label>
+        <div class="select-field">
+          <i class="bi bi-geo-alt" aria-hidden="true"></i>
+          <select #selectorDireccion class="client-select" id="direccion" [ngModel]="direccionSeleccionada"
+            (change)="seleccionarDireccion(selectorDireccion)" [disabled]="guardando()">
+            <option value="" disabled>Selecciona una dirección</option>
+            @for (dir of direccionesGuardadas; track dir) {
+<option [value]="dir">{{ dir }}</option>
+}
+          </select>
+        </div>
+        <div class="address-tools">
+          <button type="button" class="text-btn" (click)="editarDireccionEntrega()" [disabled]="guardando()">
+            <i class="bi bi-pin-map" aria-hidden="true"></i>
+            {{ direccionSeleccionada ? 'Editar dirección' : 'Agregar dirección' }}
+          </button>
+        </div>
+        @if (cobertura() !== 'sin-direccion') {
+          <div class="coverage" [class.coverage-available]="cobertura() === 'disponible'"
+            [class.coverage-unavailable]="cobertura() === 'fuera'">
+            <output>
+              @switch (cobertura()) {
+                @case ('consultando') { Verificando cobertura… }
+                @case ('disponible') {
+                  <i class="bi bi-check-circle" aria-hidden="true"></i> Entrega disponible
+                }
+                @case ('fuera') {
+                  <i class="bi bi-exclamation-circle" aria-hidden="true"></i> Por ahora no llegamos a esta dirección.
+                }
+                @case ('sin-punto') { Confirma el punto de entrega de esta dirección para verificar la cobertura. }
+                @case ('error') { No pudimos verificar la cobertura. }
+              }
+            </output>
+            @if (cobertura() === 'error') {
+              <button type="button" class="text-btn" (click)="verificarCobertura()">Reintentar</button>
+            }
+          </div>
+        }
+
+        <label class="field-label" for="referencia">Referencia</label>
+        <div class="input-field">
+          <i class="bi bi-signpost-split" aria-hidden="true"></i>
+          <input id="referencia" type="text" maxlength="255" placeholder="Ej. Portón negro"
+            [ngModel]="referenciaEntrega" (ngModelChange)="cambiarReferenciaEntrega($event)" [disabled]="guardando()">
+        </div>
+        } @else {
+          <div class="panel-heading"><h2>Resumen del pedido</h2></div>
+          <p class="guest-note">Inicia sesión para elegir la dirección y pagar.</p>
+        }
+
+        <div class="total-box">
+          <span>Total a pagar</span>
+          <strong>S/ {{ total | number:'1.2-2' }}</strong>
+        </div>
+
+        <button type="button" class="primary-btn" (click)="realizarPedido()"
+          [disabled]="guardando() || (sesionActiva && cobertura() !== 'disponible' && cobertura() !== 'sin-punto')">
+          {{ mensajeProcesando() || (!sesionActiva ? 'Iniciar sesión para pagar'
+            : cobertura() === 'sin-punto' ? 'Confirmar entrega' : 'Ir a pagar') }} <i class="bi bi-arrow-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="secondary-btn" (click)="inicio($event)"><i class="bi bi-arrow-left" aria-hidden="true"></i> Seguir comprando</button>
+      </aside>
+    </div>
+}
+  </main>
+
+  @if (mostrarModalVaciar) {
+<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalVaciar-title" (dismissed)="cerrarModalVaciar()">
+    <div class="modal-icon warning"><i class="bi bi-trash3" aria-hidden="true"></i></div>
+    <h2 id="mostrarModalVaciar-title">¿Vaciar el carrito?</h2>
+    <p>Se eliminarán todos los productos seleccionados.</p>
+    <div class="modal-actions">
+      <button type="button" class="secondary-btn" (click)="cerrarModalVaciar()" autofocus>Cancelar</button>
+      <button type="button" class="danger-btn" (click)="confirmarVaciarCarrito()">Sí, vaciar</button>
+    </div>
+  </dialog>
+}
+
+  @if (mostrarModalPago) {
+<dialog appModal class="app-modal payment-sheet" aria-labelledby="mostrarModalPago-title" (dismissed)="cerrarModalPago()">
+    <div class="modal-header">
+      <div><h2 id="mostrarModalPago-title">Finalizar compra</h2></div>
+      <button type="button" class="icon-btn" (click)="cerrarModalPago()" [disabled]="guardando()" aria-label="Volver al carrito"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="payment-scroll">
+    <div class="payment-delivery">
+      <i class="bi bi-geo-alt" aria-hidden="true"></i>
+      <div><strong>Entrega a domicilio</strong><span>{{ direccionSeleccionada }}</span></div>
+      <button type="button" class="text-btn" (click)="editarEntregaDesdePago()" [disabled]="guardando()">Editar</button>
+    </div>
+    <span class="field-label">Método de pago</span>
+    <label class="payment-option" [class.selected]="pago.tipoPago == 1">
+      <input type="radio" name="payMethod" [value]="1" [(ngModel)]="pago.tipoPago" (ngModelChange)="cambiarMetodoPago()" [disabled]="guardando()">
+      <span class="payment-icon cash"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+      <span><strong>Efectivo</strong><small>Paga cuando recibas tu pedido</small></span>
+      
+    </label>
+    <label class="payment-option" [class.selected]="pago.tipoPago == 2" [class.unavailable]="!onlinePaymentsEnabled">
+      <input type="radio" name="payMethod" [value]="2" [(ngModel)]="pago.tipoPago" (ngModelChange)="cambiarMetodoPago()" [disabled]="!onlinePaymentsEnabled || guardando()"
+        aria-describedby="online-payment-detail">
+      <span class="payment-icon card"><i class="bi bi-credit-card" aria-hidden="true"></i></span>
+      <span>
+        <strong>Tarjeta</strong>
+        <small id="online-payment-detail">{{ onlinePaymentsEnabled ? 'Paga con tarjeta' : 'Pago en línea no disponible por ahora' }}</small>
+      </span>
+    </label>
+    <label class="field-label" for="comprobante">Comprobante</label>
+    <div class="select-field">
+      <i class="bi bi-receipt" aria-hidden="true"></i>
+      <select class="client-select" id="comprobante" [(ngModel)]="pago.tipoComprobante" (ngModelChange)="cambiarMetodoPago()" name="comprobante" [disabled]="guardando()" required>
+        <option value="" disabled>Selecciona boleta o factura</option>
+        @for (t of tiposComprobante; track t) {
+<option [value]="t.id">{{ t.nombreTipoComprobante }}</option>
+}
+      </select>
+    </div>
+    @if (esFactura) {
+      <label class="field-label" for="ruc-factura">RUC para la factura</label>
+      <div class="ruc-row">
+        <div class="input-field">
+          <i class="bi bi-building" aria-hidden="true"></i>
+          <input id="ruc-factura" type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 dígitos"
+            [ngModel]="ruc" (ngModelChange)="alCambiarRuc($event)" (keydown.enter)="$event.preventDefault(); validarRuc()"
+            name="rucFactura" [disabled]="guardando()" [attr.aria-invalid]="rucError ? true : null" aria-describedby="ruc-ayuda">
+        </div>
+        <button type="button" class="ruc-validar" (click)="validarRuc()" [disabled]="guardando() || validandoRuc || ruc.length !== 11">
+          @if (rucVerificado) { <i class="bi bi-check-circle-fill" aria-hidden="true"></i> Validado }
+          @else { {{ validandoRuc ? 'Validando…' : 'Validar' }} }
+        </button>
+      </div>
+      <small id="ruc-ayuda" class="ruc-ayuda" [class.ruc-error]="rucError">
+        {{ rucError || (rucVerificado ? 'RUC válido.' : 'Lo validamos con SUNAT antes de emitir tu factura.') }}
+      </small>
+      @if (rucVerificado) {
+        <label class="field-label" for="razon-social">Razón social</label>
+        <div class="input-field">
+          <input id="razon-social" type="text" [(ngModel)]="razonSocial" name="razonSocial" maxlength="200"
+            [readonly]="!razonSocialEditable" [disabled]="guardando()"
+            [placeholder]="razonSocialEditable ? 'Tal como figura en SUNAT' : ''">
+        </div>
+        @if (direccionFiscal || razonSocialEditable) {
+          <label class="field-label" for="direccion-fiscal">Dirección fiscal</label>
+          <div class="input-field">
+            <input id="direccion-fiscal" type="text" [(ngModel)]="direccionFiscal" name="direccionFiscal" maxlength="300"
+              [readonly]="!razonSocialEditable" [disabled]="guardando()" [placeholder]="razonSocialEditable ? 'Opcional' : ''">
+          </div>
+        }
+      }
+    }
+    @if (totalPagoTarjeta() !== null) {
+      <div class="card-fields-slot">
+        <section class="card-fields" [class.card-fields-mounting]="preparandoTarjeta()"
+          [attr.inert]="preparandoTarjeta() ? '' : null" aria-labelledby="card-fields-title">
+          <h3 id="card-fields-title"><i class="bi bi-lock" aria-hidden="true"></i> Datos de la tarjeta</h3>
+          <label class="field-label" for="titular">Nombre del titular</label>
+          <div class="input-field">
+            <input id="titular" [(ngModel)]="titular" autocomplete="cc-name" [disabled]="guardando()">
+          </div>
+          <div class="field-label" id="card-number-label">Número de tarjeta</div>
+          <fieldset id="niubiz-numero" class="hosted-field" aria-labelledby="card-number-label"></fieldset>
+          <div class="card-field-pair">
+            <div><div class="field-label" id="card-expiry-label">Vencimiento</div>
+              <fieldset id="niubiz-vencimiento" class="hosted-field" aria-labelledby="card-expiry-label"></fieldset></div>
+            <div><div class="field-label" id="card-cvv-label">CVV</div>
+              <fieldset id="niubiz-cvv" class="hosted-field" aria-labelledby="card-cvv-label"></fieldset></div>
+          </div>
+        </section>
+      </div>
+    }
+    </div>
+    <footer class="payment-footer">
+      @if (errorPago()) {
+        <div class="payment-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorPago() }}</div>
+      }
+      @if (!preparandoTarjeta()) {
+        <div class="total-box"><span>Total a pagar</span><strong>S/ {{ (totalPagoTarjeta() ?? total) | number:'1.2-2' }}</strong></div>
+      }
+      <button type="button" class="primary-btn modal-primary" [class.preparing-card]="preparandoTarjeta()"
+        (click)="confirmarPago()" [disabled]="guardando()" aria-live="polite">
+        @if (preparandoTarjeta()) {
+          <span class="payment-spinner" aria-hidden="true"></span> Cargando formulario de pago…
+        } @else {
+          {{ mensajeProcesando() || (pago.tipoPago == 1 ? 'Confirmar pedido' : totalPagoTarjeta() === null ? 'Continuar con tarjeta' : 'Pagar S/ ' + (totalPagoTarjeta() | number:'1.2-2')) }}
+        }
+      </button>
+    </footer>
+  </dialog>
+}
+
+  @if (mostrarModalNuevaDireccion) {
+<dialog appModal class="app-modal address-modal" aria-labelledby="direccion-entrega-title" (dismissed)="cerrarModalNuevaDireccion()">
+    <div class="modal-header">
+      <div><h2 id="direccion-entrega-title">Dirección de entrega</h2></div>
+      <button type="button" class="icon-btn" (click)="cerrarModalNuevaDireccion()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <app-direccion-entrega [inicial]="direccionEnEdicion" [abrirMapaInicial]="abrirMapaAlEditar"
+      (guardar)="confirmarNuevaDireccion($event)" />
+  </dialog>
+}
+</div>

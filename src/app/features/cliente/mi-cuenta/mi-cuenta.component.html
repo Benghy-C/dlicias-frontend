@@ -1,0 +1,75 @@
+<div class="client-page">
+  <app-cliente-nav />
+
+  <header class="profile-hero">
+    <div class="avatar"><span>{{ cliente.nombre?.charAt(0) }}{{ cliente.apellido?.charAt(0) }}</span></div>
+    <div class="identity"><h1>Mi perfil</h1><p>{{ cliente.nombre }} {{ cliente.apellido }}</p></div>
+    <button type="button" class="secondary-btn" (click)="activarEdicion()" [disabled]="guardando"><i class="bi" [ngClass]="modoEdicion ? 'bi-x-lg' : 'bi-pencil'"></i>{{ modoEdicion ? 'Cancelar' : 'Editar perfil' }}</button>
+  </header>
+
+  <main class="profile-layout">
+    <section class="profile-form">
+      <div class="section-heading"><h2>Tus datos</h2></div>
+      <div class="form-grid">
+        <label><span>Nombres</span><div class="field"><i class="bi bi-person" aria-hidden="true"></i><input #nombreInput type="text" [value]="cliente.nombre" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
+        <label><span>Apellidos</span><div class="field"><i class="bi bi-person" aria-hidden="true"></i><input #apellidoInput type="text" [value]="cliente.apellido" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
+        <div class="profile-readonly wide">
+          <span class="profile-readonly-label">Correo electrónico</span>
+          <div class="field">
+            <i class="bi bi-envelope" aria-hidden="true"></i>
+            <span class="profile-readonly-value">{{ cliente.correo || 'Sin registrar' }}</span>
+            <i class="bi bi-lock-fill suffix" aria-hidden="true"></i>
+            <span class="visually-hidden">Solo lectura</span>
+          </div>
+        </div>
+        <label><span>Teléfono</span><div class="field"><i class="bi bi-telephone" aria-hidden="true"></i><input #telefonoInput type="text" [value]="cliente.telefono" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
+        <div class="profile-readonly">
+          <span class="profile-readonly-label">Documento</span>
+          <div class="field">
+            <i class="bi bi-card-text" aria-hidden="true"></i>
+            <span class="profile-readonly-value">{{ cliente.numeroDocumento || 'Sin registrar' }}</span>
+            <i class="bi bi-lock-fill suffix" aria-hidden="true"></i>
+            <span class="visually-hidden">Solo lectura</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-heading address"><h2>Direcciones de entrega</h2></div>
+      <div class="form-grid">
+        <label class="wide"><span>Dirección principal</span><div class="field"><i class="bi bi-house-door" aria-hidden="true"></i><input #direccionInput type="text" [value]="cliente.direccion" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
+        <label class="wide"><span>Referencia</span><div class="field"><i class="bi bi-signpost-split" aria-hidden="true"></i><input #referenciaInput type="text" placeholder="Sin referencia" [value]="cliente.referencia || ''" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
+        <label class="wide"><span>Dirección secundaria</span><div class="field"><i class="bi bi-building" aria-hidden="true"></i><input #direccion2Input type="text" placeholder="No registrada" [value]="cliente.direccion2 || ''" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
+      </div>
+
+      @if (modoEdicion) {
+<div class="save-bar"><button type="button" class="primary" (click)="guardarCambios()" [disabled]="guardando"><i class="bi bi-check-lg" aria-hidden="true"></i>{{ guardando ? 'Guardando...' : 'Guardar cambios' }}</button></div>
+}
+    </section>
+
+    <aside class="account-panel">
+      <div class="panel-title"><h2>Seguridad y sesión</h2></div>
+      <button type="button" class="account-action" (click)="abrirModalPassword()"><span class="action-icon"><i class="bi bi-shield-lock" aria-hidden="true"></i></span><span><strong>Cambiar contraseña</strong><small>Actualiza tu clave de acceso</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <button type="button" class="account-action" (click)="abrirModalLogout()"><span class="action-icon dark"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span><span><strong>Cerrar sesión</strong><small>Salir de este dispositivo</small></span><i class="bi bi-chevron-right" aria-hidden="true"></i></button>
+      <div class="danger-zone"><p>Al eliminar tu cuenta perderás el acceso a tu historial.</p><button type="button" class="secondary" (click)="confirmarEliminacion()" [disabled]="guardando"><i class="bi bi-trash3" aria-hidden="true"></i> Eliminar mi cuenta</button></div>
+    </aside>
+  </main>
+
+  @if (mostrarModalEliminar) {
+<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalEliminar-title" (dismissed)="cancelarEliminacion()"><div class="modal-icon danger"><i class="bi bi-trash3" aria-hidden="true"></i></div><h2 id="mostrarModalEliminar-title">¿Eliminar tu cuenta?</h2><p>Perderás tu historial y esta acción no se puede deshacer.</p><div class="modal-actions"><button type="button" class="secondary" (click)="cancelarEliminacion()" autofocus>Cancelar</button><button type="button" class="danger-btn" (click)="ejecutarEliminarCuenta()">Sí, eliminar</button></div></dialog>
+}
+
+  @if (mostrarModalLogout) {
+<dialog appModal class="app-modal centered" aria-labelledby="mostrarModalLogout-title" (dismissed)="cancelarLogout()"><div class="modal-icon"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></div><h2 id="mostrarModalLogout-title">¿Cerrar sesión?</h2><p>Tendrás que ingresar nuevamente para realizar pedidos.</p><div class="modal-actions"><button type="button" class="secondary" (click)="cancelarLogout()" autofocus>Cancelar</button><button type="button" class="primary" (click)="confirmarLogout()">Cerrar sesión</button></div></dialog>
+}
+
+  @if (mostrarModalPassword) {
+<dialog appModal class="app-modal password-modal" aria-labelledby="mostrarModalPassword-title" (dismissed)="cancelarPassword()">
+    <div class="modal-header"><div><h2 id="mostrarModalPassword-title">Cambiar contraseña</h2></div><button type="button" class="icon-btn" (click)="cancelarPassword()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button></div>
+    <label><span>Contraseña actual</span><div class="password-field"><i class="bi bi-lock" aria-hidden="true"></i><input [type]="mostrarPassActual ? 'text' : 'password'" [(ngModel)]="passActual" autocomplete="current-password" placeholder="Tu clave actual"><button type="button" (click)="togglePassActual()" [attr.aria-label]="mostrarPassActual ? 'Ocultar contraseña actual' : 'Mostrar contraseña actual'"><i class="bi" [ngClass]="mostrarPassActual ? 'bi-eye-slash' : 'bi-eye'"></i></button></div></label>
+    <label><span>Nueva contraseña</span><div class="password-field"><i class="bi bi-shield-lock" aria-hidden="true"></i><input [type]="mostrarPassNueva ? 'text' : 'password'" [(ngModel)]="passNueva" autocomplete="new-password" placeholder="Mínimo 8 caracteres"><button type="button" (click)="togglePassNueva()" [attr.aria-label]="mostrarPassNueva ? 'Ocultar nueva contraseña' : 'Mostrar nueva contraseña'"><i class="bi" [ngClass]="mostrarPassNueva ? 'bi-eye-slash' : 'bi-eye'"></i></button></div></label>
+    <label><span>Confirmar contraseña</span><div class="password-field"><i class="bi bi-check2-circle" aria-hidden="true"></i><input [type]="mostrarPassConfirmar ? 'text' : 'password'" [(ngModel)]="passConfirmar" autocomplete="new-password" placeholder="Repite la nueva clave"><button type="button" (click)="togglePassConfirmar()" [attr.aria-label]="mostrarPassConfirmar ? 'Ocultar confirmación' : 'Mostrar confirmación'"><i class="bi" [ngClass]="mostrarPassConfirmar ? 'bi-eye-slash' : 'bi-eye'"></i></button></div></label>
+    <div class="password-hint"><i class="bi bi-info-circle" aria-hidden="true"></i> Usa mayúscula, minúscula, número y símbolo.</div>
+    <button type="button" class="primary full" (click)="ejecutarCambioPassword()">Actualizar contraseña</button>
+  </dialog>
+}
+</div>

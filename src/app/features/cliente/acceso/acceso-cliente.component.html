@@ -1,0 +1,54 @@
+<div class="login-page">
+  <main class="login-layout">
+    <a [routerLink]="destino" class="client-back" aria-label="Volver" title="Volver"><i class="bi bi-arrow-left" aria-hidden="true"></i>
+    </a>
+
+    <section class="login-panel" aria-labelledby="login-title">
+      <div class="login-content">
+        <div class="login-brand">
+          <img src="logo.png" width="56" height="56" alt="">
+          <span>D’licias <strong>Fast Food</strong></span>
+        </div>
+        <h1 id="login-title">Iniciar <span>sesión</span></h1>
+        <p class="login-description">Entra a tu cuenta para hacer pedidos.</p>
+
+        <form (ngSubmit)="iniciarSesion()" ngNativeValidate [attr.aria-busy]="loggingIn">
+          <div class="login-field">
+            <label for="login-email">Correo electrónico</label>
+            <div class="field-control">
+              <i class="bi bi-envelope" aria-hidden="true"></i>
+              <input id="login-email" type="email" name="correo" autocomplete="username"
+                placeholder="nombre@correo.com" [(ngModel)]="correo" required email>
+            </div>
+          </div>
+
+          <div class="login-field">
+            <label for="login-password">Contraseña</label>
+            <div class="field-control">
+              <i class="bi bi-lock" aria-hidden="true"></i>
+              <input id="login-password" [type]="mostrarContrasena ? 'text' : 'password'"
+                name="password" autocomplete="current-password" [(ngModel)]="password" required>
+              <button type="button" class="password-toggle" (click)="togglePassword()"
+                [attr.aria-label]="mostrarContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'"
+                aria-controls="login-password">
+                <i class="bi" [class.bi-eye]="!mostrarContrasena" [class.bi-eye-slash]="mostrarContrasena" aria-hidden="true"></i>
+              </button>
+            </div>
+            <a class="recovery-link" routerLink="/recuperar-contrasena">¿Olvidaste tu contraseña?</a>
+          </div>
+
+          @if (loginError) {
+            <p class="login-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ loginError }}</p>
+          }
+          <button type="submit" class="login-submit" [disabled]="loggingIn">
+            {{ loggingIn ? 'Ingresando…' : 'Ingresar' }}
+            @if (!loggingIn) { <i class="bi bi-arrow-right" aria-hidden="true"></i> }
+          </button>
+        </form>
+
+        <p class="register-prompt">¿No tienes cuenta? <a routerLink="/crear-cuenta" queryParamsHandling="preserve">Crear cuenta</a></p>
+      </div>
+    </section>
+
+  </main>
+</div>

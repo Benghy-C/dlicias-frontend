@@ -1,0 +1,229 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Inventario</h1>
+        <p>Controla los productos del menú, sus precios y el stock disponible.</p>
+      </div>
+      <button type="button" class="adm-btn-primario" (click)="abrirPanelNuevo()">
+        <i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto
+      </button>
+    </header>
+
+    <section class="adm-metricas" aria-label="Resumen del inventario">
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono"><i class="bi bi-box-seam" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ productos.length }}</span><span class="adm-metrica-label">Productos</span></div>
+      </div>
+      <button type="button" class="adm-metrica metrica-filtro" [class.is-activa]="filtroStock === 'bajo'"
+        (click)="filtroStock = filtroStock === 'bajo' ? '' : 'bajo'" [attr.aria-pressed]="filtroStock === 'bajo'">
+        <span class="adm-metrica-icono is-aviso"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ totalStockBajo }}</span><span class="adm-metrica-label">Stock bajo (menos de {{ stockBajo }})</span></div>
+      </button>
+      <button type="button" class="adm-metrica metrica-filtro" [class.is-activa]="filtroStock === 'agotado'"
+        (click)="filtroStock = filtroStock === 'agotado' ? '' : 'agotado'" [attr.aria-pressed]="filtroStock === 'agotado'">
+        <span class="adm-metrica-icono is-alerta"><i class="bi bi-x-octagon" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">{{ totalAgotados }}</span><span class="adm-metrica-label">Agotados</span></div>
+      </button>
+      <div class="adm-metrica">
+        <span class="adm-metrica-icono is-ok"><i class="bi bi-cash-stack" aria-hidden="true"></i></span>
+        <div><span class="adm-metrica-valor">S/ {{ valorInventario | number: '1.2-2' }}</span><span class="adm-metrica-label">Valor del stock</span></div>
+      </div>
+    </section>
+
+    <section class="adm-card" aria-label="Lista de productos">
+      <div class="adm-toolbar">
+        <div class="adm-busqueda">
+          <i class="bi bi-search" aria-hidden="true"></i>
+          <input type="search" aria-label="Buscar producto" placeholder="Buscar producto" [(ngModel)]="busqueda">
+        </div>
+        <select class="client-select adm-filtro" aria-label="Filtrar por categoría" [(ngModel)]="filtroCategoria">
+          <option value="">Todas las categorías</option>
+          @for (c of categorias; track c.id) { <option [value]="'' + c.id">{{ c.nombreCategoria }}</option> }
+        </select>
+        <select class="client-select adm-filtro" aria-label="Filtrar por stock" [(ngModel)]="filtroStock">
+          <option value="">Todo el stock</option>
+          <option value="bajo">Stock bajo</option>
+          <option value="agotado">Agotados</option>
+        </select>
+        @if (hayFiltros) {
+          <button type="button" class="adm-btn-texto" (click)="limpiarFiltros()">Limpiar</button>
+        }
+      </div>
+
+      @if (cargando) {
+        <div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando inventario…</p></div>
+      } @else if (errorCarga) {
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">No se pudo cargar el inventario</p>
+          <p>Verifica que el backend esté iniciado.</p>
+          <button type="button" class="adm-btn-secundario" (click)="reintentar()">Reintentar</button>
+        </div>
+      } @else if (totalFiltrados === 0) {
+        <div class="adm-vacio">
+          <i class="bi bi-basket" aria-hidden="true"></i>
+          @if (hayFiltros) {
+            <p class="adm-vacio-titulo">Ningún producto coincide</p>
+            <button type="button" class="adm-btn-secundario" (click)="limpiarFiltros()">Limpiar filtros</button>
+          } @else {
+            <p class="adm-vacio-titulo">Registra tu primer producto</p>
+            <button type="button" class="adm-btn-primario" (click)="abrirPanelNuevo()"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nuevo producto</button>
+          }
+        </div>
+      } @else {
+        <table class="adm-tabla tabla-inventario">
+          <thead>
+            <tr>
+              <th scope="col">Producto</th>
+              <th scope="col" class="num">Precio</th>
+              <th scope="col" class="num">Stock</th>
+              <th scope="col"><span class="visually-hidden">Acciones</span></th>
+            </tr>
+          </thead>
+          @for (grupo of gruposFiltrados; track grupo.categoria) {
+            <tbody>
+              <tr class="fila-categoria">
+                <th scope="rowgroup" colspan="4">
+                  {{ grupo.categoria }} <span class="contador">{{ grupo.productos.length }}</span>
+                </th>
+              </tr>
+              @for (p of grupo.productos; track p.id) {
+                <tr [class.is-editando]="editandoId === p.id">
+                  <td class="celda-nombre">{{ p.nombre }}</td>
+
+                  @if (editandoId === p.id) {
+                    <td class="num">
+                      <div class="adm-campo-prefijo campo-tabla">
+                        <span>S/</span>
+                        <input [id]="'precio-' + p.id" type="number" min="0.1" step="0.1" inputmode="decimal"
+                          [attr.aria-label]="'Precio de ' + p.nombre" [(ngModel)]="edicion.precio"
+                          (keydown.enter)="guardarEdicion(p)">
+                      </div>
+                    </td>
+                    <td class="num">
+                      <input class="campo-tabla campo-stock" type="number" min="0" step="1" inputmode="numeric"
+                        [attr.aria-label]="'Stock de ' + p.nombre" [(ngModel)]="edicion.stock"
+                        (keydown.enter)="guardarEdicion(p)">
+                    </td>
+                    <td class="adm-celda-acciones">
+                      <button type="button" class="adm-btn-icono is-ok" (click)="guardarEdicion(p)" [disabled]="guardandoEdicion"
+                        [attr.aria-label]="'Guardar ' + p.nombre" title="Guardar">
+                        <i class="bi bi-check-lg" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="adm-btn-icono" (click)="cancelarEdicion()" aria-label="Cancelar edición" title="Cancelar">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  } @else {
+                    <td class="num precio">S/ {{ p.precio | number: '1.2-2' }}</td>
+                    <td class="num">
+                      @if (p.stock <= 0) {
+                        <span class="stock is-agotado">Agotado</span>
+                      } @else if (esStockBajo(p)) {
+                        <span class="stock is-bajo"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i> {{ p.stock }}</span>
+                      } @else {
+                        <span class="stock">{{ p.stock }}</span>
+                      }
+                    </td>
+                    <td class="adm-celda-acciones">
+                      <button type="button" class="adm-btn-icono" (click)="editar(p)" [attr.aria-label]="'Editar precio y stock de ' + p.nombre" title="Editar precio y stock">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                      </button>
+                      <button type="button" class="adm-btn-icono is-peligro" (click)="eliminarProducto(p)" [attr.aria-label]="'Eliminar ' + p.nombre" title="Eliminar">
+                        <i class="bi bi-trash3" aria-hidden="true"></i>
+                      </button>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          }
+        </table>
+        <p class="adm-pie">Mostrando {{ totalFiltrados }} de {{ productos.length }} productos</p>
+      }
+    </section>
+  </main>
+</div>
+
+<!-- Panel lateral: nuevo producto -->
+@if (panelNuevoAbierto) {
+  <div class="adm-capa" (click)="cerrarPanelNuevo()" aria-hidden="true"></div>
+  <aside class="adm-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-nuevo">
+    <header class="adm-panel-header">
+      <div>
+        <h2 id="titulo-nuevo">Nuevo producto</h2>
+        <p>Se mostrará en el menú de los clientes.</p>
+      </div>
+      <button type="button" class="adm-btn-icono" (click)="cerrarPanelNuevo()" aria-label="Cerrar"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </header>
+
+    <form class="adm-panel-body" (ngSubmit)="registrarProducto()" novalidate>
+      <div class="adm-campo">
+        <label for="nuevo-nombre">Nombre</label>
+        <input id="nuevo-nombre" name="nombre" type="text" autocomplete="off" placeholder="1/4 de pollo broaster"
+          [(ngModel)]="nuevo.nombre" [class.is-invalid]="intentoGuardar && !nuevo.nombre.trim()">
+      </div>
+
+      <div class="adm-campo">
+        <label for="nuevo-categoria">Categoría</label>
+        <select id="nuevo-categoria" name="categoria" class="client-select" [(ngModel)]="nuevo.categoriaId"
+          [class.is-invalid]="intentoGuardar && !nuevo.categoriaId">
+          <option value="" disabled>Selecciona una categoría</option>
+          @for (c of categorias; track c.id) { <option [value]="'' + c.id">{{ c.nombreCategoria }}</option> }
+        </select>
+      </div>
+
+      <div class="adm-fila-2">
+        <div class="adm-campo">
+          <label for="nuevo-precio">Precio</label>
+          <div class="adm-campo-prefijo">
+            <span>S/</span>
+            <input id="nuevo-precio" name="precio" type="number" min="0.1" step="0.1" inputmode="decimal" placeholder="0.00"
+              [(ngModel)]="nuevo.precio" [class.is-invalid]="intentoGuardar && !(nuevo.precio! > 0)">
+          </div>
+        </div>
+        <div class="adm-campo">
+          <label for="nuevo-stock">Stock inicial</label>
+          <input id="nuevo-stock" name="stock" type="number" min="0" step="1" inputmode="numeric" placeholder="0"
+            [(ngModel)]="nuevo.stock" [class.is-invalid]="intentoGuardar && (nuevo.stock === null || nuevo.stock < 0)">
+        </div>
+      </div>
+
+      @if (errorNuevo) {
+        <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorNuevo }}</p>
+      }
+
+      <footer class="adm-panel-footer">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarPanelNuevo()">Cancelar</button>
+        <button type="submit" class="adm-btn-primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Registrar producto' }}</button>
+      </footer>
+    </form>
+  </aside>
+}
+
+<!-- Confirmaciones -->
+@if (confirmacion; as c) {
+  <div class="adm-capa" (click)="cerrarConfirmacion()" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-confirmar" aria-describedby="texto-confirmar">
+    @if (c.tipo === 'eliminar') {
+      <span class="adm-modal-icono is-peligro"><i class="bi bi-trash3" aria-hidden="true"></i></span>
+      <h2 id="titulo-confirmar">¿Eliminar este producto?</h2>
+      <p id="texto-confirmar"><strong>{{ c.producto.nombre }}</strong> dejará de aparecer en el menú. Esta acción no se puede deshacer.</p>
+      <div class="adm-modal-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
+        <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>
+      </div>
+    } @else {
+      <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+      <h2 id="titulo-confirmar">¿Cerrar sesión?</h2>
+      <p id="texto-confirmar">Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+      <div class="adm-modal-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
+        <button type="button" class="adm-btn-primario" (click)="confirmar()">Cerrar sesión</button>
+      </div>
+    }
+  </div>
+}

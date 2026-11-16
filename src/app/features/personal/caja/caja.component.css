@@ -1,0 +1,70 @@
+/* Estilos propios de Caja. Lo compartido vive en ../styles/personal-base.css */
+
+.cj-buscador { padding: 18px 20px; }
+.cj-buscador-label { display: block; margin-bottom: 8px; font-size: .82rem; font-weight: 600; }
+.cj-buscador-fila { display: flex; gap: 10px; }
+.cj-buscador-campo { flex: 1; max-width: 420px; }
+.adm-layout .cj-buscador-campo input { min-height: 50px; font-size: 1.1rem; font-weight: 600; appearance: textfield; }
+.cj-buscador-campo input::-webkit-inner-spin-button { appearance: none; }
+.cj-buscador .adm-btn-primario { min-height: 50px; }
+
+.cj-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); align-items: start; gap: 20px; }
+.cj-principal { min-width: 0; }
+.cj-form { display: flex; flex-direction: column; gap: 18px; }
+.cj-label { display: block; margin-bottom: 6px; font-size: .82rem; font-weight: 600; }
+.cj-segmentado button { display: inline-flex; align-items: center; gap: 6px; min-height: 38px; padding: 0 18px; }
+.cj-fila-cliente { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 12px; }
+
+.cj-metodos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.cj-metodo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  padding: 0 10px;
+  border: 1px solid #ddd6d0;
+  border-radius: 10px;
+  background: white;
+  color: #3f3732;
+  font: inherit;
+  font-size: .88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.cj-metodo:hover { border-color: #231b17; }
+.cj-metodo.is-activo { border-color: var(--cliente-naranja); background: var(--cliente-naranja); color: white; }
+.cj-metodo:focus-visible { outline: 2px solid var(--cliente-naranja); outline-offset: 2px; }
+
+.cj-producto { font-weight: 500; }
+.cj-importe { font-weight: 700; }
+
+.cj-resumen { position: sticky; top: 0; }
+.cj-resumen .adm-card-body { display: flex; flex-direction: column; gap: 12px; }
+.cj-linea { display: flex; justify-content: space-between; color: #6b625c; font-size: .9rem; }
+.cj-total { display: flex; flex-direction: column; gap: 2px; padding: 14px 0; border-top: 1px solid var(--cliente-borde); border-bottom: 1px solid var(--cliente-borde); }
+.cj-total span { color: #6b625c; font-size: .82rem; font-weight: 600; }
+.cj-total strong { color: #231b17; font-size: 2rem; font-weight: 800; letter-spacing: -.02em; }
+.cj-cobrar { min-height: 52px; font-size: 1rem; }
+
+@media (max-width: 1100px) {
+  .cj-layout { grid-template-columns: 1fr; }
+  .cj-resumen { position: static; }
+}
+@media (max-width: 640px) {
+  .cj-buscador-fila { flex-direction: column; }
+  .cj-buscador-campo { max-width: none; }
+  .cj-metodos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cj-fila-cliente { grid-template-columns: 1fr; }
+  .cj-ocultar-movil { display: none; }
+  .adm-tabla th, .adm-tabla td { padding: 10px 12px; }
+}
+
+/* Factura: RUC del cliente */
+.cj-factura { display: grid; gap: 14px; }
+.cj-ruc { display: flex; gap: 8px; }
+.cj-ruc input { flex: 1; min-width: 0; letter-spacing: .04em; }
+.cj-ruc button { flex-shrink: 0; white-space: nowrap; }
+.cj-ayuda { display: block; margin-top: 6px; font-size: .8rem; color: #6b7280; }
+.cj-ayuda.cj-error { color: #c0392b; }
+.cj-ok { color: #16a34a; }

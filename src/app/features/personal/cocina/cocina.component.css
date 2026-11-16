@@ -1,0 +1,17 @@
+/* Estilos propios de Cocina. Lo compartido vive en ../styles/personal-base.css */
+
+.co-tablero { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 20px; }
+.co-columna { display: flex; flex-direction: column; gap: 14px; min-width: 0; padding: 16px; border: 1px solid var(--cliente-borde); border-radius: 18px; background: #faf9f8; }
+.co-columna-titulo { display: flex; align-items: center; justify-content: space-between; margin: 0; font-size: 1rem; }
+.co-columna-titulo .adm-estado { font-size: .82rem; padding: 6px 14px; }
+.co-contador { min-width: 32px; height: 32px; display: grid; place-items: center; border-radius: 999px; background: #231b17; color: white; font-size: .85rem; font-weight: 700; }
+.co-vacia { margin: 0; padding: 24px 12px; border: 1px dashed #ddd6d0; border-radius: 14px; color: #8a7d74; text-align: center; font-size: .88rem; }
+
+.co-items li { font-size: 1rem; font-weight: 500; }
+.co-espera { display: inline-flex; align-items: center; gap: 5px; color: #6b625c; font-size: .8rem; font-weight: 600; white-space: nowrap; }
+.co-espera.is-demorado { color: var(--cliente-rojo); }
+.adm-pedido.is-demorado { border-color: var(--cliente-rojo); box-shadow: 0 0 0 1px var(--cliente-rojo); }
+
+@media (max-width: 900px) {
+  .co-tablero { grid-template-columns: 1fr; }
+}

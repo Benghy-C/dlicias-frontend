@@ -1,0 +1,14 @@
+:root {
+  --cliente-naranja: #ff5e00;
+  --cliente-naranja-texto: #d94800;
+  --cliente-naranja-hover: #db4300;
+  --cliente-degradado-panel: linear-gradient(145deg, #ffad45 0%, #ff8421 48%, #ff5e00 100%);
+  --cliente-degradado-fondo: linear-gradient(135deg, #ffad45, #ff690f);
+  --cliente-fondo: #fff;
+  --cliente-superficie-interactiva: #f5f5f5;
+  --cliente-rojo: #d00019;
+  --cliente-rojo-hover: #bb0017;
+  --cliente-campo-fondo: #fff;
+  --cliente-campo-borde: #d4d0cc;
+  --cliente-borde: #eadfd7;
+}

@@ -1,0 +1,30 @@
+.register-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
+fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+legend { float: none; width: 100%; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid var(--cliente-borde); font-size: 1rem; font-weight: 750; }
+.register-name, .document-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.document-fields { grid-template-columns: 92px minmax(0, 1fr); }
+.account-field .account-feedback { margin: 6px 0 0; }
+.register-footer { display: grid; justify-items: end; border-top: 1px solid var(--cliente-borde); padding-top: 12px; }
+.register-footer .account-primary { width: min(100%, 240px); }
+.register-terms { display: flex; align-items: center; gap: 9px; min-height: 44px; margin-bottom: 8px; font-size: .875rem; }
+.register-terms input { width: 18px; height: 18px; accent-color: var(--cliente-naranja); }
+.register-result::backdrop { background: #231b1770; }
+.register-result {
+  width: min(calc(100% - 32px), 380px);
+  margin: auto;
+  color: inherit;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  padding: clamp(20px, 5vw, 32px);
+  text-align: center;
+}
+.register-result .account-symbol { margin-inline: auto; }
+.register-result .result-error { background: white; color: var(--cliente-rojo); border: 1px solid currentColor; }
+.register-result .account-intro { margin-bottom: 20px; }
+.register-result h1 { font-size: 1.5rem; }
+.register-result p { overflow-wrap: anywhere; }
+@media (max-width: 680px) {
+  .register-columns { grid-template-columns: 1fr; gap: 12px; }
+  .register-footer { justify-items: stretch; }
+  .register-footer .account-primary { width: 100%; }
+}

@@ -1,0 +1,93 @@
+/* Deja que el navegador reserve espacio solo cuando haya desplazamiento. */
+html:has(app-root > :is(app-cliente, app-empleado, app-registrar, app-solicitar-correo, app-validar-codigo, app-cambiar-contrasena)) {
+  scrollbar-gutter: auto;
+}
+
+html:has(app-cliente-nav),
+.login-page,
+.account-page {
+  background: var(--cliente-fondo);
+}
+
+@media (max-width: 650px) {
+  app-carrito ~ app-chatbot {
+    --chat-launcher-position: static;
+    --chat-launcher-margin: -80px 16px 22px auto;
+  }
+}
+
+:is(.login-page, .account-page) .client-back {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 12px;
+  border: 1px solid var(--cliente-borde);
+  border-radius: 50%;
+  background: white;
+  color: #231b17;
+  text-decoration: none;
+  font-size: 1.125rem;
+}
+
+:is(.login-page, .account-page) .client-back:hover {
+  border-color: var(--cliente-naranja);
+  background: var(--cliente-naranja);
+  color: white;
+}
+
+:is(.login-page, .account-page) .client-back:focus-visible {
+  outline: 2px solid #834016;
+  outline-offset: 3px;
+}
+
+select.client-select {
+  appearance: none;
+  padding-inline-end: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 6 4 4 4-4' fill='none' stroke='%23231b17' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-position: right 12px center;
+  background-repeat: no-repeat;
+  background-size: 14px;
+}
+
+@media (forced-colors: active) {
+  select.client-select { appearance: auto; background-image: none; padding-inline-end: 0; }
+}
+
+@media (forced-colors: none) {
+  :is(.login-page, .account-page, app-infocliente, app-carrito, app-chatbot) input:-webkit-autofill {
+    -webkit-box-shadow: 0 0 0 1000px var(--cliente-campo-fondo) inset;
+    -webkit-text-fill-color: #231b17;
+  }
+}
+
+.app-toast.cliente-toast {
+  width: min(320px, calc(100vw - 32px));
+  min-width: 0;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--cliente-borde);
+  border-radius: 12px;
+  background: white;
+  color: var(--cliente-naranja);
+  font-family: 'Poppins', sans-serif;
+  box-shadow: none;
+}
+
+.app-toast.cliente-toast .icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid white;
+  background: var(--cliente-naranja);
+  color: white;
+}
+
+.app-toast.cliente-toast :is(.title, .msg) { overflow-wrap: anywhere; }
+.app-toast.cliente-toast .title { font-size: .9rem; font-weight: 700; }
+.app-toast.cliente-toast .msg { color: inherit; font-size: .8rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .app-toast.cliente-toast { transition: none; transform: none; }
+}

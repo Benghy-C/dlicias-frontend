@@ -1,0 +1,105 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Comandas</h1>
+        <p>Los pedidos llegan solos. Los más antiguos aparecen primero.</p>
+      </div>
+      <button type="button" class="adm-btn-secundario" (click)="cargarPedidos()">
+        <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+      </button>
+    </header>
+
+    @if (isLoading) {
+      <div class="adm-card"><div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando comandas…</p></div></div>
+    } @else if (pedidos.length === 0) {
+      <div class="adm-card">
+        <div class="adm-vacio">
+          <i class="bi bi-check2-circle" aria-hidden="true"></i>
+          <p class="adm-vacio-titulo">Todo al día</p>
+          <p>No hay pedidos pendientes en cocina.</p>
+        </div>
+      </div>
+    } @else {
+      <div class="co-tablero">
+        @for (columna of [{ titulo: 'Por preparar', lista: porPreparar, estado: 1 }, { titulo: 'En preparación', lista: enPreparacion, estado: 2 }]; track columna.estado) {
+          <section class="co-columna" [attr.aria-label]="columna.titulo">
+            <h2 class="co-columna-titulo">
+              <span class="adm-estado e-{{ columna.estado }}">{{ columna.titulo }}</span>
+              <span class="co-contador">{{ columna.lista.length }}</span>
+            </h2>
+
+            @if (columna.lista.length === 0) {
+              <p class="co-vacia">{{ columna.estado === 1 ? 'No hay pedidos nuevos.' : 'Nada en el fuego ahora.' }}</p>
+            }
+
+            @for (pedido of columna.lista; track pedido.id) {
+              <article class="adm-pedido" [class.is-demorado]="esDemorado(pedido)">
+                <header class="adm-pedido-cabecera">
+                  <div>
+                    <h3 class="adm-pedido-numero">#{{ pedido.id }}</h3>
+                    <p class="adm-pedido-meta">{{ nombreCliente(pedido) }} · {{ pedido.fechaPedido | date: 'h:mm a' }}</p>
+                  </div>
+                  <span class="co-espera" [class.is-demorado]="esDemorado(pedido)">
+                    <i class="bi bi-clock" aria-hidden="true"></i> {{ textoEspera(pedido) }}
+                  </span>
+                </header>
+                <div class="adm-pedido-cuerpo">
+                  <ul class="adm-items co-items">
+                    @for (det of pedido.detalles; track $index) {
+                      <li>
+                        <span class="cant">{{ det.cantidad }}×</span>
+                        <span>{{ det.producto.nombre }}
+                          @if (det.detalleExtra) { <span class="nota">{{ det.detalleExtra }}</span> }
+                        </span>
+                      </li>
+                    }
+                  </ul>
+                </div>
+                <footer class="adm-pedido-pie">
+                  @if (pedido.estado?.id === 1) {
+                    <button type="button" class="adm-btn-azul adm-btn-bloque" (click)="empezarCoccion(pedido)" [disabled]="procesandoId === pedido.id">
+                      <i class="bi bi-fire" aria-hidden="true"></i> {{ procesandoId === pedido.id ? 'Empezando…' : 'Empezar a preparar' }}
+                    </button>
+                  } @else {
+                    <button type="button" class="adm-btn-verde adm-btn-bloque" (click)="confirmarTerminar(pedido)">
+                      <i class="bi bi-check2" aria-hidden="true"></i> Marcar como listo
+                    </button>
+                  }
+                </footer>
+              </article>
+            }
+          </section>
+        }
+      </div>
+    }
+  </main>
+</div>
+
+@if (pedidoSeleccionado) {
+  <div class="adm-capa" (click)="cerrarModalCompletar()" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-listo">
+    <span class="adm-modal-icono"><i class="bi bi-bell" aria-hidden="true"></i></span>
+    <h2 id="titulo-listo">¿El pedido #{{ pedidoSeleccionado.id }} está listo?</h2>
+    <p>Saldrá de tu lista y se avisará al salón y a caja.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="cerrarModalCompletar()">Cancelar</button>
+      <button type="button" class="adm-btn-verde" (click)="ejecutarTerminarPedido()" [disabled]="!!procesandoId">{{ procesandoId ? 'Guardando…' : 'Sí, está listo' }}</button>
+    </div>
+  </div>
+}
+
+@if (mostrarModalCerrar) {
+  <div class="adm-capa" (click)="mostrarModalCerrar = false" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-cerrar">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-cerrar">¿Cerrar sesión?</h2>
+    <p>Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="mostrarModalCerrar = false">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="confirmarCerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+}
