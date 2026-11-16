@@ -1,4 +1,4 @@
-import { afterNextRender, ChangeDetectorRef, Component, ElementRef, inject, Injector, viewChild } from '@angular/core';
+import { afterNextRender, ChangeDetectorRef, Component, DestroyRef, ElementRef, inject, Injector, viewChild } from '@angular/core';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
@@ -22,6 +22,8 @@ export class ChatbotComponent {
   private readonly http = inject(HttpClient);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly injector = inject(Injector);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly ajustarAlTeclado = () => this.ajustarAlAreaVisible();
   private readonly launcher = viewChild<ElementRef<HTMLButtonElement>>('launcher');
   private readonly chatInput = viewChild<ElementRef<HTMLInputElement>>('chatInput');
   private readonly chatBody = viewChild<ElementRef<HTMLElement>>('chatBody');
@@ -40,8 +42,13 @@ export class ChatbotComponent {
     { label: 'Horario y ubicación', icon: 'bi-geo-alt', question: '¿Cuál es el horario de atención y dónde queda el local?' },
   ];
 
+  constructor() {
+    inject(DestroyRef).onDestroy(() => this.seguirAreaVisible(false));
+  }
+
   toggleChat() {
     this.mostrarChat = !this.mostrarChat;
+    this.seguirAreaVisible(this.mostrarChat);
     afterNextRender(() => {
       if (this.mostrarChat) {
         this.chatInput()?.nativeElement.focus({ preventScroll: true });
@@ -50,6 +57,32 @@ export class ChatbotComponent {
         this.launcher()?.nativeElement.focus();
       }
     }, { injector: this.injector });
+  }
+
+  /** En celular, el panel sigue el alto visible (sin el teclado) para que la caja de texto nunca quede tapada. */
+  private seguirAreaVisible(activo: boolean) {
+    if (typeof window === 'undefined') return;
+    document.body.classList.toggle('pollobot-abierto', activo);
+    const area = window.visualViewport;
+    if (!area) return;
+    if (activo) {
+      area.addEventListener('resize', this.ajustarAlTeclado);
+      area.addEventListener('scroll', this.ajustarAlTeclado);
+      this.ajustarAlAreaVisible();
+    } else {
+      area.removeEventListener('resize', this.ajustarAlTeclado);
+      area.removeEventListener('scroll', this.ajustarAlTeclado);
+      this.host.nativeElement.style.removeProperty('--chat-vv-height');
+      this.host.nativeElement.style.removeProperty('--chat-vv-top');
+    }
+  }
+
+  private ajustarAlAreaVisible() {
+    const area = window.visualViewport;
+    if (!area) return;
+    this.host.nativeElement.style.setProperty('--chat-vv-height', `${area.height}px`);
+    this.host.nativeElement.style.setProperty('--chat-vv-top', `${area.offsetTop}px`);
+    this.scrollAlFondo();
   }
 
   enviarMensaje(mensaje = this.mensajeUsuario) {

@@ -359,5 +359,10 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
 }
 
 
+/* PolloBot abierto en celular: la página de fondo no se desplaza. */
+@media (max-width: 540px) {
+  body.pollobot-abierto { overflow: hidden; }
+}
+
 /* Diálogos del panel de administración */
 .dl-dialog .mat-mdc-dialog-surface { border-radius: 18px; }

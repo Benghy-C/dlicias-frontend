@@ -222,3 +222,20 @@
 @media (prefers-reduced-motion: reduce) {
   .chat-window { animation: none; }
 }
+
+/* Celular: PolloBot ocupa toda la pantalla y se ajusta al alto visible cuando aparece el teclado. */
+@media (max-width: 540px) {
+  .chat-window {
+    top: var(--chat-vv-top, 0px);
+    right: 0;
+    bottom: auto;
+    left: 0;
+    width: 100%;
+    height: var(--chat-vv-height, 100dvh);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .chat-header { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+}
