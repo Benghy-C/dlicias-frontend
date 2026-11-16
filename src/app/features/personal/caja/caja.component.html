@@ -16,7 +16,7 @@
           <i class="bi bi-hash" aria-hidden="true"></i>
           <input id="cj-numero" name="numero" type="number" min="1" inputmode="numeric" placeholder="Ej. 57" [(ngModel)]="numeroPedido">
         </div>
-        <button type="submit" class="adm-btn-primario" [disabled]="buscando">
+        <button type="submit" class="adm-btn-primario" [disabled]="buscando" [attr.aria-busy]="buscando">
           <i class="bi bi-search" aria-hidden="true"></i> {{ buscando ? 'Buscando…' : 'Buscar' }}
         </button>
       </div>
@@ -62,7 +62,7 @@
                       <input id="caja-ruc" type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 dígitos"
                         [ngModel]="ruc" (ngModelChange)="alCambiarRuc($event)" (keydown.enter)="validarRuc()"
                         [attr.aria-invalid]="rucError ? true : null" aria-describedby="caja-ruc-ayuda">
-                      <button type="button" class="adm-btn-secundario" (click)="validarRuc()" [disabled]="validandoRuc || ruc.length !== 11">
+                      <button type="button" class="adm-btn-secundario" (click)="validarRuc()" [disabled]="validandoRuc || ruc.length !== 11" [attr.aria-busy]="validandoRuc">
                         @if (rucVerificado) { <i class="bi bi-check-circle-fill cj-ok" aria-hidden="true"></i> Validado }
                         @else { <i class="bi bi-search" aria-hidden="true"></i> {{ validandoRuc ? 'Validando…' : 'Validar' }} }
                       </button>
@@ -149,10 +149,10 @@
               <textarea id="caja-observaciones" rows="2" placeholder="Nota para el comprobante" [(ngModel)]="observaciones"></textarea>
             </div>
 
-            <button type="button" class="adm-btn-primario adm-btn-bloque cj-cobrar" (click)="confirmarCobro()" [disabled]="cobrando || (+tipoComprobante === 2 && !facturaLista)">
+            <button type="button" class="adm-btn-primario adm-btn-bloque cj-cobrar" (click)="confirmarCobro()" [disabled]="cobrando || (+tipoComprobante === 2 && !facturaLista)" [attr.aria-busy]="cobrando">
               <i class="bi bi-printer" aria-hidden="true"></i> {{ cobrando ? 'Procesando…' : 'Cobrar e imprimir' }}
             </button>
-            <button type="button" class="adm-btn-secundario adm-btn-bloque" (click)="limpiar()" [disabled]="cobrando">Cancelar</button>
+            <button type="button" class="adm-btn-secundario adm-btn-bloque" (click)="limpiar()" [disabled]="cobrando" [attr.aria-busy]="cobrando">Cancelar</button>
           </div>
         </aside>
       </div>

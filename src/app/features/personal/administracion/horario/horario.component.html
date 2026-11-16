@@ -81,7 +81,7 @@
               <span class="hor-pendiente"><i class="bi bi-dot" aria-hidden="true"></i>Cambios sin guardar</span>
               <button type="button" class="adm-btn-secundario" (click)="descartarSemana()" [disabled]="guardandoSemana">Descartar</button>
             }
-            <button type="button" class="adm-btn-primario" (click)="guardarSemana()" [disabled]="!semanaModificada || guardandoSemana">
+            <button type="button" class="adm-btn-primario" (click)="guardarSemana()" [disabled]="!semanaModificada || guardandoSemana" [attr.aria-busy]="guardandoSemana">
               {{ guardandoSemana ? 'Guardando…' : 'Guardar horario' }}
             </button>
           </div>
@@ -106,7 +106,7 @@
                     @if (config.pausa.usuario) { <small>Pausado por {{ config.pausa.usuario }}</small> }
                   </div>
                 </div>
-                <button type="button" class="adm-btn-primario hor-bloque" (click)="reanudar()" [disabled]="procesandoPausa">
+                <button type="button" class="adm-btn-primario hor-bloque" (click)="reanudar()" [disabled]="procesandoPausa" [attr.aria-busy]="procesandoPausa">
                   <i class="bi bi-play-fill" aria-hidden="true"></i> {{ procesandoPausa ? 'Reanudando…' : 'Reanudar pedidos ahora' }}
                 </button>
               } @else {
@@ -120,10 +120,11 @@
                   <label for="motivo-pausa">Mensaje para el cliente <small>(opcional)</small></label>
                   <input id="motivo-pausa" class="client-input" maxlength="140" placeholder="Ej: Tenemos muchos pedidos, volvemos pronto" [(ngModel)]="motivoPausa">
                 </div>
-                <button type="button" class="adm-btn-peligro hor-bloque" (click)="pausar()" [disabled]="procesandoPausa || !config.estado.abierto">
+                <button type="button" class="adm-btn-peligro hor-bloque" (click)="pausar()" [disabled]="procesandoPausa || !puedePausar" [attr.aria-busy]="procesandoPausa"
+                  [title]="puedePausar ? '' : 'El local está cerrado por horario'">
                   <i class="bi bi-pause-fill" aria-hidden="true"></i> {{ procesandoPausa ? 'Pausando…' : 'Pausar pedidos' }}
                 </button>
-                @if (!config.estado.abierto) {
+                @if (!puedePausar) {
                   <p class="adm-ayuda"><i class="bi bi-info-circle" aria-hidden="true"></i> Ahora el local está cerrado por horario; no hace falta pausar.</p>
                 } @else {
                   <p class="adm-ayuda"><i class="bi bi-info-circle" aria-hidden="true"></i> Solo afecta a la web. El salón sigue registrando pedidos.</p>
@@ -206,7 +207,7 @@
               @if (errorEspecial) {
                 <p class="adm-error"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ errorEspecial }}</p>
               }
-              <button type="submit" class="adm-btn-secundario hor-bloque" [disabled]="guardandoEspecial">
+              <button type="submit" class="adm-btn-secundario hor-bloque" [disabled]="guardandoEspecial" [attr.aria-busy]="guardandoEspecial">
                 <i class="bi bi-plus-lg" aria-hidden="true"></i> {{ guardandoEspecial ? 'Guardando…' : 'Agregar día especial' }}
               </button>
             </form>

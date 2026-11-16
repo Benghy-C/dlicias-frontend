@@ -91,7 +91,7 @@
             <textarea id="detalle-pedido-salon" rows="2" placeholder="Sin ensalada, sin mayonesa…" [(ngModel)]="detallePedido"></textarea>
           </div>
           <div class="adm-total-linea rp-total"><span>Total</span><strong>S/ {{ calcularTotal() | number: '1.2-2' }}</strong></div>
-          <button type="button" class="adm-btn-primario adm-btn-bloque" (click)="enviarPedido()" [disabled]="pedidoTemporal.length === 0 || enviando">
+          <button type="button" class="adm-btn-primario adm-btn-bloque" (click)="enviarPedido()" [disabled]="pedidoTemporal.length === 0 || enviando" [attr.aria-busy]="enviando">
             <i class="bi bi-send" aria-hidden="true"></i> {{ enviando ? 'Enviando…' : 'Enviar a cocina' }}
           </button>
         </div>

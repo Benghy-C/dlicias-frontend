@@ -141,6 +141,12 @@ export class HorarioComponent implements OnInit {
   }
 
   // ===== Pausa =====
+  /** Con el local cerrado por horario no hace falta pausar (en modo pruebas sí se permite). */
+  get puedePausar(): boolean {
+    const estado = this.config?.estado;
+    return !!estado && (estado.abierto || !estado.validado);
+  }
+
   pausar() {
     this.procesandoPausa = true;
     const opcion = this.pausaElegida;

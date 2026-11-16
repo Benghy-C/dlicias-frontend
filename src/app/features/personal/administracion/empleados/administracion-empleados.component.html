@@ -194,7 +194,7 @@
 
       <footer class="adm-panel-footer">
         <button type="button" class="adm-btn-secundario" (click)="cerrarPanelNuevo()">Cancelar</button>
-        <button type="submit" class="adm-btn-primario" [disabled]="guardando">{{ guardando ? 'Guardando…' : 'Crear empleado' }}</button>
+        <button type="submit" class="adm-btn-primario" [disabled]="guardando" [attr.aria-busy]="guardando">{{ guardando ? 'Guardando…' : 'Crear empleado' }}</button>
       </footer>
     </form>
   </aside>
@@ -220,7 +220,7 @@
       @if (adminError) { <p class="adm-error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ adminError }}</p> }
       <div class="adm-modal-acciones">
         <button type="button" class="adm-btn-secundario" (click)="cancelarValidacionAdmin()">Cancelar</button>
-        <button type="submit" class="adm-btn-primario" [disabled]="validandoAdmin">{{ validandoAdmin ? 'Validando…' : 'Continuar' }}</button>
+        <button type="submit" class="adm-btn-primario" [disabled]="validandoAdmin" [attr.aria-busy]="validandoAdmin">{{ validandoAdmin ? 'Validando…' : 'Continuar' }}</button>
       </div>
     </form>
   </div>
@@ -236,7 +236,7 @@
       <p id="texto-confirmar">Se eliminará la cuenta <strong>&#64;{{ c.empleado.usuarioLogin }}</strong> y ya no podrá iniciar sesión. Esta acción no se puede deshacer.</p>
       <div class="adm-modal-acciones">
         <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
-        <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>
+        <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando" [attr.aria-busy]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>
       </div>
     } @else {
       <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>

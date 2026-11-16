@@ -234,7 +234,7 @@
 
       <footer class="adm-panel-footer">
         <button type="button" class="adm-btn-secundario" (click)="cerrarPanel()">Cancelar</button>
-        <button type="submit" class="adm-btn-primario" [disabled]="guardando || procesandoFoto">
+        <button type="submit" class="adm-btn-primario" [disabled]="guardando || procesandoFoto" [attr.aria-busy]="guardando || procesandoFoto">
           {{ guardando ? 'Guardando…' : (editando ? 'Guardar cambios' : 'Agregar a la carta') }}
         </button>
       </footer>
@@ -294,7 +294,7 @@
 
     <div class="adm-modal-acciones">
       <button type="button" class="adm-btn-secundario" (click)="cerrarStock()">Cancelar</button>
-      <button type="button" class="adm-btn-primario" (click)="guardarStock()" [disabled]="guardandoStock">{{ guardandoStock ? 'Guardando…' : 'Guardar ajuste' }}</button>
+      <button type="button" class="adm-btn-primario" (click)="guardarStock()" [disabled]="guardandoStock" [attr.aria-busy]="guardandoStock">{{ guardandoStock ? 'Guardando…' : 'Guardar ajuste' }}</button>
     </div>
 
     <section class="inv-historial" aria-labelledby="titulo-historial">
@@ -332,7 +332,7 @@
       <p id="texto-confirmar"><strong>{{ c.producto.nombre }}</strong> se quitará de la carta. Si ya tiene ventas, solo se ocultará para conservar el historial.</p>
       <div class="adm-modal-acciones">
         <button type="button" class="adm-btn-secundario" (click)="cerrarConfirmacion()">Cancelar</button>
-        <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>
+        <button type="button" class="adm-btn-peligro" (click)="confirmar()" [disabled]="procesando" [attr.aria-busy]="procesando">{{ procesando ? 'Eliminando…' : 'Eliminar' }}</button>
       </div>
     } @else {
       <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
