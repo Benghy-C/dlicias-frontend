@@ -66,7 +66,7 @@
           <tbody>
             @for (p of pedidosFiltrados; track p.id) {
               <tr [class.lp-por-cobrar]="esPorCobrar(p)">
-                <td data-label="Pedido" class="lp-numero">#{{ p.id }}</td>
+                <td data-label="Pedido" class="lp-numero">#{{ p.codigo ?? p.id }}</td>
                 <td data-label="Cliente">
                   <span class="lp-cliente">
                     <i class="bi" [class.bi-shop]="esLocal(p)" [class.bi-globe2]="!esLocal(p)" aria-hidden="true"></i>

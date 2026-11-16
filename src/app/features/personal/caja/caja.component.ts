@@ -97,26 +97,30 @@ export class CajaComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    // Desde "Pedidos" llega el id interno; se carga ese pedido y se muestra su número del día.
     const idGuardado = sessionStorage.getItem('idPedidoACobrar');
     if (idGuardado) {
-      this.numeroPedido = Number(idGuardado);
-      this.buscarPedido();
       sessionStorage.removeItem('idPedidoACobrar');
+      this.buscarPedido(Number(idGuardado));
     }
   }
 
-  buscarPedido() {
-    if (!this.numeroPedido) {
+  buscarPedido(idInterno?: number) {
+    if (!idInterno && !this.numeroPedido) {
       this.mostrarAlerta('error', 'Ingresa un número', 'Escribe el número del pedido que vas a cobrar.');
       return;
     }
     if (this.buscando) return;
     this.buscando = true;
 
-    this.cajeroService.buscarPedido(this.numeroPedido).pipe(finalize(() => { this.buscando = false; this.cd.detectChanges(); })).subscribe({
+    const consulta = idInterno
+      ? this.cajeroService.buscarPedido(idInterno)
+      : this.cajeroService.buscarPorNumeroDelDia(this.numeroPedido!);
+    consulta.pipe(finalize(() => { this.buscando = false; this.cd.detectChanges(); })).subscribe({
       next: (data) => {
+        if (data?.numeroDia) this.numeroPedido = data.numeroDia;
         if (data && data.estado && data.estado.id !== 3) {
-          this.mostrarAlerta('error', 'Aún no se puede cobrar', `El pedido #${this.numeroPedido} está "${data.estado.nombre}". Solo se cobran pedidos listos.`);
+          this.mostrarAlerta('error', 'Aún no se puede cobrar', `El pedido #${data.codigo ?? this.numeroPedido} está "${data.estado.nombre}". Solo se cobran pedidos listos.`);
           this.pedido = null;
         } else if (data) {
           this.pedido = data;
@@ -129,8 +133,10 @@ export class CajaComponent implements OnInit {
         }
         this.cd.detectChanges();
       },
-      error: () => {
-        this.mostrarAlerta('error', 'No se encontró el pedido', 'Revisa el número o la conexión con el servidor.');
+      error: (err) => {
+        this.mostrarAlerta('error', 'No se encontró el pedido', err?.status === 404
+          ? `Hoy no hay un pedido con el número #${String(this.numeroPedido).padStart(3, '0')}.`
+          : 'Revisa el número o la conexión con el servidor.');
         this.pedido = null;
         this.cd.detectChanges();
       }
@@ -246,7 +252,7 @@ export class CajaComponent implements OnInit {
         this.cajeroService.cambiarEstadoPedido(this.pedido.id, 5).subscribe({
             next: () => {
               this.cobrando = false;
-              this.mostrarAlerta('success', 'Cobro registrado', `Pedido #${this.pedido.id} completado.`);
+              this.mostrarAlerta('success', 'Cobro registrado', `Pedido #${this.pedido.codigo ?? this.pedido.id} completado.`);
               this.pedido = null;
               this.numeroPedido = null;
               this.observaciones = '';

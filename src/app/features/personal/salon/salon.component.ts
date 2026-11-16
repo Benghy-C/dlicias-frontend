@@ -120,12 +120,13 @@ export class SalonComponent implements OnInit, OnDestroy {
       this.cancelarBusqueda();
       return;
     }
-    const encontrado = this.pedidosTodos.find(p => p.numeroPedidoCliente === numero && p.cliente?.id === 1);
+    // Busca por el número del día (el mismo que ve la cocina y el cliente).
+    const encontrado = this.pedidosTodos.find(p => p.numeroDia === numero && p.cliente?.id === 1);
     if (encontrado) {
       this.buscando = true;
       this.pedidosVisuales = [encontrado];
     } else {
-      mostrarAvisoCliente('Pedido no encontrado', `No hay un pedido del salón con el número ${numero}.`, 'warn', 3000);
+      mostrarAvisoCliente('Pedido no encontrado', `Hoy no hay un pedido del salón con el número #${String(numero).padStart(3, '0')}.`, 'warn', 3000);
     }
   }
 

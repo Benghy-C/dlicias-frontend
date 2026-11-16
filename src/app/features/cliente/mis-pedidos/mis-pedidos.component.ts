@@ -23,6 +23,8 @@ interface DetalleHistorial {
 interface PedidoHistorial {
   id: number;
   numeroPedidoCliente: number;
+  numeroDia?: number | null;
+  codigo?: string;
   fechaPedido: string;
   totalPedido: number;
   estado: { id: number; nombre: string };
@@ -176,7 +178,7 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
     this.cerrarModalCancelacion();
     this.http.put(`${environment.apiUrl}/pedidos/cancelar/${pedido.id}`, {}).subscribe({
       next: () => {
-        this.notify('Pedido cancelado', `El pedido #${pedido.numeroPedidoCliente} fue cancelado.`, 'success', 2600);
+        this.notify('Pedido cancelado', `El pedido #${pedido.codigo ?? pedido.numeroPedidoCliente} fue cancelado.`, 'success', 2600);
         this.pedidos.update(lista => lista.map(p => p.id === pedido.id ? { ...p, estado: { id: 4, nombre: 'Cancelado' } } : p));
         this.cdr.markForCheck();
       },

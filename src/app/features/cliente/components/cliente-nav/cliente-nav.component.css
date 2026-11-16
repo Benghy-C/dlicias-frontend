@@ -33,7 +33,7 @@
   text-decoration: none;
   user-select: none;
 }
-.nav-brand img { width: 72px; height: 72px; flex: 0 0 72px; object-fit: contain; }
+.nav-brand img { width: 58px; height: 58px; flex: 0 0 58px; object-fit: contain; }
 .nav-brand span { display: flex; flex-direction: column; }
 .nav-brand strong { color: var(--orange); font-size: 1em; }
 
@@ -179,7 +179,7 @@
 @media (max-width: 767px) {
   .custom-navbar { width: calc(100% - 24px); height: 68px; grid-template-columns: auto 1fr; gap: 8px; }
   .nav-brand { gap: 6px; font-size: .76rem; }
-  .nav-brand img { width: 50px; height: 50px; flex-basis: 50px; }
+  .nav-brand img { width: 42px; height: 42px; flex-basis: 42px; }
   .nav-links { display: none; }
   .nav-actions { justify-content: flex-end; }
   .cart-btn { display: none; }

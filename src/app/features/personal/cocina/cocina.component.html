@@ -39,7 +39,7 @@
               <article class="adm-pedido" [class.is-demorado]="esDemorado(pedido)">
                 <header class="adm-pedido-cabecera">
                   <div>
-                    <h3 class="adm-pedido-numero">#{{ pedido.id }}</h3>
+                    <h3 class="adm-pedido-numero">#{{ pedido.codigo ?? pedido.id }}</h3>
                     <p class="adm-pedido-meta">{{ nombreCliente(pedido) }} · {{ pedido.fechaPedido | date: 'h:mm a' }}</p>
                   </div>
                   <span class="co-espera" [class.is-demorado]="esDemorado(pedido)">
@@ -82,7 +82,7 @@
   <div class="adm-capa" (click)="cerrarModalCompletar()" aria-hidden="true"></div>
   <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-listo">
     <span class="adm-modal-icono"><i class="bi bi-bell" aria-hidden="true"></i></span>
-    <h2 id="titulo-listo">¿El pedido #{{ pedidoSeleccionado.id }} está listo?</h2>
+    <h2 id="titulo-listo">¿El pedido #{{ pedidoSeleccionado.codigo ?? pedidoSeleccionado.id }} está listo?</h2>
     <p>Saldrá de tu lista y se avisará al salón y a caja.</p>
     <div class="adm-modal-acciones">
       <button type="button" class="adm-btn-secundario" (click)="cerrarModalCompletar()">Cancelar</button>

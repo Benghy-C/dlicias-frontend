@@ -45,7 +45,7 @@
           <article class="adm-pedido">
             <header class="adm-pedido-cabecera">
               <div>
-                <h2 class="adm-pedido-numero">#{{ ped.numeroPedidoCliente ?? ped.id }}</h2>
+                <h2 class="adm-pedido-numero">#{{ ped.codigo ?? ped.id }}</h2>
                 <p class="adm-pedido-meta">{{ ped.cliente?.nombre }} {{ ped.cliente?.apellido }}</p>
               </div>
               <span class="adm-estado e-{{ ped.estado?.id }}">{{ ped.estado?.nombre }}</span>
@@ -106,7 +106,7 @@
   <div class="adm-capa" (click)="cerrarModal()" aria-hidden="true"></div>
   <div class="adm-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-documento">
     <span class="adm-modal-icono"><i class="bi bi-person-vcard" aria-hidden="true"></i></span>
-    <h2 id="titulo-documento">Confirmar entrega #{{ pedidoSeleccionado.numeroPedidoCliente ?? pedidoSeleccionado.id }}</h2>
+    <h2 id="titulo-documento">Confirmar entrega #{{ pedidoSeleccionado.codigo ?? pedidoSeleccionado.id }}</h2>
     <p>Pide al cliente su DNI o carné de extranjería y escríbelo para completar el pedido.</p>
     <form (ngSubmit)="confirmarDocumento()">
       <div class="adm-campo-icono">

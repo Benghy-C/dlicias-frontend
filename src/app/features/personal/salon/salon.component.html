@@ -69,7 +69,7 @@
               <article class="adm-pedido" [class.is-destacado]="pedido.estado?.id === 3">
                 <header class="adm-pedido-cabecera">
                   <div>
-                    <h2 class="adm-pedido-numero">#{{ pedido.numeroPedidoCliente || pedido.id }}</h2>
+                    <h2 class="adm-pedido-numero">#{{ pedido.codigo ?? pedido.id }}</h2>
                     <p class="adm-pedido-meta">{{ pedido.fechaPedido | date: 'dd/MM · h:mm a' }}</p>
                   </div>
                   <span class="adm-estado e-{{ pedido.estado?.id }}">{{ pedido.estado?.nombre }}</span>

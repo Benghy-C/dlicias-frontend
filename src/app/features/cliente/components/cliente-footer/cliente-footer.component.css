@@ -14,7 +14,7 @@
 }
 
 .footer-brand { display: flex; align-items: center; gap: 12px; font-size: 1.15rem; font-weight: 800; line-height: 1.15; }
-.footer-brand img { flex: 0 0 64px; object-fit: contain; }
+.footer-brand img { flex: 0 0 54px; object-fit: contain; }
 .footer-brand strong { display: block; color: var(--orange); }
 
 .footer-contact { display: flex; align-items: flex-start; gap: 12px; margin: 0; font-style: normal; min-width: 0; }

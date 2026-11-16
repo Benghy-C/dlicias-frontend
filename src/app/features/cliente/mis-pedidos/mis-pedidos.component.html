@@ -37,7 +37,7 @@
           <article class="order-card" [class.active-order]="pestana() === 'curso'">
             <header>
               <div class="order-title">
-                <h2>Pedido #{{ pedido.numeroPedidoCliente }}</h2>
+                <h2>Pedido #{{ pedido.codigo ?? pedido.numeroPedidoCliente }}</h2>
                 <time [attr.datetime]="pedido.fechaPedido">{{ pedido.fechaPedido | date:'dd/MM/yyyy' }} · {{ pedido.fechaPedido | date:'h:mm a' }}</time>
               </div>
               <span class="status" [class]="'status ' + e.clase"><i class="bi" [class]="'bi ' + e.icono" aria-hidden="true"></i>{{ e.etiqueta }}</span>
@@ -128,7 +128,7 @@
   @if (pedidoACancelar) {
     <dialog appModal class="app-modal centered" aria-labelledby="cancelar-title" (dismissed)="cerrarModalCancelacion()">
       <div class="modal-icon warning"><i class="bi bi-exclamation-triangle" aria-hidden="true"></i></div>
-      <h2 id="cancelar-title">¿Cancelar el pedido #{{ pedidoACancelar.numeroPedidoCliente }}?</h2>
+      <h2 id="cancelar-title">¿Cancelar el pedido #{{ pedidoACancelar.codigo ?? pedidoACancelar.numeroPedidoCliente }}?</h2>
       <p>Solo se puede cancelar mientras la cocina no lo haya empezado. Esta acción no se puede deshacer.</p>
       <div class="modal-actions">
         <button type="button" class="secondary" (click)="cerrarModalCancelacion()" autofocus>Volver</button>

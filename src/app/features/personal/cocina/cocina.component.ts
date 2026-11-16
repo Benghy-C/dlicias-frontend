@@ -127,13 +127,14 @@ export class CocinaComponent implements OnInit, OnDestroy {
   ejecutarTerminarPedido() {
     if (!this.pedidoSeleccionado || this.procesandoId) return;
     const id = this.pedidoSeleccionado.id;
+    const codigo = this.pedidoSeleccionado.codigo ?? id;
     this.procesandoId = id;
     this.chefService.cambiarEstadoPedido(id, 3).subscribe({
       next: () => {
         this.pedidos = this.pedidos.filter(p => p.id !== id);
         this.procesandoId = null;
         this.pedidoSeleccionado = null;
-        mostrarAvisoCliente(`Pedido #${id} listo`, 'Se avisó al salón y a caja.', 'success', 2600);
+        mostrarAvisoCliente(`Pedido #${codigo} listo`, 'Se avisó al salón y a caja.', 'success', 2600);
         this.cdr.detectChanges();
       },
       error: () => {

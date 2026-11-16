@@ -154,7 +154,7 @@
           <tbody>
             @for (p of pedidosRecientes; track p.id) {
               <tr>
-                <td class="est-id">#{{ p.id }}</td>
+                <td class="est-id">#{{ p.codigo ?? p.id }}</td>
                 <td class="est-cliente">{{ p.cliente ? (p.cliente.nombre + ' ' + (p.cliente.apellido ?? '')) : 'Cliente en salón' }}</td>
                 <td class="est-fecha-celda">{{ p.fechaPedido | date: 'dd/MM/yyyy, HH:mm' }}</td>
                 <td class="num est-total">S/ {{ p.totalPedido | number: '1.2-2' }}</td>

@@ -103,7 +103,7 @@ export class RepartoComponent implements OnInit, OnDestroy {
       next: (actualizado) => {
         this.pedidos = this.pedidos.map(p => (p.id === actualizado.id ? actualizado : p));
         this.procesandoId = null;
-        mostrarAvisoCliente(`Pedido #${pedido.numeroPedidoCliente ?? pedido.id} en camino`, 'Lo verás en la pestaña "En camino".', 'success', 2600);
+        mostrarAvisoCliente(`Pedido #${pedido.codigo ?? pedido.id} en camino`, 'Lo verás en la pestaña "En camino".', 'success', 2600);
         this.cd.detectChanges();
       },
       error: () => {

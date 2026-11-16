@@ -14,7 +14,7 @@
       <div class="cj-buscador-fila">
         <div class="adm-campo-icono cj-buscador-campo">
           <i class="bi bi-hash" aria-hidden="true"></i>
-          <input id="cj-numero" name="numero" type="number" min="1" inputmode="numeric" placeholder="Ej. 125" [(ngModel)]="numeroPedido">
+          <input id="cj-numero" name="numero" type="number" min="1" inputmode="numeric" placeholder="Ej. 57" [(ngModel)]="numeroPedido">
         </div>
         <button type="submit" class="adm-btn-primario" [disabled]="buscando">
           <i class="bi bi-search" aria-hidden="true"></i> {{ buscando ? 'Buscando…' : 'Buscar' }}
@@ -36,7 +36,7 @@
           <section class="adm-card" aria-labelledby="titulo-comprobante">
             <div class="adm-card-header">
               <div>
-                <h2 id="titulo-comprobante">Pedido #{{ pedido.id }}</h2>
+                <h2 id="titulo-comprobante">Pedido #{{ pedido.codigo ?? pedido.id }}</h2>
                 <p>{{ pedido.fechaPedido | date: 'dd/MM/yyyy · h:mm a' }} · Cajero: {{ cajero }}</p>
               </div>
               <span class="adm-estado e-3">Listo</span>

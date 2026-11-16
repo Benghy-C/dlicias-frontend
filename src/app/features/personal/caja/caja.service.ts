@@ -24,6 +24,11 @@ export class CajaService {
     return this.http.get(`${this.baseUrl}/pedidos/buscar/${idPedido}`);
   }
 
+  // Número del día que dice el cliente (#057), en la jornada actual.
+  buscarPorNumeroDelDia(numero: number): Observable<any> {
+    return this.http.get(`${this.baseUrl}/pedidos/del-dia/${numero}`);
+  }
+
   // Generar boleta o factura
   generarPago(pago: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/pagos/crear`, pago);

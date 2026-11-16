@@ -9,6 +9,7 @@ export interface PedidoEvento {
   clienteId?: number;
   pedidoLocal?: boolean;
   fecha?: string;
+  codigo?: string;
 }
 
 interface RealtimeConnection {

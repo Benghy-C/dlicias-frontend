@@ -38,7 +38,7 @@ export class SalonService {
             }
 
             this.reproducirSonido();
-            this.enviarNotificacionVisual(evento.pedidoId);
+            this.enviarNotificacionVisual(evento.codigo ?? evento.pedidoId);
         });
     }
 
@@ -48,7 +48,7 @@ export class SalonService {
         this.audio.play().catch(e => console.warn("Audio bloqueado", e));
     }
 
-    private enviarNotificacionVisual(idPedido: number) {
+    private enviarNotificacionVisual(idPedido: number | string) {
         this.notificacionSource.next({
             id: Date.now(),
             mensaje: `¡El pedido #${idPedido} está LISTO!`
