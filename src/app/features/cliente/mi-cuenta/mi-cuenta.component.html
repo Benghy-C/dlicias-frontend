@@ -34,20 +34,15 @@
         </div>
       </div>
 
-      <div class="section-heading address"><h2>Direcciones de entrega</h2></div>
-      <div class="form-grid">
-        <label class="wide"><span>Dirección principal</span><div class="field"><i class="bi bi-house-door" aria-hidden="true"></i><input #direccionInput type="text" [value]="cliente.direccion" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
-        <label class="wide"><span>Referencia</span><div class="field"><i class="bi bi-signpost-split" aria-hidden="true"></i><input #referenciaInput type="text" placeholder="Sin referencia" [value]="cliente.referencia || ''" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
-        <label class="wide"><span>Dirección secundaria</span><div class="field"><i class="bi bi-building" aria-hidden="true"></i><input #direccion2Input type="text" placeholder="No registrada" [value]="cliente.direccion2 || ''" [readonly]="!modoEdicion" [class.editable]="modoEdicion"></div></label>
-      </div>
-
+      <div class="section-heading address"><h2>Direcciones de entrega</h2><p class="hint">Se guardan al hacer un pedido, con su punto en el mapa, y aparecen en el carrito en cualquier dispositivo.</p></div>
       @if (direccionesRecientes.length) {
-        <div class="section-heading address"><h2>Usadas en tus pedidos</h2><p class="hint">Aparecen en el carrito con su punto en el mapa, en cualquier dispositivo.</p></div>
         <ul class="recent-list">
           @for (d of direccionesRecientes; track d.direccion) {
             <li><i class="bi bi-geo-alt" aria-hidden="true"></i><span><strong>{{ d.direccion }}</strong>@if (d.referencia) { <small>Ref.: {{ d.referencia }}</small> }</span></li>
           }
         </ul>
+      } @else {
+        <p class="empty-addresses"><i class="bi bi-geo-alt" aria-hidden="true"></i> Aún no tienes direcciones. Agrega una en el carrito al hacer tu primer pedido.</p>
       }
 
       @if (modoEdicion) {

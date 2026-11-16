@@ -1,3 +1,4 @@
+import { RouterLink } from '@angular/router';
 import { ModalDirective } from '../../../shared/directives/modal.directive';
 import { environment } from 'src/environments/environment';
 import { Component, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
@@ -10,7 +11,7 @@ import { firstValueFrom } from 'rxjs';
 @Component({
   selector: 'app-registrar',
   standalone: true,
-  imports: [ModalDirective, CommonModule, FormsModule],
+  imports: [ModalDirective, CommonModule, FormsModule, RouterLink],
   templateUrl: './crear-cuenta.component.html',
   styleUrls: ['../styles/cliente-cuenta.css', './crear-cuenta.component.css'],
 })
@@ -51,7 +52,7 @@ export class CrearCuentaComponent {
   cliente = {
     nombre: '',
     apellido: '',
-    direccion: '',
+    direccion: null as string | null,
     telefono: 0,
     numeroDocumento: '',
     correo: '',
@@ -263,7 +264,6 @@ export class CrearCuentaComponent {
     const tipoDocumentoTexto = this.tipoDocumentoTexto.trim();
     const numeroDocumento = this.cliente.numeroDocumento.trim();
     const telefono = this.telefonoTexto.trim();
-    const direccion = this.cliente.direccion.trim();
     const correo = this.cliente.correo.trim();
     const contrasena = this.cliente.contrasena.trim();
     const confirmarContrasena = this.confirmarContrasena.trim();
@@ -286,7 +286,7 @@ export class CrearCuentaComponent {
         return;
     }
 
-    if ([nombre, apellido, tipoDocumentoTexto, numeroDocumento, direccion, telefono, correo, contrasena, confirmarContrasena].some(campo => !campo)) {
+    if ([nombre, apellido, tipoDocumentoTexto, numeroDocumento, telefono, correo, contrasena, confirmarContrasena].some(campo => !campo)) {
       this.mostrarToast('Todos los campos marcados con * son obligatorios.');
       return;
     }
@@ -301,10 +301,6 @@ export class CrearCuentaComponent {
       return;
     }
 
-    if (direccion.length < 5) {
-      this.mostrarToast('La dirección debe tener al menos 5 caracteres.');
-      return;
-    }
 
     if (correo.includes(' ')) {
       this.mostrarToast('El correo no debe contener espacios.');
@@ -347,7 +343,7 @@ export class CrearCuentaComponent {
     this.cliente = {
       nombre,
       apellido,
-      direccion,
+      direccion: null,
       telefono: Number.parseInt(telefono) || 0,
       numeroDocumento: numeroDocumento,
       correo,

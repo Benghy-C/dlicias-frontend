@@ -28,3 +28,6 @@ legend { float: none; width: 100%; margin: 0 0 16px; padding-bottom: 10px; borde
   .register-footer { justify-items: stretch; }
   .register-footer .account-primary { width: 100%; }
 }
+
+.register-terms span { line-height: 1.5; }
+.register-terms a { color: var(--cliente-naranja); font-weight: 700; text-underline-offset: 3px; }

@@ -45,10 +45,6 @@
               <label for="register-phone">Teléfono</label>
               <input id="register-phone" type="text" inputmode="tel" autocomplete="tel-national" [(ngModel)]="telefonoTexto" name="telefono" required>
             </div>
-            <div class="account-field">
-              <label for="register-address">Dirección de entrega</label>
-              <input id="register-address" autocomplete="address-line1" [(ngModel)]="cliente.direccion" name="direccion" required>
-            </div>
           </fieldset>
           <fieldset>
             <legend>Datos de acceso</legend>
@@ -81,7 +77,8 @@
           </fieldset>
         </div>
         <div class="register-footer">
-          <label class="register-terms"><input type="checkbox" [(ngModel)]="terminosAceptados" name="terminosAceptados" required> Acepto los términos y condiciones</label>
+          <label class="register-terms"><input type="checkbox" [(ngModel)]="terminosAceptados" name="terminosAceptados" required>
+            <span>Acepto los <a routerLink="/terminos" target="_blank">términos y condiciones</a> y la <a routerLink="/privacidad" target="_blank">política de privacidad</a></span></label>
           @if (isToastVisible) { <p class="account-feedback error" role="alert"><i class="bi bi-exclamation-circle" aria-hidden="true"></i> {{ toastMessage }}</p> }
           <button type="submit" class="account-primary" [disabled]="documentoExisteError || correoExisteError || !documentoAPIValido">
             Crear cuenta <i class="bi bi-arrow-right" aria-hidden="true"></i>

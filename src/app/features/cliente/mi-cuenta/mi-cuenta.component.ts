@@ -43,9 +43,6 @@ export class MiCuentaComponent implements OnInit {
   @ViewChild('nombreInput') nombreInput!: ElementRef;
   @ViewChild('apellidoInput') apellidoInput!: ElementRef;
   @ViewChild('telefonoInput') telefonoInput!: ElementRef;
-  @ViewChild('direccionInput') direccionInput!: ElementRef;
-  @ViewChild('referenciaInput') referenciaInput!: ElementRef;
-  @ViewChild('direccion2Input') direccion2Input!: ElementRef;
 
   constructor(private readonly router: Router, private readonly http: HttpClient, private readonly cdr: ChangeDetectorRef, private readonly clienteService: ClienteService) {}
 
@@ -92,9 +89,6 @@ export class MiCuentaComponent implements OnInit {
       nombre: this.nombreInput.nativeElement.value.trim(),
       apellido: this.apellidoInput.nativeElement.value.trim(),
       telefono: this.telefonoInput.nativeElement.value.trim(),
-      direccion: this.direccionInput.nativeElement.value.trim(),
-      referencia: this.referenciaInput.nativeElement.value.trim(),
-      direccion2: this.direccion2Input.nativeElement.value.trim()
     };
 
     if (!this.cliente.id) {
