@@ -53,3 +53,10 @@
   .est-tabla tfoot tr { border-top: 2px solid var(--cliente-borde); background: #fbf9f7; }
   .est-tabla tfoot td { background: none; }
 }
+
+/* Cierres de caja */
+.est-dif { font-weight: 700; white-space: nowrap; }
+.est-dif.is-cuadra { color: #1e7a46; }
+.est-dif.is-sobra { color: #1d5fd1; }
+.est-dif.is-falta { color: var(--cliente-rojo); }
+@media (max-width: 760px) { .est-ocultar-movil { display: none; } }

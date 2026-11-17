@@ -5,6 +5,7 @@ import { DatePipe, DecimalPipe } from '@angular/common';
 import { PersonalSidebarComponent } from '../../components/personal-sidebar/personal-sidebar.component';
 import { AdministracionService } from '../administracion.service';
 import { EmpleadoService } from '../../empleado.service';
+import { CajaService, CierreCaja } from '../../caja/caja.service';
 
 import Chart from 'chart.js/auto';
 import * as echarts from 'echarts';
@@ -75,11 +76,27 @@ export class EstadisticasComponent implements AfterViewInit, OnDestroy {
     this.chartComparacion?.resize();
   };
 
+  /** Arqueos de caja de los últimos turnos (los registra el cajero en Caja → Cobros). */
+  cierresCaja: CierreCaja[] = [];
+
+  private cargarCierresCaja() {
+    this.cajaService.cierres(10).subscribe({
+      next: cierres => { this.cierresCaja = cierres; this.cd.detectChanges(); },
+      error: () => { this.cierresCaja = []; },
+    });
+  }
+
+  estadoDiferencia(valor: number): 'cuadra' | 'sobra' | 'falta' {
+    if (Math.abs(valor) < 0.005) return 'cuadra';
+    return valor > 0 ? 'sobra' : 'falta';
+  }
+
   constructor(
     private readonly router: Router,
     private readonly gerenteService: AdministracionService,
     private readonly empleadoService: EmpleadoService,
-    private readonly cd: ChangeDetectorRef
+    private readonly cd: ChangeDetectorRef,
+    private readonly cajaService: CajaService
   ) {
     const hoy = new Date();
     const mesActual = hoy.getMonth() + 1;
@@ -95,6 +112,7 @@ export class EstadisticasComponent implements AfterViewInit, OnDestroy {
     this.cargarCalendario();
     this.cargarMesesYAnioDisponibles();
     this.actualizarDatos();
+    this.cargarCierresCaja();
     this.intervalo = setInterval(() => this.actualizarDatos(), 1_800_000);
   }
 

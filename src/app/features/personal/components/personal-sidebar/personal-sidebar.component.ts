@@ -50,6 +50,7 @@ const MENU_POR_AREA: Record<string, AreaPersonal> = {
     enlaces: [
       { ruta: '/personal/caja/pedidos', icono: 'bi-list-check', texto: 'Pedidos' },
       { ruta: '/personal/caja', icono: 'bi-receipt', texto: 'Cobrar' },
+      { ruta: '/personal/caja/cobros', icono: 'bi-journal-check', texto: 'Cobros' },
     ],
   },
   reparto: {

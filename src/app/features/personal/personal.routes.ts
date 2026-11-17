@@ -55,6 +55,11 @@ export const personalRoute: Route = {
           loadComponent: () => import('./caja/caja.component').then(m => m.CajaComponent),
         },
         {
+          path: 'caja/cobros',
+          data: { area: 'caja' },
+          loadComponent: () => import('./caja/cobros/cobros.component').then(m => m.CobrosComponent),
+        },
+        {
           path: 'caja/pedidos',
           data: { area: 'caja' },
           loadComponent: () => import('./caja/lista-pedidos/lista-pedidos.component').then(m => m.ListaPedidosComponent),

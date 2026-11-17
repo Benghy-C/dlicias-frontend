@@ -1,0 +1,267 @@
+<div class="adm-layout">
+  <app-personal-sidebar (cerrarSesion)="CerrarSesion($event)"></app-personal-sidebar>
+
+  <main class="adm-main">
+    <header class="adm-header">
+      <div>
+        <h1>Cobros del turno</h1>
+        <p>
+          Lo que se cobró en caja desde el último cierre.
+          @if (datos?.turno?.desde) { Turno abierto desde las {{ datos!.turno.desde | date: 'h:mm a' }}. }
+        </p>
+      </div>
+      <div class="adm-header-acciones">
+        <button type="button" class="adm-btn-secundario" (click)="cargar()" [disabled]="cargando" [attr.aria-busy]="cargando">
+          <i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Actualizar
+        </button>
+        <button type="button" class="adm-btn-primario" (click)="abrirCierre()" [disabled]="!datos">
+          <i class="bi bi-safe2" aria-hidden="true"></i> Cerrar caja
+        </button>
+      </div>
+    </header>
+
+    @if (cargando && !datos) {
+      <div class="adm-card"><div class="adm-vacio"><span class="adm-spinner" aria-hidden="true"></span><p>Cargando cobros…</p></div></div>
+    } @else if (errorCarga && !datos) {
+      <div class="adm-card">
+        <div class="adm-vacio">
+          <i class="bi bi-wifi-off" aria-hidden="true"></i>
+          <p>No se pudieron cargar los cobros.</p>
+          <button type="button" class="adm-btn-secundario" (click)="cargar()">Reintentar</button>
+        </div>
+      </div>
+    } @else if (datos) {
+      <!-- Resumen del turno -->
+      <section class="cb-resumen" aria-label="Resumen del turno">
+        <div class="cb-total">
+          <span class="cb-etiqueta">Total cobrado en el turno</span>
+          <strong>S/ {{ datos.turno.total | number: '1.2-2' }}</strong>
+          <span class="cb-sub">{{ datos.turno.cantidad }} {{ datos.turno.cantidad === 1 ? 'pedido' : 'pedidos' }} · Digital S/ {{ totalDigital | number: '1.2-2' }}</span>
+        </div>
+        <div class="cb-metodos">
+          @for (m of metodos; track m.id) {
+            <button type="button" class="cb-metodo" [class.is-activo]="filtroMetodo === m.id" [attr.aria-pressed]="filtroMetodo === m.id"
+              (click)="filtroMetodo = filtroMetodo === m.id ? '' : m.id" [title]="'Filtrar por ' + m.nombre">
+              <span class="cb-metodo-icono m-{{ m.id }}"><i class="bi {{ m.icono }}" aria-hidden="true"></i></span>
+              <span class="cb-metodo-texto">
+                <span>{{ m.nombre }}</span>
+                <strong>S/ {{ datos.turno.porMetodo[m.id] | number: '1.2-2' }}</strong>
+              </span>
+            </button>
+          }
+        </div>
+      </section>
+
+      <!-- Lista de cobros -->
+      <section class="adm-card" aria-label="Cobros">
+        <div class="adm-toolbar">
+          <div class="adm-busqueda">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="search" aria-label="Buscar cobro" placeholder="Buscar por pedido, comprobante o cliente" [(ngModel)]="busqueda">
+          </div>
+          <div class="adm-segmentado" role="radiogroup" aria-label="Periodo">
+            <button type="button" role="radio" [class.is-activo]="vista === 'turno'" [attr.aria-checked]="vista === 'turno'" (click)="vista = 'turno'">Turno actual</button>
+            <button type="button" role="radio" [class.is-activo]="vista === 'jornada'" [attr.aria-checked]="vista === 'jornada'" (click)="vista = 'jornada'">
+              Toda la jornada @if (cantidadCerrados) { <span class="cb-badge">+{{ cantidadCerrados }}</span> }
+            </button>
+          </div>
+          @if (filtroMetodo) {
+            <button type="button" class="adm-btn-texto" (click)="filtroMetodo = ''">Quitar filtro: {{ nombreMetodo(filtroMetodo) }}</button>
+          }
+        </div>
+
+        @if (cobrosVisibles.length) {
+          <table class="adm-tabla cb-tabla">
+            <thead>
+              <tr>
+                <th scope="col">Pedido</th>
+                <th scope="col">Hora</th>
+                <th scope="col" class="cb-ocultar-movil">Cliente</th>
+                <th scope="col">Comprobante</th>
+                <th scope="col">Método</th>
+                <th scope="col" class="num">Monto</th>
+                <th scope="col" class="adm-celda-acciones"><span class="visually-hidden">Acciones</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (c of cobrosVisibles; track c.id) {
+                <tr [class.cb-cerrado]="c.cerrado">
+                  <td class="cb-pedido">#{{ c.codigo }}</td>
+                  <td class="cb-hora">{{ c.fecha | date: 'h:mm a' }}</td>
+                  <td class="cb-ocultar-movil">{{ c.cliente }}</td>
+                  <td class="cb-comprobante">
+                    {{ c.comprobante || '—' }}
+                    @if (c.cerrado) { <span class="cb-chip-cerrado">Cerrado</span> }
+                  </td>
+                  <td class="cb-met"><span class="cb-chip m-{{ c.metodo }}"><i class="bi {{ iconoMetodo(c.metodo) }}" aria-hidden="true"></i> {{ nombreMetodo(c.metodo) }}</span></td>
+                  <td class="num cb-monto">S/ {{ c.monto | number: '1.2-2' }}</td>
+                  <td class="adm-celda-acciones">
+                    @if (c.comprobanteUrl) {
+                      <a class="adm-btn-icono" [href]="c.comprobanteUrl" target="_blank" rel="noopener" [attr.aria-label]="'Ver o reimprimir ' + c.comprobante" title="Ver o reimprimir comprobante">
+                        <i class="bi bi-printer" aria-hidden="true"></i>
+                      </a>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        } @else {
+          <div class="adm-vacio">
+            <i class="bi bi-journal-check" aria-hidden="true"></i>
+            @if (busqueda || filtroMetodo) {
+              <p class="adm-vacio-titulo">Sin resultados</p>
+              <p>No hay cobros que coincidan con la búsqueda o el filtro.</p>
+            } @else {
+              <p class="adm-vacio-titulo">Aún no hay cobros en este turno</p>
+              <p>Los cobros que hagas en <a routerLink="/personal/caja">Cobrar</a> aparecerán aquí.</p>
+            }
+          </div>
+        }
+      </section>
+
+      <!-- Cierres recientes -->
+      @if (cierres.length) {
+        <section class="adm-card" aria-labelledby="titulo-cierres">
+          <div class="adm-card-header">
+            <div>
+              <h2 id="titulo-cierres">Cierres recientes</h2>
+              <p>Arqueos de los últimos turnos.</p>
+            </div>
+          </div>
+          <table class="adm-tabla cb-cierres">
+            <thead>
+              <tr>
+                <th scope="col">Cierre</th>
+                <th scope="col" class="cb-ocultar-movil">Cajero</th>
+                <th scope="col" class="num cb-ocultar-movil">Cobros</th>
+                <th scope="col" class="num">Total</th>
+                <th scope="col" class="num">Diferencia</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (k of cierres; track k.id) {
+                <tr>
+                  <td>{{ k.hasta | date: 'dd/MM · h:mm a' }}</td>
+                  <td class="cb-ocultar-movil">{{ k.usuario }}</td>
+                  <td class="num cb-ocultar-movil">{{ k.cantidad }}</td>
+                  <td class="num">S/ {{ k.total | number: '1.2-2' }}</td>
+                  <td class="num">
+                    <span class="cb-dif is-{{ estadoDiferencia(k.diferencia) }}">
+                      {{ k.diferencia > 0 ? '+' : '' }}S/ {{ k.diferencia | number: '1.2-2' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+      }
+    }
+  </main>
+</div>
+
+<!-- Panel de cierre de caja (arqueo) -->
+@if (panelCierre && datos) {
+  <div class="adm-capa" (click)="cerrarPanel()" aria-hidden="true"></div>
+  <aside class="adm-panel cb-panel" role="dialog" aria-modal="true" aria-labelledby="titulo-cierre">
+    <div class="adm-panel-header">
+      <div>
+        <h2 id="titulo-cierre">{{ ultimoCierre ? 'Caja cerrada' : 'Cerrar caja' }}</h2>
+        <p>{{ ultimoCierre ? 'Resumen del arqueo del turno.' : 'Cuenta el efectivo y compáralo con lo registrado.' }}</p>
+      </div>
+      <button type="button" class="adm-btn-icono" (click)="cerrarPanel()" aria-label="Cerrar panel"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+
+    <div class="adm-panel-body">
+      @if (!ultimoCierre) {
+        <div class="cb-arqueo">
+          <div class="cb-arqueo-fila"><span>Cobros del turno</span><strong>{{ datos.turno.cantidad }}</strong></div>
+          <div class="cb-arqueo-fila"><span>Total cobrado</span><strong>S/ {{ datos.turno.total | number: '1.2-2' }}</strong></div>
+          @for (m of metodos; track m.id) {
+            <div class="cb-arqueo-fila cb-arqueo-metodo"><span><i class="bi {{ m.icono }}" aria-hidden="true"></i> {{ m.nombre }}</span><span>S/ {{ datos.turno.porMetodo[m.id] | number: '1.2-2' }}</span></div>
+          }
+        </div>
+
+        <div class="adm-fila-2">
+          <div class="adm-campo">
+            <label for="cierre-fondo">Fondo inicial</label>
+            <div class="adm-campo-prefijo"><span>S/</span>
+              <input id="cierre-fondo" type="number" min="0" step="0.10" inputmode="decimal" placeholder="0.00" [(ngModel)]="fondoInicial">
+            </div>
+            <p class="adm-ayuda">Sencillo con el que empezó la caja.</p>
+          </div>
+          <div class="adm-campo">
+            <label for="cierre-contado">Efectivo contado</label>
+            <div class="adm-campo-prefijo"><span>S/</span>
+              <input id="cierre-contado" type="number" min="0" step="0.10" inputmode="decimal" placeholder="0.00" [(ngModel)]="efectivoContado">
+            </div>
+            <p class="adm-ayuda">Todo el dinero en el cajón.</p>
+          </div>
+        </div>
+
+        <div class="cb-cuadre" [class]="'cb-cuadre is-' + estadoDiferencia(diferencia)" aria-live="polite">
+          <div class="cb-arqueo-fila"><span>Efectivo esperado</span><strong>S/ {{ efectivoEsperado | number: '1.2-2' }}</strong></div>
+          <small>Fondo inicial + cobros en efectivo</small>
+          @if (diferencia !== null) {
+            <div class="cb-cuadre-resultado">
+              @switch (estadoDiferencia(diferencia)) {
+                @case ('cuadra') { <i class="bi bi-check-circle-fill" aria-hidden="true"></i> La caja cuadra }
+                @case ('sobra') { <i class="bi bi-arrow-up-circle-fill" aria-hidden="true"></i> Sobran S/ {{ diferencia | number: '1.2-2' }} }
+                @case ('falta') { <i class="bi bi-exclamation-triangle-fill" aria-hidden="true"></i> Faltan S/ {{ -diferencia | number: '1.2-2' }} }
+              }
+            </div>
+          }
+        </div>
+
+        <div class="adm-campo">
+          <label for="cierre-nota">Nota <small>(opcional)</small></label>
+          <textarea id="cierre-nota" rows="2" maxlength="200" placeholder="Ej: se pagó un delivery con caja chica" [(ngModel)]="notaCierre"></textarea>
+        </div>
+
+        <div class="adm-panel-footer">
+          <button type="button" class="adm-btn-secundario" (click)="cerrarPanel()" [disabled]="cerrando">Cancelar</button>
+          <button type="button" class="adm-btn-primario" (click)="confirmarCierre()" [disabled]="cerrando || efectivoContado === null" [attr.aria-busy]="cerrando">
+            <i class="bi bi-safe2" aria-hidden="true"></i> {{ cerrando ? 'Cerrando…' : 'Confirmar cierre' }}
+          </button>
+        </div>
+      } @else {
+        <div class="cb-cierre-hecho">
+          <span class="cb-cierre-icono is-{{ estadoDiferencia(ultimoCierre.diferencia) }}" aria-hidden="true">
+            <i class="bi" [class.bi-check-lg]="estadoDiferencia(ultimoCierre.diferencia) === 'cuadra'" [class.bi-exclamation-lg]="estadoDiferencia(ultimoCierre.diferencia) !== 'cuadra'"></i>
+          </span>
+          <strong>{{ estadoDiferencia(ultimoCierre.diferencia) === 'cuadra' ? 'La caja cuadra' : (ultimoCierre.diferencia > 0 ? 'Sobrante de S/ ' : 'Faltante de S/ ') + (ultimoCierre.diferencia < 0 ? -ultimoCierre.diferencia : ultimoCierre.diferencia).toFixed(2) }}</strong>
+          <span>Cierre #{{ ultimoCierre.id }} · {{ ultimoCierre.hasta | date: 'dd/MM/yyyy h:mm a' }} · {{ ultimoCierre.usuario }}</span>
+        </div>
+        <div class="cb-arqueo">
+          <div class="cb-arqueo-fila"><span>Cobros</span><strong>{{ ultimoCierre.cantidad }}</strong></div>
+          <div class="cb-arqueo-fila"><span>Total cobrado</span><strong>S/ {{ ultimoCierre.total | number: '1.2-2' }}</strong></div>
+          @for (m of metodos; track m.id) {
+            <div class="cb-arqueo-fila cb-arqueo-metodo"><span>{{ m.nombre }}</span><span>S/ {{ ultimoCierre.porMetodo[m.id] | number: '1.2-2' }}</span></div>
+          }
+          <div class="cb-arqueo-fila"><span>Fondo inicial</span><span>S/ {{ ultimoCierre.fondoInicial | number: '1.2-2' }}</span></div>
+          <div class="cb-arqueo-fila"><span>Efectivo esperado</span><span>S/ {{ ultimoCierre.efectivoEsperado | number: '1.2-2' }}</span></div>
+          <div class="cb-arqueo-fila"><span>Efectivo contado</span><strong>S/ {{ ultimoCierre.efectivoContado | number: '1.2-2' }}</strong></div>
+          @if (ultimoCierre.nota) { <p class="cb-nota">“{{ ultimoCierre.nota }}”</p> }
+        </div>
+        <div class="adm-panel-footer">
+          <button type="button" class="adm-btn-secundario" (click)="imprimirCierre()"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir</button>
+          <button type="button" class="adm-btn-primario" (click)="panelCierre = false">Listo, nuevo turno</button>
+        </div>
+      }
+    </div>
+  </aside>
+}
+
+@if (mostrarModalSesion) {
+  <div class="adm-capa" (click)="mostrarModalSesion = false" aria-hidden="true"></div>
+  <div class="adm-modal" role="alertdialog" aria-modal="true" aria-labelledby="titulo-sesion-cb">
+    <span class="adm-modal-icono"><i class="bi bi-box-arrow-right" aria-hidden="true"></i></span>
+    <h2 id="titulo-sesion-cb">¿Cerrar sesión?</h2>
+    <p>Tendrás que ingresar de nuevo con tu usuario y contraseña.</p>
+    <div class="adm-modal-acciones">
+      <button type="button" class="adm-btn-secundario" (click)="mostrarModalSesion = false">Cancelar</button>
+      <button type="button" class="adm-btn-primario" (click)="confirmarCerrarSesion()">Cerrar sesión</button>
+    </div>
+  </div>
+}

@@ -170,6 +170,48 @@
         </table>
       }
     </section>
+
+    <section class="adm-card" aria-labelledby="titulo-cierres-caja">
+      <div class="adm-card-header">
+        <div>
+          <h2 id="titulo-cierres-caja">Cierres de caja</h2>
+          <p>Arqueos registrados por el cajero al terminar cada turno.</p>
+        </div>
+      </div>
+      @if (cierresCaja.length) {
+        <table class="adm-tabla">
+          <thead>
+            <tr>
+              <th scope="col">Cierre</th>
+              <th scope="col">Cajero</th>
+              <th scope="col" class="num">Cobros</th>
+              <th scope="col" class="num">Total</th>
+              <th scope="col" class="num est-ocultar-movil">Efectivo</th>
+              <th scope="col" class="num est-ocultar-movil">Digital</th>
+              <th scope="col" class="num">Diferencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (k of cierresCaja; track k.id) {
+              <tr [title]="k.nota || ''">
+                <td class="est-fecha-celda">{{ k.hasta | date: 'dd/MM/yyyy · h:mm a' }}</td>
+                <td>{{ k.usuario }}</td>
+                <td class="num">{{ k.cantidad }}</td>
+                <td class="num est-total">S/ {{ k.total | number: '1.2-2' }}</td>
+                <td class="num est-ocultar-movil">S/ {{ k.porMetodo.EFECTIVO | number: '1.2-2' }}</td>
+                <td class="num est-ocultar-movil">S/ {{ (k.porMetodo.TARJETA + k.porMetodo.YAPE + k.porMetodo.PLIN) | number: '1.2-2' }}</td>
+                <td class="num"><span class="est-dif is-{{ estadoDiferencia(k.diferencia) }}">{{ k.diferencia > 0 ? '+' : '' }}S/ {{ k.diferencia | number: '1.2-2' }}</span></td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      } @else {
+        <div class="adm-vacio">
+          <i class="bi bi-safe2" aria-hidden="true"></i>
+          <p>Aún no hay cierres de caja registrados.</p>
+        </div>
+      }
+    </section>
   </main>
 </div>
 

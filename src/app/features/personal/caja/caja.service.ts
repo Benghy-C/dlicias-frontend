@@ -3,6 +3,51 @@ import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
+export type MetodoCobro = 'EFECTIVO' | 'TARJETA' | 'YAPE' | 'PLIN';
+
+export interface CobroCaja {
+  id: number;
+  idPedido: number;
+  codigo: string;
+  cliente: string;
+  metodo: MetodoCobro;
+  monto: number;
+  comprobante: string | null;
+  comprobanteUrl: string | null;
+  usuario: string | null;
+  fecha: string;
+  /** true si ya pertenece a un cierre de caja anterior. */
+  cerrado: boolean;
+}
+
+export interface ResumenTurno {
+  cantidad: number;
+  total: number;
+  porMetodo: Record<MetodoCobro, number>;
+  desde: string | null;
+}
+
+export interface JornadaCaja {
+  fecha: string;
+  cobros: CobroCaja[];
+  turno: ResumenTurno;
+}
+
+export interface CierreCaja {
+  id: number;
+  usuario: string;
+  desde: string | null;
+  hasta: string;
+  cantidad: number;
+  total: number;
+  porMetodo: Record<MetodoCobro, number>;
+  fondoInicial: number;
+  efectivoEsperado: number;
+  efectivoContado: number;
+  diferencia: number;
+  nota: string | null;
+}
+
 @Injectable({ providedIn: 'root' })
 export class CajaService {
   private readonly baseUrl = environment.apiUrl;
@@ -53,5 +98,18 @@ export class CajaService {
     }
     return this.http.get<{ comprobante: string; pdf: string; yaExistia?: string }>(
       `${this.baseUrl}/pagos/imprimir/${idPedido}/${idTipoComprobante}`, { params });
+  }
+
+  // ===== Cobros del turno y cierre de caja =====
+  jornada() {
+    return this.http.get<JornadaCaja>(`${this.baseUrl}/caja/jornada`);
+  }
+
+  cerrarCaja(datos: { fondoInicial: number; efectivoContado: number; nota: string }) {
+    return this.http.post<CierreCaja>(`${this.baseUrl}/caja/cierre`, datos);
+  }
+
+  cierres(limite = 10) {
+    return this.http.get<CierreCaja[]>(`${this.baseUrl}/caja/cierres`, { params: { limite } });
   }
 }

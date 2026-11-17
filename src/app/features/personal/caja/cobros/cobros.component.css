@@ -1,0 +1,102 @@
+/* ===== Resumen del turno ===== */
+.cb-resumen { display: grid; grid-template-columns: minmax(220px, .9fr) minmax(0, 2fr); gap: 14px; margin-bottom: 20px; }
+.cb-total {
+  display: flex; flex-direction: column; justify-content: center; gap: 4px;
+  padding: 20px 22px; border-radius: 16px;
+  background: linear-gradient(135deg, #15803d, #166534); color: #fff;
+}
+.cb-etiqueta { font-size: .78rem; font-weight: 600; letter-spacing: .04em; opacity: .85; text-transform: uppercase; }
+.cb-total strong { font-size: clamp(1.8rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.cb-sub { font-size: .82rem; opacity: .9; }
+
+.cb-metodos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.cb-metodo {
+  display: flex; align-items: center; gap: 12px; min-width: 0;
+  padding: 14px 16px; border: 1px solid var(--cliente-borde); border-radius: 14px;
+  background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.cb-metodo:hover { border-color: #d9cfc7; }
+.cb-metodo.is-activo { border-color: var(--cliente-naranja); box-shadow: 0 0 0 3px #ff5e0022; }
+.cb-metodo-icono { width: 40px; height: 40px; flex-shrink: 0; display: grid; place-items: center; border-radius: 12px; font-size: 1.1rem; }
+.cb-metodo-texto { display: flex; flex-direction: column; min-width: 0; line-height: 1.25; }
+.cb-metodo-texto span { color: var(--adm-texto-suave); font-size: .8rem; }
+.cb-metodo-texto strong { overflow: hidden; font-size: 1.1rem; text-overflow: ellipsis; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* Colores por método */
+.m-EFECTIVO { background: #e8f6ee; color: #1e7a46; }
+.m-TARJETA { background: #e8f0fe; color: #1d5fd1; }
+.m-YAPE { background: #f3e8ff; color: #7e22ce; }
+.m-PLIN { background: #e0f7fa; color: #0e7490; }
+
+/* ===== Lista ===== */
+.cb-badge { margin-left: 4px; padding: 1px 6px; border-radius: 999px; background: #e9e3de; font-size: .72rem; }
+.cb-tabla .cb-pedido { font-weight: 700; font-variant-numeric: tabular-nums; }
+.cb-hora { color: var(--adm-texto-suave); white-space: nowrap; }
+.cb-comprobante { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.cb-monto { font-weight: 700; }
+.cb-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: .78rem; font-weight: 600; white-space: nowrap; }
+.cb-chip-cerrado { margin-left: 6px; padding: 2px 7px; border-radius: 999px; background: #f3efeb; color: var(--adm-texto-tenue); font-size: .7rem; font-weight: 600; }
+.cb-cerrado td { color: var(--adm-texto-tenue); }
+.adm-vacio a { color: var(--cliente-naranja); font-weight: 600; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.cb-dif { font-weight: 700; white-space: nowrap; }
+.cb-cierres td { white-space: nowrap; }
+.cb-dif.is-cuadra { color: #1e7a46; }
+.cb-dif.is-sobra { color: #1d5fd1; }
+.cb-dif.is-falta { color: var(--cliente-rojo); }
+
+/* ===== Panel de cierre ===== */
+.cb-arqueo { display: flex; flex-direction: column; gap: 2px; padding: 14px 16px; border: 1px solid var(--cliente-borde); border-radius: 12px; background: var(--adm-superficie-suave); }
+.cb-arqueo-fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 30px; font-size: .9rem; }
+.cb-arqueo-fila strong { font-variant-numeric: tabular-nums; }
+.cb-arqueo-metodo { color: var(--adm-texto-suave); font-size: .84rem; }
+.cb-arqueo-metodo i { margin-right: 4px; }
+.cb-nota { margin: 8px 0 0; color: var(--adm-texto-suave); font-size: .85rem; font-style: italic; }
+
+.cb-cuadre { padding: 14px 16px; border: 1px solid var(--cliente-borde); border-radius: 12px; }
+.cb-cuadre small { color: var(--adm-texto-tenue); font-size: .76rem; }
+.cb-cuadre-resultado { display: flex; align-items: center; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--adm-linea); font-weight: 700; }
+.cb-cuadre.is-cuadra { border-color: #bfe5cf; background: #f3fbf6; }
+.cb-cuadre.is-cuadra .cb-cuadre-resultado { color: #1e7a46; }
+.cb-cuadre.is-sobra { border-color: #c7d8fb; background: #f4f8ff; }
+.cb-cuadre.is-sobra .cb-cuadre-resultado { color: #1d5fd1; }
+.cb-cuadre.is-falta { border-color: #f5c6cc; background: #fff5f6; }
+.cb-cuadre.is-falta .cb-cuadre-resultado { color: var(--cliente-rojo); }
+
+.cb-cierre-hecho { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0 4px; text-align: center; }
+.cb-cierre-hecho strong { font-size: 1.15rem; }
+.cb-cierre-hecho > span:last-child { color: var(--adm-texto-suave); font-size: .82rem; }
+.cb-cierre-icono { width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 6px; border-radius: 50%; font-size: 1.5rem; }
+.cb-cierre-icono.is-cuadra { background: #e8f6ee; color: #1e7a46; }
+.cb-cierre-icono.is-sobra { background: #e8f0fe; color: #1d5fd1; }
+.cb-cierre-icono.is-falta { background: #fdeef0; color: var(--cliente-rojo); }
+
+/* ===== Responsive ===== */
+@media (max-width: 1100px) {
+  .cb-resumen { grid-template-columns: 1fr; }
+}
+@media (max-width: 760px) {
+  .cb-metodos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cb-ocultar-movil { display: none; }
+  /* Celular: cada cobro es una tarjeta (pedido y monto arriba; hora, comprobante y método abajo). */
+  .cb-tabla thead { display: none; }
+  .cb-tabla, .cb-tabla tbody { display: block; }
+  .cb-tabla tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 12px 14px; border-top: 1px solid var(--adm-linea); }
+  .cb-tabla tr::before { content: ''; order: 4; flex-basis: 100%; height: 0; }
+  .cb-tabla td { padding: 0; border: 0; }
+  .cb-tabla .cb-pedido { order: 1; flex: 1; font-size: 1rem; }
+  .cb-tabla .cb-monto { order: 2; font-size: 1rem; }
+  .cb-tabla .adm-celda-acciones { order: 3; width: auto; }
+  .cb-tabla .adm-celda-acciones .adm-btn-icono { width: 34px; height: 34px; }
+  .cb-tabla .cb-hora { order: 5; font-size: .82rem; }
+  .cb-tabla .cb-comprobante { order: 6; font-size: .82rem; }
+  .cb-tabla .cb-met { order: 7; margin-left: auto; }
+}
+
+/* Impresión del cierre: solo el panel. */
+@media print {
+  :host ::ng-deep app-personal-sidebar, .adm-main, .adm-capa, .adm-panel-footer, .adm-panel-header button { display: none !important; }
+  .adm-panel { position: static; width: 100%; box-shadow: none; }
+}
