@@ -41,7 +41,7 @@ export class MenuComponent implements OnInit {
   private readonly tituloInicio = viewChild<ElementRef<HTMLHeadingElement>>('tituloInicio');
   readonly mostrarBotonSubir = signal(false);
   readonly heroVideoSource = typeof window !== 'undefined' && window.matchMedia('(max-width: 767px)').matches
-    ? 'portada/delicias-mitad-y-mitad-mobile.mp4'
+    ? 'portada/delicias-mitad-y-mitad-movil.mp4'
     : 'portada/delicias-mitad-y-mitad.mp4';
   private readonly autoplayHero = typeof window !== 'undefined'
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
