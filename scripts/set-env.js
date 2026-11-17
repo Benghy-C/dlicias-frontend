@@ -41,6 +41,12 @@ const geoapifyApiKey = process.env.GEOAPIFY_API_KEY?.trim() || '';
 const googleMapsKey = process.env.GOOGLE_MAPS_API_KEY?.trim() || '';
 // Enlace al Libro de Reclamaciones virtual (por ejemplo, el de "Tu Libro de Reclamaciones" de Indecopi).
 const libroReclamacionesUrl = process.env.LIBRO_RECLAMACIONES_URL?.trim() || '';
+// Google Analytics 4 (ID de medición G-...). Sin la variable no se carga la etiqueta, por ejemplo en local.
+const gaMeasurementId = process.env.GA_MEASUREMENT_ID?.trim().toUpperCase() || '';
+
+if (gaMeasurementId && !/^G-[A-Z0-9]+$/.test(gaMeasurementId)) {
+  throw new Error('GA_MEASUREMENT_ID debe tener el formato G-XXXXXXXXXX.');
+}
 
 if (isVercel && !geoapifyApiKey && !googleMapsKey) {
   console.warn('[set-env.js] Sin GEOAPIFY_API_KEY ni GOOGLE_MAPS_API_KEY: el mapa de entrega no estará disponible.');
@@ -53,7 +59,8 @@ const envConfigFile = `export const environment = {
   wsUrl: ${JSON.stringify(wsUrl)},
   geoapifyApiKey: ${JSON.stringify(geoapifyApiKey)},
   googleMapsKey: ${JSON.stringify(googleMapsKey)},
-  libroReclamacionesUrl: ${JSON.stringify(libroReclamacionesUrl)}
+  libroReclamacionesUrl: ${JSON.stringify(libroReclamacionesUrl)},
+  gaMeasurementId: ${JSON.stringify(gaMeasurementId)}
 };
 `;
 

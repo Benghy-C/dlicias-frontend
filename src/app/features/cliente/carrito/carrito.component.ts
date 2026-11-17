@@ -15,6 +15,7 @@ import { cargarPayform, liberarPayform, montarCamposNiubiz } from './integration
 import { DireccionEntrega, DireccionEntregaComponent } from './direccion-entrega/direccion-entrega.component';
 import { FacturaRucService, rucValido } from '../../../shared/services/factura-ruc.service';
 import { HorarioService } from '../horario.service';
+import { AnaliticaService, ProductoAnalitica } from '../../../core/analitica/analitica.service';
 
 const AGREGAR_DIRECCION = 'Añadir nueva dirección...';
 
@@ -32,6 +33,7 @@ function esDireccionObsoleta(direccion: string) {
 export class CarritoComponent implements OnInit, OnDestroy {
 
   onlinePaymentsEnabled = false;
+  private readonly analitica = inject(AnaliticaService);
 
   carrito: any[] = [];
   total = 0;
@@ -146,6 +148,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
     this.horario.actualizar(true);
     this.horario.vigilar();
     this.cargarCarrito();
+    this.analitica.verCarrito(this.productosAnalitica());
     this.cargarDireccionesCliente();
     this.cargarDatosFrecuentes();
     if (environment.onlinePaymentsEnabled && this.sesionActiva) {
@@ -353,7 +356,8 @@ export class CarritoComponent implements OnInit, OnDestroy {
   }
 
   eliminarProducto(index: number) {
-    this.carrito.splice(index, 1);
+    const [eliminado] = this.carrito.splice(index, 1);
+    if (eliminado) this.analitica.quitarDelCarrito(this.productoAnalitica(eliminado));
     this.actualizarStorage();
     this.notify('Producto eliminado', '', 'warn', 1500);
   }
@@ -366,12 +370,14 @@ export class CarritoComponent implements OnInit, OnDestroy {
   aumentarCantidad(index: number) {
     this.carrito[index].cantidad++;
     this.actualizarStorage();
+    this.analitica.agregarAlCarrito(this.productoAnalitica(this.carrito[index], 1));
   }
 
   disminuirCantidad(index: number) {
     if (this.carrito[index].cantidad > 1) {
       this.carrito[index].cantidad--;
       this.actualizarStorage();
+      this.analitica.quitarDelCarrito(this.productoAnalitica(this.carrito[index], 1));
     }
   }
 
@@ -415,6 +421,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
 
     if (this.cerrado) {
       const estado = this.horario.estado();
+      this.analitica.pedidoFueraDeHorario(estado?.pausado ? 'pausa' : 'cerrado');
       this.notify(estado?.pausado ? 'Pedidos en pausa' : 'Ahora estamos cerrados', estado?.detalle ?? '', 'warn');
       return;
     }
@@ -430,6 +437,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
     this.errorPago.set('');
     this.titular = [cliente.nombre, cliente.apellido].filter(Boolean).join(' ');
     this.mostrarModalPago = true;
+    this.analitica.iniciarPago(this.productosAnalitica());
     this.cargarTipos();
   }
 
@@ -486,6 +494,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
     }
 
     this.errorPago.set('');
+    if (!this.formularioTarjeta) this.analitica.elegirMetodoPago(enLinea ? 'tarjeta' : 'efectivo', this.productosAnalitica());
     if (enLinea && this.formularioTarjeta) {
       await this.pagarConTarjeta();
       return;
@@ -505,6 +514,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
         const campos = await firstValueFrom(from(montarCamposNiubiz(payform, sesion)).pipe(timeout(15_000)));
         this.formularioTarjeta = { idPedido, payform, campos };
       } else {
+        this.analitica.compra(idPedido, 'efectivo', this.productosAnalitica());
         this.finalizarFlow('success', '¡Pedido Recibido!', 'Tu orden ha sido enviada a cocina (Pago Efectivo).');
       }
     } catch (error) {
@@ -512,6 +522,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
       if (etapa === 'crear') {
         const respuesta = error as { status?: number; error?: { cobertura?: string; horario?: string } } | null;
         if (respuesta?.status === 409 && respuesta.error?.horario) {
+          this.analitica.pedidoFueraDeHorario('cerrado');
           this.mostrarModalPago = false;
           this.horario.actualizar(true);
           this.notify('No podemos recibir tu pedido ahora', respuesta.error.horario, 'warn');
@@ -561,6 +572,7 @@ export class CarritoComponent implements OnInit, OnDestroy {
         idPedido: formulario.idPedido, transactionToken: formulario.token
       }).pipe(timeout(50_000)));
       this.reiniciarFormulario();
+      this.analitica.compra(formulario.idPedido, 'tarjeta', this.productosAnalitica());
       this.finalizarFlow('success', 'Pago confirmado', 'Tu pedido fue enviado a cocina.');
     } catch (error) {
       this.errorPago.set(formulario.token
@@ -628,6 +640,15 @@ export class CarritoComponent implements OnInit, OnDestroy {
       throw new Error('El servidor no devolvió un pedido válido');
     }
     return pedido.id;
+  }
+
+  // ANALÍTICA
+  private productoAnalitica(producto: any, cantidad = Number(producto.cantidad)): ProductoAnalitica {
+    return { idProducto: Number(producto.idProducto || producto.id), nombre: String(producto.nombre ?? ''), precio: Number(producto.precio), cantidad };
+  }
+
+  private productosAnalitica(): ProductoAnalitica[] {
+    return this.carrito.map(producto => this.productoAnalitica(producto));
   }
 
   // FINAL FLOW

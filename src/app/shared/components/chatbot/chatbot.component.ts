@@ -3,6 +3,7 @@ import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
+import { AnaliticaService } from '../../../core/analitica/analitica.service';
 
 const MENSAJES_DE_CONTEXTO = 8;
 
@@ -20,6 +21,7 @@ interface Mensaje {
 })
 export class ChatbotComponent {
   private readonly http = inject(HttpClient);
+  private readonly analitica = inject(AnaliticaService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -96,6 +98,7 @@ export class ChatbotComponent {
       .map(m => ({ rol: m.emisor === 'user' ? 'user' : 'assistant', texto: m.texto }));
 
     this.mensajes.push({ emisor: 'user', texto });
+    this.analitica.mensajePolloBot();
     this.mensajeUsuario = '';
     this.cargando = true;
     this.actualizarConversacion();

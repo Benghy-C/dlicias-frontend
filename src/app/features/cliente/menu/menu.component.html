@@ -44,13 +44,13 @@
 
       <fieldset class="category-bar">
         <legend class="visually-hidden">Filtrar productos por categoría</legend>
-        <button type="button" aria-controls="catalog-products" [attr.aria-pressed]="selectedCategory === 0" (click)="selectedCategory = 0">
+        <button type="button" aria-controls="catalog-products" [attr.aria-pressed]="selectedCategory === 0" (click)="seleccionarCategoria(0)">
           <i class="category-icon fa-solid fa-utensils" aria-hidden="true"></i>
           <span>Todo</span>
         </button>
         @for (category of categories; track category.id) {
           <button type="button" aria-controls="catalog-products" [attr.aria-pressed]="selectedCategory === category.id"
-            (click)="selectedCategory = category.id">
+            (click)="seleccionarCategoria(category.id)">
             <i class="category-icon fa-solid" [ngClass]="category.icon" aria-hidden="true"></i>
             <span>{{ category.name }}</span>
           </button>

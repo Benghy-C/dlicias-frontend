@@ -78,6 +78,11 @@ const DOCUMENTOS: Record<string, Documento> = {
       { titulo: '7. Seguridad', parrafos: [
         'Usamos conexiones cifradas (HTTPS), contraseñas protegidas con cifrado y acceso restringido a la información.',
       ] },
+      { titulo: '8. Medición del sitio web (Google Analytics)', parrafos: [
+        'Usamos Google Analytics 4 con fines estadísticos, para saber cómo se usa el sitio: páginas visitadas, productos vistos y agregados al carrito, compras realizadas, método de pago elegido y tipo de dispositivo. Con esta información mejoramos la carta y el proceso de compra.',
+        'Google Analytics guarda cookies en tu navegador. No le enviamos tu nombre, documento, correo, teléfono ni dirección: cada pedido se identifica solo con un código interno.',
+        'Puedes bloquear estas cookies desde la configuración de tu navegador o con el complemento de inhabilitación de Google Analytics (tools.google.com/dlpage/gaoptout).',
+      ] },
     ],
   },
 };
@@ -92,6 +97,6 @@ export class LegalComponent {
   protected readonly tipo: string = inject(ActivatedRoute).snapshot.data['tipo'];
   protected readonly documento = DOCUMENTOS[this.tipo];
   protected readonly libroExterno = environment.libroReclamacionesUrl;
-  protected readonly actualizado = '16 de noviembre de 2026';
+  protected readonly actualizado = '17 de noviembre de 2026';
   protected readonly contacto = CONTACTO;
 }

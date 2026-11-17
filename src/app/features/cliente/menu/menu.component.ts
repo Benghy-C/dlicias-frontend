@@ -11,6 +11,7 @@ import { AdministracionService } from '../../personal/administracion/administrac
 
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { CATALOG_CATEGORIES } from './catalogo';
+import { AnaliticaService, ProductoAnalitica } from '../../../core/analitica/analitica.service';
 
 interface MenuProduct {
   id: number | null;
@@ -68,6 +69,7 @@ export class MenuComponent implements OnInit {
   }
 
   private readonly carritoStorage = inject(CarritoStorage);
+  private readonly analitica = inject(AnaliticaService);
   readonly cartCount = this.carritoStorage.count;
   readonly cartTotal = this.carritoStorage.total;
   readonly cantidades = computed(() => {
@@ -123,6 +125,11 @@ export class MenuComponent implements OnInit {
           }];
         });
         this.catalogStatus = 'ready';
+        this.analitica.registrarCategorias(this.products.map(product => ({
+          id: product.id,
+          categoria: this.categories.find(category => category.id === product.category)?.name,
+        })));
+        this.medirCarta();
         this.cdr.markForCheck();
       },
       error: () => {
@@ -130,6 +137,22 @@ export class MenuComponent implements OnInit {
         this.cdr.markForCheck();
       },
     });
+  }
+
+  seleccionarCategoria(idCategoria: number) {
+    if (this.selectedCategory === idCategoria) return;
+    this.selectedCategory = idCategoria;
+    this.medirCarta();
+  }
+
+  private medirCarta() {
+    if (this.catalogStatus !== 'ready') return;
+    const disponibles = this.filteredProducts.filter(product => product.id !== null && !this.agotado(product));
+    this.analitica.verCarta(this.activeCategory?.name ?? 'Carta completa', disponibles.map(product => this.paraAnalitica(product, 1)));
+  }
+
+  private paraAnalitica(product: MenuProduct, cantidad: number): ProductoAnalitica {
+    return { idProducto: product.id ?? 0, nombre: product.name, precio: product.price, cantidad };
   }
 
   /** Sin stock o marcado "Agotado hoy" por el administrador. */
@@ -156,6 +179,7 @@ export class MenuComponent implements OnInit {
     }
 
     this.carritoStorage.guardar(carrito);
+    this.analitica.agregarAlCarrito(this.paraAnalitica(product, 1));
   }
 
   quitarDelCarrito(product: MenuProduct) {
@@ -167,6 +191,7 @@ export class MenuComponent implements OnInit {
     if (carrito[indice].cantidad > 1) carrito[indice].cantidad--;
     else carrito.splice(indice, 1);
     this.carritoStorage.guardar(carrito);
+    this.analitica.quitarDelCarrito(this.paraAnalitica(product, 1));
   }
 
   // --- METODOS MODAL ---

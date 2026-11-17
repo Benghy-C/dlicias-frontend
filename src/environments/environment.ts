@@ -5,5 +5,6 @@ export const environment = {
   wsUrl: "ws://localhost:8080",
   geoapifyApiKey: "",
   googleMapsKey: "",
-  libroReclamacionesUrl: ""
+  libroReclamacionesUrl: "",
+  gaMeasurementId: ""
 };

@@ -11,6 +11,7 @@ import { ClienteService } from '../cliente.service';
 import { Subscription, firstValueFrom } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { PedidoRealtimeService } from '../../../core/realtime/pedido-realtime.service';
+import { AnaliticaService } from '../../../core/analitica/analitica.service';
 
 interface DetalleHistorial {
   cantidad: number;
@@ -64,6 +65,7 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
   private readonly clienteService = inject(ClienteService);
   private readonly pedidoRealtime = inject(PedidoRealtimeService);
   private readonly cdr = inject(ChangeDetectorRef);
+  private readonly analitica = inject(AnaliticaService);
 
   protected readonly pasos = PASOS;
   protected readonly telefono = '+51987654321';
@@ -174,6 +176,7 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
     this.cerrarModalCancelacion();
     this.http.put(`${environment.apiUrl}/pedidos/cancelar/${pedido.id}`, {}).subscribe({
       next: () => {
+        this.analitica.cancelarPedido(pedido.id, Number(pedido.totalPedido) || 0);
         this.notify('Pedido cancelado', `El pedido #${pedido.codigo ?? pedido.numeroPedidoCliente} fue cancelado.`, 'success', 2600);
         this.pedidos.update(lista => lista.map(p => p.id === pedido.id ? { ...p, estado: { id: 4, nombre: 'Cancelado' } } : p));
         this.cdr.markForCheck();
@@ -225,6 +228,7 @@ export class MisPedidosComponent implements OnInit, OnDestroy {
         return;
       }
       this.carritoStorage.guardar(carrito);
+      this.analitica.volverAPedir(pedido.id);
       this.notify('Agregado al carrito', faltantes > 0
         ? 'Algunos productos no están disponibles y no se agregaron.'
         : 'Revisa tu carrito y confirma el pedido.', faltantes > 0 ? 'warn' : 'success', 3200);

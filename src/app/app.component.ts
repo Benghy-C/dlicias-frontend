@@ -5,6 +5,7 @@ import { ChatbotComponent } from './shared/components/chatbot/chatbot.component'
 import { filter } from 'rxjs/operators';
 import { ClienteService } from './features/cliente/cliente.service';
 import { esRutaPersonal } from './features/personal/acceso/personal-access';
+import { AnaliticaService } from './core/analitica/analitica.service';
 
 @Component({
   selector: 'app-root',
@@ -18,7 +19,13 @@ export class AppComponent implements OnInit {
   private sesionClienteValidada = false;
   private readonly destroyRef = inject(DestroyRef);
 
-  constructor(private readonly router: Router, private readonly clienteService: ClienteService) {}
+  constructor(
+    private readonly router: Router,
+    private readonly clienteService: ClienteService,
+    analitica: AnaliticaService,
+  ) {
+    analitica.iniciar();
+  }
 
   ngOnInit() {
     this.router.events.pipe(

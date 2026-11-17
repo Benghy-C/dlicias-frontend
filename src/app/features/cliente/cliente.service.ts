@@ -1,6 +1,7 @@
 import { CarritoStorage } from './carrito/carrito.storage';
 import { environment } from 'src/environments/environment';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
+import { AnaliticaService } from '../../core/analitica/analitica.service';
 import { HttpClient } from '@angular/common/http';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 
@@ -32,6 +33,8 @@ export class ClienteService {
   // Inicializa basado en si existe el token
   private readonly isLoggedInSubject = new BehaviorSubject<boolean>(this.hasToken());
   public isLoggedIn$ = this.isLoggedInSubject.asObservable();
+
+  private readonly analitica = inject(AnaliticaService);
 
   constructor(private readonly http: HttpClient, private readonly carritoStorage: CarritoStorage) {}
   
@@ -81,6 +84,7 @@ export class ClienteService {
           localStorage.setItem('cliente', JSON.stringify(response.cliente)); 
           this.carritoStorage.incorporarInvitado();
           this.isLoggedInSubject.next(true);
+          this.analitica.inicioDeSesion();
         }
       })
     );

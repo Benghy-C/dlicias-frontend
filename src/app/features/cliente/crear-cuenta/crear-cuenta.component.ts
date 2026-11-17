@@ -1,7 +1,8 @@
 import { RouterLink } from '@angular/router';
 import { ModalDirective } from '../../../shared/directives/modal.directive';
 import { environment } from 'src/environments/environment';
-import { Component, ChangeDetectorRef, ViewChild, ElementRef } from '@angular/core';
+import { Component, ChangeDetectorRef, ViewChild, ElementRef, inject } from '@angular/core';
+import { AnaliticaService } from '../../../core/analitica/analitica.service';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -64,6 +65,8 @@ export class CrearCuentaComponent {
     { id: 1, nombreDocumento: 'DNI' },
     { id: 2, nombreDocumento: 'CE' }
   ];
+
+  private readonly analitica = inject(AnaliticaService);
 
   constructor(private readonly router: Router, private readonly http: HttpClient, private readonly cdr: ChangeDetectorRef) {}
 
@@ -356,6 +359,7 @@ export class CrearCuentaComponent {
     this.http.post(this.baseUrl + '/crear', this.cliente).subscribe({
       next: () => {
         this.correoRegistrado = correo;
+        this.analitica.registro(tipoDocumentoTexto === 'CE' ? 'ce' : 'dni');
 
         this.mostrarModal('success', 'Cuenta creada', 'Inicia sesión para hacer tu primer pedido.');
         this.cdr.detectChanges();
