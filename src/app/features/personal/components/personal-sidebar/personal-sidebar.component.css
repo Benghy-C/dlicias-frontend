@@ -33,7 +33,45 @@
 .as-brand-text { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; line-height: 1.2; }
 .as-brand-name { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
 .as-brand-name strong { color: var(--cliente-naranja); }
-.as-brand-sub { color: #6b625c; font-size: .82rem; font-weight: 500; }
+/* Insignia del área (Caja, Cocina…): color propio para distinguir cada sistema. */
+.as-sidebar { position: relative; }
+.as-sidebar::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--area-color, #3b302a);
+}
+.as-area {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 14px 5px 8px;
+  border: 1px solid color-mix(in srgb, var(--area-color) 22%, transparent);
+  border-radius: 999px;
+  background: var(--area-fondo, #efeae6);
+  color: var(--area-color, #3b302a);
+  font-size: .78rem;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.as-area i {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--area-color, #3b302a);
+  color: #fff;
+  font-size: .72rem;
+}
+/* Alto suficiente para que no se corten las tildes de las mayúsculas (Ó). */
+.as-area-texto { overflow: hidden; padding-top: 3px; line-height: 1.25; text-overflow: ellipsis; }
 
 .as-nav { display: flex; flex-direction: column; gap: 4px; }
 
@@ -92,6 +130,10 @@
   .as-brand-text, .as-label, .as-user-text { display: none; }
   .as-link { justify-content: center; width: 48px; padding: 0; }
   .as-user { padding: 4px 0; }
+  /* Menú angosto: la insignia queda solo con el ícono del área. */
+  .as-area { padding: 4px; border-radius: 50%; }
+  .as-area i { width: 26px; height: 26px; font-size: .8rem; }
+  .as-area-texto { display: none; }
 }
 
 @media (max-width: 640px) {

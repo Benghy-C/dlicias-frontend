@@ -89,3 +89,4 @@
   .cj-exito-acciones { flex-direction: column; width: 100%; }
   .cj-exito-acciones > * { justify-content: center; }
 }
+.cj-exito-nota { display: flex; align-items: flex-start; gap: 8px; max-width: 460px; margin: 8px 0 0; padding: 10px 14px; border-radius: 10px; background: #eef4ff; color: #274b8a; font-size: .84rem; text-align: left; }

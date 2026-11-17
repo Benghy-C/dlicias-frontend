@@ -42,7 +42,9 @@ export class CajaComponent implements OnInit {
   ] as const;
   readonly montoBoletaConDocumento = 700;
   /** Resultado del último cobro: se muestra hasta que el cajero pase al siguiente pedido. */
-  cobroExitoso: { codigo: string; comprobante: string; pdf: string; tipo: string; total: number; metodo: string } | null = null;
+  cobroExitoso: {
+    codigo: string; comprobante: string; pdf: string; tipo: string; total: number; metodo: string; yaExistia: boolean;
+  } | null = null;
   subtotal = 0;
   igv = 0;
   total = 0;
@@ -323,7 +325,9 @@ export class CajaComponent implements OnInit {
           codigo: pedido.codigo ?? String(pedido.id),
           comprobante: emitido.comprobante,
           pdf: emitido.pdf,
-          tipo: esFactura ? 'Factura' : 'Boleta',
+          // Si el pedido ya tenía comprobante (por ejemplo, pagado en la web), se muestra ese y no se emite otro.
+          yaExistia: emitido.yaExistia === 'true',
+          tipo: emitido.comprobante?.startsWith('F') ? 'Factura' : 'Boleta',
           total: this.total,
           metodo: this.metodosPago.find(m => m.id === +this.metodoPago)?.nombre ?? '',
         };

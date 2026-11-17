@@ -51,7 +51,7 @@ export class CajaService {
     if (boleta) {
       params = params.set('tipoDocumento', boleta.tipoDocumento).set('documento', boleta.documento).set('nombre', boleta.nombre);
     }
-    return this.http.get<{ comprobante: string; pdf: string }>(
+    return this.http.get<{ comprobante: string; pdf: string; yaExistia?: string }>(
       `${this.baseUrl}/pagos/imprimir/${idPedido}/${idTipoComprobante}`, { params });
   }
 }
