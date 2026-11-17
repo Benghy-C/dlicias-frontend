@@ -40,12 +40,18 @@ export class CajaService {
 
   // Imprimir comprobante (abrir PDF)
   // En factura se envían los datos del adquirente; el backend vuelve a validar el RUC.
+  /** Emite la boleta o factura en Nubefact. Devuelve el número del comprobante y el enlace a su PDF. */
   imprimirComprobante(idPedido: number, idTipoComprobante: number, metodoPago: number,
-    factura?: { ruc: string; razonSocial: string; direccion: string }) {
+    factura?: { ruc: string; razonSocial: string; direccion: string },
+    boleta?: { tipoDocumento: string; documento: string; nombre: string }) {
     let params = new HttpParams().set('metodoPago', metodoPago);
     if (factura) {
       params = params.set('ruc', factura.ruc).set('razonSocial', factura.razonSocial).set('direccion', factura.direccion);
     }
-    return this.http.get(`${this.baseUrl}/pagos/imprimir/${idPedido}/${idTipoComprobante}`, { params, responseType: 'text' });
+    if (boleta) {
+      params = params.set('tipoDocumento', boleta.tipoDocumento).set('documento', boleta.documento).set('nombre', boleta.nombre);
+    }
+    return this.http.get<{ comprobante: string; pdf: string }>(
+      `${this.baseUrl}/pagos/imprimir/${idPedido}/${idTipoComprobante}`, { params });
   }
 }

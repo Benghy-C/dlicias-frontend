@@ -22,7 +22,29 @@
       </div>
     </form>
 
-    @if (!pedido) {
+    @if (!pedido && cobroExitoso; as c) {
+      <section class="adm-card cj-exito" aria-live="polite" aria-labelledby="titulo-exito">
+        <span class="cj-exito-icono" aria-hidden="true"><i class="bi bi-check-lg"></i></span>
+        <h2 id="titulo-exito">Cobro registrado</h2>
+        <p>Pedido <strong>#{{ c.codigo }}</strong> · S/ {{ c.total | number: '1.2-2' }} · {{ c.metodo }}</p>
+        <div class="cj-exito-comprobante">
+          <i class="bi bi-file-earmark-text" aria-hidden="true"></i>
+          <div>
+            <span>{{ c.tipo }} electrónica</span>
+            <strong>{{ c.comprobante }}</strong>
+          </div>
+        </div>
+        <div class="cj-exito-acciones">
+          <a class="adm-btn-primario" [href]="c.pdf" target="_blank" rel="noopener">
+            <i class="bi bi-printer" aria-hidden="true"></i> Ver e imprimir comprobante
+          </a>
+          <button type="button" class="adm-btn-secundario" (click)="cobrarOtro()">
+            <i class="bi bi-arrow-right" aria-hidden="true"></i> Cobrar otro pedido
+          </button>
+        </div>
+        <small>El PDF se abre en una pestaña nueva desde Nubefact. El pedido ya quedó como completado.</small>
+      </section>
+    } @else if (!pedido) {
       <div class="adm-card">
         <div class="adm-vacio">
           <i class="bi bi-receipt" aria-hidden="true"></i>
@@ -60,7 +82,7 @@
                     <label for="caja-ruc">RUC del cliente</label>
                     <div class="cj-ruc">
                       <input id="caja-ruc" type="text" inputmode="numeric" maxlength="11" autocomplete="off" placeholder="11 dígitos"
-                        [ngModel]="ruc" (ngModelChange)="alCambiarRuc($event)" (keydown.enter)="validarRuc()"
+                        #campoRuc [ngModel]="ruc" (ngModelChange)="alCambiarRuc($event, campoRuc)" (keydown.enter)="validarRuc()"
                         [attr.aria-invalid]="rucError ? true : null" aria-describedby="caja-ruc-ayuda">
                       <button type="button" class="adm-btn-secundario" (click)="validarRuc()" [disabled]="validandoRuc || ruc.length !== 11" [attr.aria-busy]="validandoRuc">
                         @if (rucVerificado) { <i class="bi bi-check-circle-fill cj-ok" aria-hidden="true"></i> Validado }
@@ -87,15 +109,36 @@
                   }
                 </div>
               } @else {
-                <div class="cj-fila-cliente">
+                <div class="cj-boleta">
                   <div class="adm-campo">
-                    <label for="caja-documento">{{ pedido.cliente?.tipoDocumento?.nombreDocumento || 'Documento' }}</label>
-                    <input id="caja-documento" type="text" [value]="pedido.cliente?.numeroDocumento || '—'" readonly>
+                    <span class="cj-label">Documento del cliente</span>
+                    <div class="adm-segmentado cj-segmentado" role="radiogroup" aria-label="Documento del cliente">
+                      @for (t of tiposDocumentoBoleta; track t.id) {
+                        <button type="button" role="radio" [class.is-activo]="boletaTipoDoc === t.id" [attr.aria-checked]="boletaTipoDoc === t.id" (click)="cambiarTipoDocBoleta(t.id)">{{ t.texto }}</button>
+                      }
+                    </div>
                   </div>
-                  <div class="adm-campo">
-                    <label for="caja-cliente">Cliente</label>
-                    <input id="caja-cliente" type="text" [value]="((pedido.cliente?.nombre || '') + ' ' + (pedido.cliente?.apellido || '')).trim() || 'Clientes varios'" readonly>
-                  </div>
+                  @if (boletaTipoDoc !== 'NINGUNO') {
+                    <div class="cj-fila-cliente">
+                      <div class="adm-campo">
+                        <label for="caja-documento">{{ boletaTipoDoc === 'DNI' ? 'Número de DNI' : 'Número de carné' }}</label>
+                        <input id="caja-documento" type="text" autocomplete="off"
+                          [attr.inputmode]="boletaTipoDoc === 'DNI' ? 'numeric' : 'text'"
+                          [attr.maxlength]="boletaTipoDoc === 'DNI' ? 8 : 12"
+                          [placeholder]="boletaTipoDoc === 'DNI' ? '8 dígitos' : '8 a 12 caracteres'"
+                          #campoDocumento [ngModel]="boletaDocumento" (ngModelChange)="alCambiarDocumentoBoleta($event, campoDocumento)">
+                      </div>
+                      <div class="adm-campo">
+                        <label for="caja-cliente">Nombre del cliente</label>
+                        <input id="caja-cliente" type="text" maxlength="100" autocomplete="off" placeholder="Nombres y apellidos" [(ngModel)]="boletaNombre">
+                      </div>
+                    </div>
+                  } @else {
+                    <p class="cj-ayuda">La boleta saldrá a nombre de <strong>{{ ((pedido.cliente?.id !== 1 ? (pedido.cliente?.nombre || '') + ' ' + (pedido.cliente?.apellido || '') : '')).trim() || 'Clientes varios' }}</strong>. Pide el DNI si el cliente lo solicita; es obligatorio desde S/ 700.</p>
+                  }
+                  @if (errorBoleta && (boletaTipoDoc === 'NINGUNO' || boletaDocumento || boletaNombre)) {
+                    <small class="cj-ayuda cj-error">{{ errorBoleta }}</small>
+                  }
                 </div>
               }
 
@@ -149,7 +192,7 @@
               <textarea id="caja-observaciones" rows="2" placeholder="Nota para el comprobante" [(ngModel)]="observaciones"></textarea>
             </div>
 
-            <button type="button" class="adm-btn-primario adm-btn-bloque cj-cobrar" (click)="confirmarCobro()" [disabled]="cobrando || (+tipoComprobante === 2 && !facturaLista)" [attr.aria-busy]="cobrando">
+            <button type="button" class="adm-btn-primario adm-btn-bloque cj-cobrar" (click)="confirmarCobro()" [disabled]="cobrando || (+tipoComprobante === 2 && !facturaLista) || !!errorBoleta" [attr.aria-busy]="cobrando">
               <i class="bi bi-printer" aria-hidden="true"></i> {{ cobrando ? 'Procesando…' : 'Cobrar e imprimir' }}
             </button>
             <button type="button" class="adm-btn-secundario adm-btn-bloque" (click)="limpiar()" [disabled]="cobrando" [attr.aria-busy]="cobrando">Cancelar</button>

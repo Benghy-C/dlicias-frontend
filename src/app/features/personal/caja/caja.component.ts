@@ -31,6 +31,18 @@ export class CajaComponent implements OnInit {
   razonSocialEditable = false;
   validandoRuc = false;
   rucError = '';
+  // Datos de boleta: documento del comprador (opcional; SUNAT lo exige desde S/ 700).
+  boletaTipoDoc: 'DNI' | 'CE' | 'NINGUNO' = 'NINGUNO';
+  boletaDocumento = '';
+  boletaNombre = '';
+  readonly tiposDocumentoBoleta = [
+    { id: 'DNI', texto: 'DNI' },
+    { id: 'CE', texto: 'Carné ext.' },
+    { id: 'NINGUNO', texto: 'Sin documento' },
+  ] as const;
+  readonly montoBoletaConDocumento = 700;
+  /** Resultado del último cobro: se muestra hasta que el cajero pase al siguiente pedido. */
+  cobroExitoso: { codigo: string; comprobante: string; pdf: string; tipo: string; total: number; metodo: string } | null = null;
   subtotal = 0;
   igv = 0;
   total = 0;
@@ -124,8 +136,10 @@ export class CajaComponent implements OnInit {
           this.pedido = null;
         } else if (data) {
           this.pedido = data;
+          this.cobroExitoso = null;
           this.tipoComprobante = 1;
           this.limpiarFactura();
+          this.cargarDatosBoleta();
           this.calcularTotales();
         } else {
           this.mostrarAlerta('error', 'Pedido no encontrado', `No existe el pedido #${this.numeroPedido}.`);
@@ -169,8 +183,9 @@ export class CajaComponent implements OnInit {
     return this.rucVerificado && this.razonSocial.trim().length > 2;
   }
 
-  alCambiarRuc(valor: string) {
+  alCambiarRuc(valor: string, campo?: HTMLInputElement) {
     this.ruc = (valor ?? '').replace(/\D/g, '').slice(0, 11);
+    if (campo && campo.value !== this.ruc) campo.value = this.ruc;
     this.rucVerificado = false;
     this.rucError = '';
     this.razonSocial = '';
@@ -200,6 +215,56 @@ export class CajaComponent implements OnInit {
     });
   }
 
+  /** Propone el documento del cliente registrado (los pedidos del salón llegan como "Clientes varios"). */
+  private cargarDatosBoleta() {
+    const cliente = this.pedido?.cliente;
+    const numero = String(cliente?.numeroDocumento ?? '').trim();
+    if (cliente && cliente.id !== 1 && numero) {
+      this.boletaTipoDoc = cliente.tipoDocumento?.id === 2 ? 'CE' : 'DNI';
+      this.boletaDocumento = numero;
+      this.boletaNombre = `${cliente.nombre ?? ''} ${cliente.apellido ?? ''}`.trim();
+    } else {
+      this.boletaTipoDoc = 'NINGUNO';
+      this.boletaDocumento = '';
+      this.boletaNombre = '';
+    }
+  }
+
+  cambiarTipoDocBoleta(tipo: 'DNI' | 'CE' | 'NINGUNO') {
+    this.boletaTipoDoc = tipo;
+    this.boletaDocumento = '';
+    if (tipo === 'NINGUNO') this.boletaNombre = '';
+  }
+
+  alCambiarDocumentoBoleta(valor: string, campo?: HTMLInputElement) {
+    const limpio = (valor ?? '').toUpperCase();
+    this.boletaDocumento = this.boletaTipoDoc === 'DNI'
+      ? limpio.replace(/\D/g, '').slice(0, 8)
+      : limpio.replace(/[^A-Z0-9]/g, '').slice(0, 12);
+    // Si el valor limpio no cambió (se escribió una letra), Angular no repinta el campo: se corrige a mano.
+    if (campo && campo.value !== this.boletaDocumento) campo.value = this.boletaDocumento;
+  }
+
+  /** Mensaje de error de los datos de la boleta, o '' si están bien. */
+  get errorBoleta(): string {
+    if (+this.tipoComprobante !== 1) return '';
+    if (this.boletaTipoDoc === 'NINGUNO') {
+      return this.total >= this.montoBoletaConDocumento
+        ? 'Para boletas de S/ 700 o más, SUNAT exige el DNI o carné de extranjería del cliente.'
+        : '';
+    }
+    if (this.boletaTipoDoc === 'DNI' && !/^\d{8}$/.test(this.boletaDocumento)) return 'El DNI debe tener 8 dígitos.';
+    if (this.boletaTipoDoc === 'CE' && !/^[A-Z0-9]{8,12}$/.test(this.boletaDocumento)) return 'El carné de extranjería debe tener entre 8 y 12 caracteres.';
+    if (this.boletaNombre.trim().length < 3) return 'Escribe el nombre del cliente.';
+    return '';
+  }
+
+  cobrarOtro() {
+    this.cobroExitoso = null;
+    this.cd.detectChanges();
+    setTimeout(() => document.getElementById('cj-numero')?.focus());
+  }
+
   private limpiarFactura() {
     this.ruc = '';
     this.razonSocial = '';
@@ -225,6 +290,10 @@ export class CajaComponent implements OnInit {
       this.mostrarAlerta('error', 'Faltan datos de la factura', 'Ingresa y valida el RUC del cliente antes de cobrar.');
       return;
     }
+    if (this.errorBoleta) {
+      this.mostrarAlerta('error', 'Revisa los datos de la boleta', this.errorBoleta);
+      return;
+    }
     this.mostrarAlerta('confirm', `¿Cobrar S/ ${this.total.toFixed(2)}?`, 'Se generará el comprobante y el pedido quedará completado.', 'cobrar');
   }
 
@@ -236,42 +305,55 @@ export class CajaComponent implements OnInit {
     }
 
     this.cobrando = true;
+    const pedido = this.pedido;
+    const esFactura = +this.tipoComprobante === 2;
     this.cajeroService.imprimirComprobante(
-      this.pedido.id,
+      pedido.id,
       this.tipoComprobante,
       this.metodoPago,
-      +this.tipoComprobante === 2
+      esFactura
         ? { ruc: this.ruc, razonSocial: this.razonSocial.trim(), direccion: this.direccionFiscal.trim() }
+        : undefined,
+      !esFactura && this.boletaTipoDoc !== 'NINGUNO'
+        ? { tipoDocumento: this.boletaTipoDoc, documento: this.boletaDocumento, nombre: this.boletaNombre.trim() }
         : undefined
     ).subscribe({
-      next: (pdfUrl: string) => {
-        console.log("PDF URL:", pdfUrl);
-        window.open(pdfUrl, "_blank");
-
-        // Despues de imprimir → cambiar a COMPLETADO
-        this.cajeroService.cambiarEstadoPedido(this.pedido.id, 5).subscribe({
-            next: () => {
-              this.cobrando = false;
-              this.mostrarAlerta('success', 'Cobro registrado', `Pedido #${this.pedido.codigo ?? this.pedido.id} completado.`);
-              this.pedido = null;
-              this.numeroPedido = null;
-              this.observaciones = '';
-              this.tipoComprobante = 1;
-              this.limpiarFactura();
-              this.cd.detectChanges();
-            },
-            error: (err) => {
-              console.error("Error cambiando estado del pedido:", err);
-              this.cobrando = false;
-              this.mostrarAlerta('error', 'Comprobante emitido', 'Pero no se pudo marcar el pedido como completado. Avisa al administrador.');
-              this.cd.detectChanges();
-            }
-          });
+      next: (emitido) => {
+        const resultado = {
+          codigo: pedido.codigo ?? String(pedido.id),
+          comprobante: emitido.comprobante,
+          pdf: emitido.pdf,
+          tipo: esFactura ? 'Factura' : 'Boleta',
+          total: this.total,
+          metodo: this.metodosPago.find(m => m.id === +this.metodoPago)?.nombre ?? '',
+        };
+        // El comprobante ya está emitido: ahora se marca el pedido como completado.
+        this.cajeroService.cambiarEstadoPedido(pedido.id, 5).subscribe({
+          next: () => {
+            this.cobrando = false;
+            this.cobroExitoso = resultado;
+            this.pedido = null;
+            this.numeroPedido = null;
+            this.observaciones = '';
+            this.tipoComprobante = 1;
+            this.limpiarFactura();
+            this.cd.detectChanges();
+          },
+          error: (err) => {
+            console.error('Error cambiando estado del pedido:', err);
+            this.cobrando = false;
+            this.cobroExitoso = resultado;
+            this.pedido = null;
+            this.mostrarAlerta('error', 'Comprobante emitido', 'Pero no se pudo marcar el pedido como completado. Avisa al administrador.');
+            this.cd.detectChanges();
+          }
+        });
       },
       error: (err) => {
-        console.error("Error al imprimir:", err);
+        console.error('Error al emitir el comprobante:', err);
         this.cobrando = false;
-        const detalle = err?.status === 400 && typeof err.error === 'string' ? err.error : 'No se generó el comprobante. Intenta de nuevo.';
+        const detalle = err?.error?.mensaje
+          || (err?.status === 0 ? 'No hay conexión con el servidor.' : 'No se generó el comprobante. Intenta de nuevo.');
         this.mostrarAlerta('error', 'No se pudo cobrar', detalle);
         this.cd.detectChanges();
       }

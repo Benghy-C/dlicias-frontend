@@ -68,3 +68,24 @@
 .cj-ayuda { display: block; margin-top: 6px; font-size: .8rem; color: #6b7280; }
 .cj-ayuda.cj-error { color: #c0392b; }
 .cj-ok { color: #16a34a; }
+
+/* Boleta: documento del cliente */
+.cj-boleta { display: flex; flex-direction: column; gap: 12px; }
+
+/* Confirmación después de cobrar */
+.cj-exito { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 32px 24px; text-align: center; }
+.cj-exito-icono { width: 56px; height: 56px; display: grid; place-items: center; margin-bottom: 6px; border-radius: 50%; background: #e8f6ee; color: #1e7a46; font-size: 1.6rem; }
+.cj-exito h2 { margin: 0; font-size: 1.35rem; font-weight: 800; }
+.cj-exito > p { margin: 0; color: var(--adm-texto-suave); }
+.cj-exito-comprobante { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; padding: 12px 18px; border: 1px solid var(--cliente-borde); border-radius: 12px; background: var(--adm-superficie-suave); text-align: left; }
+.cj-exito-comprobante > i { color: var(--cliente-naranja); font-size: 1.5rem; }
+.cj-exito-comprobante div { display: flex; flex-direction: column; }
+.cj-exito-comprobante span { color: var(--adm-texto-suave); font-size: .78rem; }
+.cj-exito-comprobante strong { font-size: 1.05rem; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
+.cj-exito-acciones { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 10px; }
+.cj-exito-acciones a { text-decoration: none; }
+.cj-exito > small { margin-top: 8px; color: var(--adm-texto-tenue); font-size: .78rem; }
+@media (max-width: 640px) {
+  .cj-exito-acciones { flex-direction: column; width: 100%; }
+  .cj-exito-acciones > * { justify-content: center; }
+}
