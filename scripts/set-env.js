@@ -32,8 +32,9 @@ if (isVercel && /^wss?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(wsUrl)) {
   throw new Error('WS_URL no puede apuntar a localhost durante un despliegue en Vercel.');
 }
 
-const onlinePaymentsEnabled = !isVercel && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i.test(apiUrl)
-  && process.env.ENABLE_NIUBIZ_SANDBOX !== 'false';
+// La web ofrece el pago con tarjeta y el backend decide si está disponible (APP_NIUBIZ_ENABLED y credenciales en Railway).
+// ENABLE_NIUBIZ_SANDBOX=false lo oculta por completo en este despliegue.
+const onlinePaymentsEnabled = process.env.ENABLE_NIUBIZ_SANDBOX !== 'false';
 
 // Claves de navegador para el mapa de entrega (restríngelas por dominio en Geoapify y Google Cloud).
 const geoapifyApiKey = process.env.GEOAPIFY_API_KEY?.trim() || '';
