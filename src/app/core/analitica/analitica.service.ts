@@ -4,7 +4,6 @@ import { filter } from 'rxjs';
 import { environment } from 'src/environments/environment';
 import { esRutaPersonal } from '../../features/personal/acceso/personal-access';
 
-/** Producto tal como lo pide GA4 en los eventos de comercio electrónico. */
 export interface ProductoAnalitica {
   idProducto: number;
   nombre: string;
@@ -25,13 +24,6 @@ const MONEDA = 'PEN';
 const CLAVE_CATEGORIAS = 'ga:categorias';
 const CLAVE_DEPURACION = 'ga:depuracion';
 
-/**
- * Google Analytics 4 para el sitio del cliente.
- * - El ID de medición llega desde la variable GA_MEASUREMENT_ID de Vercel; sin ella no se mide nada.
- * - El módulo del personal (/personal) nunca se mide: la etiqueta no se carga allí y se pausa al entrar.
- * - Las vistas de página las registra GA4 con la medición mejorada (historial del navegador).
- * - Con ?ga_debug=1 en la URL se activa el modo de depuración para DebugView.
- */
 @Injectable({ providedIn: 'root' })
 export class AnaliticaService {
   private readonly router = inject(Router);
@@ -53,14 +45,11 @@ export class AnaliticaService {
       });
   }
 
-  // ---------- Carta y carrito ----------
-
-  /** Guarda la categoría de cada producto para enviarla también desde el carrito. */
   registrarCategorias(productos: { id: number | null; categoria: string | undefined }[]): void {
     for (const producto of productos) {
       if (producto.id !== null && producto.categoria) this.categorias[producto.id] = producto.categoria;
     }
-    try { sessionStorage.setItem(CLAVE_CATEGORIAS, JSON.stringify(this.categorias)); } catch { /* sin almacenamiento */ }
+    try { sessionStorage.setItem(CLAVE_CATEGORIAS, JSON.stringify(this.categorias)); } catch { return; }
   }
 
   verCarta(nombreLista: string, productos: ProductoAnalitica[]): void {
@@ -83,8 +72,6 @@ export class AnaliticaService {
     if (productos.length) this.enviar('view_cart', this.comercio(productos));
   }
 
-  // ---------- Compra ----------
-
   iniciarPago(productos: ProductoAnalitica[]): void {
     this.enviar('begin_checkout', this.comercio(productos));
   }
@@ -93,7 +80,6 @@ export class AnaliticaService {
     this.enviar('add_payment_info', { ...this.comercio(productos), payment_type: metodo });
   }
 
-  /** idPedido es el código interno del pedido: el número del día se reinicia y GA4 descarta compras repetidas. */
   compra(idPedido: number, metodo: MetodoPago, productos: ProductoAnalitica[]): void {
     this.enviar('purchase', {
       ...this.comercio(productos),
@@ -106,8 +92,6 @@ export class AnaliticaService {
   pedidoFueraDeHorario(motivo: 'cerrado' | 'pausa'): void {
     this.enviar('pedido_fuera_horario', { motivo });
   }
-
-  // ---------- Cuenta y pedidos ----------
 
   registro(metodo: string): void {
     this.enviar('sign_up', { method: metodo });
@@ -129,16 +113,12 @@ export class AnaliticaService {
     this.enviar('chat_pollobot', {});
   }
 
-  // ---------- Internos ----------
-
   private cargar(): void {
     if (this.cargado || !this.idMedicion) return;
     this.cargado = true;
 
     window.dataLayer = window.dataLayer || [];
     window.gtag = function gtag() {
-      // gtag.js espera el objeto arguments, no un arreglo.
-      // eslint-disable-next-line prefer-rest-params
       window.dataLayer!.push(arguments);
     };
     window.gtag('js', new Date());
@@ -150,7 +130,6 @@ export class AnaliticaService {
     document.head.appendChild(script);
   }
 
-  /** Bandera oficial de Google para detener la etiqueta mientras se usa el módulo del personal. */
   private pausar(pausado: boolean): void {
     (window as unknown as Record<string, boolean>)[`ga-disable-${this.idMedicion}`] = pausado;
   }
@@ -192,7 +171,7 @@ export class AnaliticaService {
       const parametro = new URLSearchParams(window.location.search).get('ga_debug');
       if (parametro === '1') sessionStorage.setItem(CLAVE_DEPURACION, '1');
       if (parametro === '0') sessionStorage.removeItem(CLAVE_DEPURACION);
-    } catch { /* sin almacenamiento */ }
+    } catch { return; }
   }
 
   private depuracion(): boolean {
