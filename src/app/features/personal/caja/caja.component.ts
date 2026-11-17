@@ -41,6 +41,10 @@ export class CajaComponent implements OnInit {
     { id: 'NINGUNO', texto: 'Sin documento' },
   ] as const;
   readonly montoBoletaConDocumento = 700;
+  /** Validación del DNI en RENIEC: 'ok' rellena el nombre; 'manual' = sin consulta disponible, se escribe a mano. */
+  dniEstado: 'idle' | 'buscando' | 'ok' | 'manual' | 'error' = 'idle';
+  dniError = '';
+  private dniConsultado = '';
   /** Resultado del último cobro: se muestra hasta que el cajero pase al siguiente pedido. */
   cobroExitoso: {
     codigo: string; comprobante: string; pdf: string; tipo: string; total: number; metodo: string; yaExistia: boolean;
@@ -225,7 +229,12 @@ export class CajaComponent implements OnInit {
       this.boletaTipoDoc = cliente.tipoDocumento?.id === 2 ? 'CE' : 'DNI';
       this.boletaDocumento = numero;
       this.boletaNombre = `${cliente.nombre ?? ''} ${cliente.apellido ?? ''}`.trim();
+      // El documento del cliente ya se validó en RENIEC al registrarse.
+      this.dniEstado = 'ok';
+      this.dniConsultado = numero;
+      this.dniError = '';
     } else {
+      this.reiniciarDni();
       this.boletaTipoDoc = 'NINGUNO';
       this.boletaDocumento = '';
       this.boletaNombre = '';
@@ -235,7 +244,42 @@ export class CajaComponent implements OnInit {
   cambiarTipoDocBoleta(tipo: 'DNI' | 'CE' | 'NINGUNO') {
     this.boletaTipoDoc = tipo;
     this.boletaDocumento = '';
-    if (tipo === 'NINGUNO') this.boletaNombre = '';
+    this.boletaNombre = '';
+    this.reiniciarDni();
+  }
+
+  private reiniciarDni() {
+    this.dniEstado = 'idle';
+    this.dniError = '';
+    this.dniConsultado = '';
+  }
+
+  /** Con los 8 dígitos se consulta RENIEC (igual que en el registro) y se rellena el nombre. */
+  private consultarDni() {
+    const dni = this.boletaDocumento;
+    if (this.boletaTipoDoc !== 'DNI' || !/^\d{8}$/.test(dni) || dni === this.dniConsultado) return;
+    this.dniConsultado = dni;
+    this.dniEstado = 'buscando';
+    this.dniError = '';
+    this.cajeroService.consultarDni(dni).subscribe({
+      next: (r) => {
+        if (this.boletaDocumento !== dni) return; // el cajero ya cambió el número
+        if (r.consultaDisponible && r.nombre) {
+          this.boletaNombre = r.nombre;
+          this.dniEstado = 'ok';
+        } else {
+          this.dniEstado = 'manual';
+        }
+        this.cd.detectChanges();
+      },
+      error: (err) => {
+        if (this.boletaDocumento !== dni) return;
+        this.dniEstado = 'error';
+        this.dniError = err?.error?.mensaje || 'No se pudo validar el DNI. Revisa el número.';
+        this.boletaNombre = '';
+        this.cd.detectChanges();
+      },
+    });
   }
 
   alCambiarDocumentoBoleta(valor: string, campo?: HTMLInputElement) {
@@ -245,6 +289,15 @@ export class CajaComponent implements OnInit {
       : limpio.replace(/[^A-Z0-9]/g, '').slice(0, 12);
     // Si el valor limpio no cambió (se escribió una letra), Angular no repinta el campo: se corrige a mano.
     if (campo && campo.value !== this.boletaDocumento) campo.value = this.boletaDocumento;
+    if (this.boletaTipoDoc === 'DNI') {
+      if (this.boletaDocumento !== this.dniConsultado) {
+        if (this.dniEstado === 'ok' || this.dniEstado === 'error') this.boletaNombre = '';
+        this.dniEstado = 'idle';
+        this.dniError = '';
+        this.dniConsultado = this.boletaDocumento.length === 8 ? '' : this.dniConsultado;
+      }
+      this.consultarDni();
+    }
   }
 
   /** Mensaje de error de los datos de la boleta, o '' si están bien. */
@@ -256,6 +309,8 @@ export class CajaComponent implements OnInit {
         : '';
     }
     if (this.boletaTipoDoc === 'DNI' && !/^\d{8}$/.test(this.boletaDocumento)) return 'El DNI debe tener 8 dígitos.';
+    if (this.boletaTipoDoc === 'DNI' && this.dniEstado === 'buscando') return 'Validando el DNI en RENIEC…';
+    if (this.boletaTipoDoc === 'DNI' && this.dniEstado === 'error') return this.dniError;
     if (this.boletaTipoDoc === 'CE' && !/^[A-Z0-9]{8,12}$/.test(this.boletaDocumento)) return 'El carné de extranjería debe tener entre 8 y 12 caracteres.';
     if (this.boletaNombre.trim().length < 3) return 'Escribe el nombre del cliente.';
     return '';

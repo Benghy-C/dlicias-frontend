@@ -112,4 +112,9 @@ export class CajaService {
   cierres(limite = 10) {
     return this.http.get<CierreCaja[]>(`${this.baseUrl}/caja/cierres`, { params: { limite } });
   }
+
+  /** Consulta el DNI en RENIEC (Decolecta). consultaDisponible = false: el nombre se escribe a mano. */
+  consultarDni(dni: string) {
+    return this.http.get<{ dni: string; nombre?: string; consultaDisponible: boolean }>(`${this.baseUrl}/comprobantes/dni/${dni}`);
+  }
 }

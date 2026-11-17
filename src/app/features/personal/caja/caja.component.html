@@ -133,13 +133,23 @@
                       </div>
                       <div class="adm-campo">
                         <label for="caja-cliente">Nombre del cliente</label>
-                        <input id="caja-cliente" type="text" maxlength="100" autocomplete="off" placeholder="Nombres y apellidos" [(ngModel)]="boletaNombre">
+                        <input id="caja-cliente" type="text" maxlength="100" autocomplete="off"
+                          [readonly]="boletaTipoDoc === 'DNI' && dniEstado !== 'manual'"
+                          [placeholder]="boletaTipoDoc === 'DNI' && dniEstado !== 'manual' ? 'Se completa con RENIEC' : 'Nombres y apellidos'"
+                          [(ngModel)]="boletaNombre">
                       </div>
                     </div>
                   } @else {
                     <p class="cj-ayuda">La boleta saldrá a nombre de <strong>{{ ((pedido.cliente?.id !== 1 ? (pedido.cliente?.nombre || '') + ' ' + (pedido.cliente?.apellido || '') : '')).trim() || 'Clientes varios' }}</strong>. Pide el DNI si el cliente lo solicita; es obligatorio desde S/ 700.</p>
                   }
-                  @if (errorBoleta && (boletaTipoDoc === 'NINGUNO' || boletaDocumento || boletaNombre)) {
+                  @if (boletaTipoDoc === 'DNI') {
+                    @switch (dniEstado) {
+                      @case ('buscando') { <small class="cj-ayuda"><span class="cj-mini-spinner" aria-hidden="true"></span> Consultando RENIEC…</small> }
+                      @case ('ok') { <small class="cj-ayuda cj-ok-texto"><i class="bi bi-check-circle-fill" aria-hidden="true"></i> DNI válido en RENIEC.</small> }
+                      @case ('manual') { <small class="cj-ayuda">La consulta a RENIEC no está disponible: escribe el nombre como figura en el DNI.</small> }
+                    }
+                  }
+                  @if (errorBoleta && dniEstado !== 'buscando' && (boletaTipoDoc === 'NINGUNO' || boletaDocumento || boletaNombre || dniEstado === 'error')) {
                     <small class="cj-ayuda cj-error">{{ errorBoleta }}</small>
                   }
                 </div>
