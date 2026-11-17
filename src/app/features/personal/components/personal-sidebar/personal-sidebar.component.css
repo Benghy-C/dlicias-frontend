@@ -33,42 +33,34 @@
 .as-brand-text { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; line-height: 1.2; }
 .as-brand-name { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
 .as-brand-name strong { color: var(--cliente-naranja); }
-/* Insignia del área (Caja, Cocina…): color propio para distinguir cada sistema. */
-.as-sidebar { position: relative; }
-.as-sidebar::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto;
-  height: 4px;
-  background: var(--area-color, #3b302a);
-}
+/* Área del sistema (Caja, Cocina…): misma paleta de la marca en todas; se distingue por el nombre y el ícono. */
 .as-area {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
   max-width: 100%;
-  padding: 5px 14px 5px 8px;
-  border: 1px solid color-mix(in srgb, var(--area-color) 22%, transparent);
+  padding: 5px 16px 5px 6px;
+  border: 1px solid #ffd9bf;
   border-radius: 999px;
-  background: var(--area-fondo, #efeae6);
-  color: var(--area-color, #3b302a);
-  font-size: .78rem;
+  background: #fff4ec;
+  color: #231b17;
+  font-size: .82rem;
   font-weight: 800;
-  letter-spacing: .08em;
+  letter-spacing: .1em;
   line-height: 1;
   text-transform: uppercase;
   white-space: nowrap;
 }
 .as-area i {
-  width: 22px;
-  height: 22px;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: var(--area-color, #3b302a);
+  background: var(--cliente-naranja);
   color: #fff;
-  font-size: .72rem;
+  font-size: .78rem;
 }
 /* Alto suficiente para que no se corten las tildes de las mayúsculas (Ó). */
 .as-area-texto { overflow: hidden; padding-top: 3px; line-height: 1.25; text-overflow: ellipsis; }
